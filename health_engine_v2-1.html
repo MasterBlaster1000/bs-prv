@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helios — Personal Health Engine</title>
+<style>
+  :root {
+    --bg: #F6F7F9;
+    --card: #FFFFFF;
+    --card-soft: #F0F2F5;
+    --text: #111827;
+    --text-muted: #525B6C;
+    --text-soft: #7A8496;
+    --border: #E5E7EB;
+    --border-strong: #CBD2D9;
+
+    --accent: #3730A3;
+    --accent-soft: #EEF2FF;
+    --emerald: #047857;
+    --emerald-soft: #ECFDF5;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --crimson: #B91C1C;
+    --crimson-soft: #FEF2F2;
+
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 2px rgba(17,24,39,0.04);
+    --shadow-md: 0 8px 24px rgba(17,24,39,0.08);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0F1115;
+    --card: #171A21;
+    --card-soft: #1F242E;
+    --text: #F3F4F6;
+    --text-muted: #A1A9B8;
+    --text-soft: #757F91;
+    --border: #272D38;
+    --border-strong: #3A4252;
+
+    --accent: #818CF8;
+    --accent-soft: rgba(129,140,248,0.14);
+    --emerald: #34D399;
+    --emerald-soft: rgba(52,211,153,0.13);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251,191,36,0.14);
+    --crimson: #F87171;
+    --crimson-soft: rgba(248,113,113,0.14);
+
+    --shadow: 0 1px 2px rgba(0,0,0,0.25);
+    --shadow-md: 0 10px 28px rgba(0,0,0,0.45);
+  }
+
+  html.large-text { font-size: 17px; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font); line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  h1, h2, h3, p { margin: 0; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text-muted); }
+  .soft { color: var(--text-soft); }
+  .small { font-size: 0.87rem; }
+  .xs { font-size: 0.78rem; }
+
+  /* Single-column container */
+  .wrap {
+    width: 100%; max-width: 840px;
+    margin: 0 auto; padding: 0 18px;
+  }
+
+  /* Minimal Top Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(246,247,249,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  html[data-theme="dark"] .topbar { background: rgba(15,17,21,0.88); }
+
+  .topbar-inner {
+    height: 58px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .wordmark {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 700; font-size: 1.02rem; letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+  .wordmark-dot {
+    width: 24px; height: 24px; border-radius: 7px;
+    background: var(--text); color: var(--card);
+    display: grid; place-items: center;
+  }
+
+  .seg-nav {
+    display: inline-flex; align-items: center;
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    padding: 3px; border-radius: 999px; gap: 2px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 14px; border-radius: 999px;
+    font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: var(--card); color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .scenario-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+    cursor: pointer; max-width: 190px;
+  }
+
+  @media (max-width: 600px) {
+    .topbar-inner { height: auto; padding: 10px 0; flex-wrap: wrap; gap: 8px; }
+    .scenario-pill { max-width: 160px; font-size: 0.76rem; }
+    .seg-btn { padding: 5px 11px; font-size: 0.82rem; }
+  }
+
+  /* Main canvas */
+  main { flex: 1; padding: 24px 0 64px; }
+  .view { display: none; animation: fadeIn 0.16s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 14px; }
+  .card-soft { background: var(--card-soft); box-shadow: none; }
+
+  .card-crimson { border-color: rgba(185,28,28,0.28); background: var(--crimson-soft); }
+  .card-amber { border-color: rgba(180,83,9,0.26); background: var(--amber-soft); }
+  .card-emerald { border-color: rgba(4,120,87,0.24); background: var(--emerald-soft); }
+
+  /* Pills / Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 0.73rem; font-weight: 650; line-height: 1.25;
+    white-space: nowrap;
+  }
+  .b-crimson { background: var(--crimson-soft); color: var(--crimson); border: 1px solid rgba(185,28,28,0.25); }
+  .b-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(180,83,9,0.25); }
+  .b-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(4,120,87,0.25); }
+  .b-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(55,48,163,0.18); }
+  .b-neutral { background: var(--card-soft); color: var(--text-muted); border: 1px solid var(--border); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 13px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--text); font-size: 0.84rem; font-weight: 600;
+    cursor: pointer; transition: background 0.14s, border-color 0.14s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--card-soft); border-color: var(--border-strong); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { opacity: 0.92; background: var(--accent); }
+  html[data-theme="dark"] .btn-primary { color: #0F1115; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--card-soft); color: var(--text); }
+  .btn-danger { color: var(--crimson); border-color: rgba(185,28,28,0.25); background: var(--card); }
+  .btn-danger:hover { background: var(--crimson-soft); }
+
+  /* Status Hero */
+  .hero {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .hero h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; }
+  .goal-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+    cursor: pointer; transition: border-color 0.14s, color 0.14s;
+  }
+  .goal-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Spotlight Quick-Add Bar */
+  .quick-wrap { margin-bottom: 20px; }
+  .quick-box {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .quick-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .quick-box input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: 0.96rem; min-width: 0;
+  }
+  .quick-kbd {
+    font-size: 0.72rem; font-weight: 600; color: var(--text-soft);
+    border: 1px solid var(--border); background: var(--card-soft);
+    padding: 2px 7px; border-radius: 6px;
+  }
+  .quick-preview {
+    margin-top: 8px; padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 0.84rem; font-weight: 600;
+    display: none; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .quick-preview.show { display: flex; }
+  .quick-preview.hint {
+    background: var(--card-soft); color: var(--text-muted); font-weight: 500;
+  }
+
+  .quick-chips {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .chip {
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--text-muted); padding: 5px 11px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+  .chip:hover, .chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .inline-drawer {
+    display: none; margin-top: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px;
+  }
+  .inline-drawer.open { display: block; animation: fadeIn 0.14s ease; }
+  .inline-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .inline-row input, .inline-row select {
+    padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 0.86rem; flex: 1; min-width: 110px;
+  }
+
+  /* 3-Metric Strip */
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+    margin: 22px 0;
+  }
+  @media (max-width: 700px) { .metrics-grid { grid-template-columns: 1fr; } }
+  .metric-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .metric-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .metric-label { font-size: 0.78rem; font-weight: 650; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric-val { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+  .metric-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* Progress bar with milestones */
+  .step-bar { position: relative; height: 9px; background: var(--card-soft); border-radius: 999px; overflow: visible; margin: 6px 0 4px; }
+  .step-fill { height: 100%; background: var(--emerald); border-radius: 999px; transition: width 0.3s ease; }
+  .step-mark { position: absolute; top: -3px; width: 2px; height: 15px; background: var(--border-strong); border-radius: 2px; }
+  .step-mark-lbl { position: absolute; top: 13px; transform: translateX(-50%); font-size: 0.66rem; color: var(--text-soft); font-weight: 600; }
+
+  /* Med check-off pills */
+  .med-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .med-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 13px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card);
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .med-pill:hover { border-color: var(--border-strong); }
+  .med-pill.taken {
+    background: var(--emerald-soft); color: var(--emerald);
+    border-color: rgba(4,120,87,0.3); text-decoration: line-through;
+  }
+  .med-pill .ring {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.8px solid var(--border-strong);
+    display: grid; place-items: center; font-size: 0.68rem; text-decoration: none;
+  }
+  .med-pill.taken .ring {
+    background: var(--emerald); color: #fff; border-color: var(--emerald);
+  }
+
+  /* Progressive disclosure */
+  details.sci { margin-top: 10px; }
+  details.sci summary {
+    cursor: pointer; list-style: none;
+    font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 0;
+  }
+  details.sci summary::-webkit-details-marker { display: none; }
+  details.sci summary::before { content: "▸"; font-size: 0.72rem; transition: transform 0.14s; }
+  details.sci[open] summary::before { transform: rotate(90deg); }
+  details.sci .sci-body {
+    margin-top: 8px; padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: rgba(0,0,0,0.035);
+    font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;
+  }
+  html[data-theme="dark"] details.sci .sci-body { background: rgba(255,255,255,0.04); }
+
+  /* Section titles */
+  .sec-title {
+    font-size: 0.78rem; font-weight: 700; color: var(--text-soft);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin: 22px 0 10px;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .row-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* List rows in My Health */
+  .list-item {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .list-item:first-child { padding-top: 4px; }
+
+  /* Dropzone */
+  .dropzone {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 18px; text-align: center;
+    background: var(--bg); color: var(--text-muted);
+    font-size: 0.86rem; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  /* Tables */
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--border); }
+  th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-soft); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Radio pills */
+  .radio-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .radio-pill {
+    padding: 7px 13px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg);
+    font-size: 0.84rem; font-weight: 600; color: var(--text-muted);
+    cursor: pointer;
+  }
+  .radio-pill.active {
+    background: var(--accent-soft); color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Toggle row */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 0; border-bottom: 1px solid var(--border); gap: 12px;
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .switch { width: 38px; height: 22px; accent-color: var(--accent); cursor: pointer; }
+
+  /* Toast */
+  .toast-bar {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: var(--card);
+    padding: 10px 14px; border-radius: 999px;
+    display: none; align-items: center; gap: 12px;
+    font-size: 0.86rem; font-weight: 500;
+    box-shadow: var(--shadow-md); z-index: 100; max-width: 92vw;
+  }
+  .toast-bar.show { display: flex; animation: fadeIn 0.16s ease; }
+  .toast-undo {
+    border: none; background: rgba(255,255,255,0.18); color: inherit;
+    padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;
+    cursor: pointer;
+  }
+  html[data-theme="dark"] .toast-undo { background: rgba(0,0,0,0.22); }
+
+  /* Disclaimer Footer */
+  footer.disclaimer {
+    border-top: 1px solid var(--border);
+    padding: 14px 18px;
+    font-size: 0.78rem; color: var(--text-soft);
+    text-align: center;
+  }
+
+  /* Print Summary */
+  #print-sheet { display: none; }
+  @media print {
+    body { background: #fff !important; color: #000 !important; font-size: 10.5pt !important; }
+    .topbar, main, footer.disclaimer, .toast-bar { display: none !important; }
+    #print-sheet { display: block !important; padding: 0; }
+    #print-sheet h1 { font-size: 17pt; border-bottom: 2px solid #111; padding-bottom: 5pt; margin-bottom: 6pt; }
+    #print-sheet h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #999; margin: 12pt 0 5pt; padding-bottom: 2pt; }
+    #print-sheet table { width: 100%; border-collapse: collapse; font-size: 9.2pt; }
+    #print-sheet th, #print-sheet td { border: 1px solid #bbb; padding: 4pt 6pt; text-align: left; }
+    #print-sheet .p-alert { border: 1px solid #111; padding: 5pt 8pt; margin-bottom: 5pt; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="wordmark">
+      <span class="wordmark-dot" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      </span>
+      Helios
+    </div>
+
+    <nav class="seg-nav" role="tablist" aria-label="Main navigation">
+      <button class="seg-btn active" role="tab" aria-selected="true" data-view="today">Today</button>
+      <button class="seg-btn" role="tab" aria-selected="false" data-view="health">My Health</button>
+      <button class="seg-btn" role="tab" aria-selected="false" data-view="more">More</button>
+    </nav>
+
+    <select id="scenario-select" class="scenario-pill" aria-label="Switch demo scenario">
+      <option value="bp_pain">Demo: BP + Back Pain</option>
+      <option value="pain_sleep">Demo: Pain + Sleep Meds</option>
+      <option value="healthy">Demo: Healthy Baseline</option>
+      <option value="blank">Start Blank</option>
+    </select>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ==================== TODAY VIEW ==================== -->
+  <section id="view-today" class="view active">
+    <div class="hero">
+      <div>
+        <h1 id="hero-headline">Loading your day…</h1>
+        <p id="hero-sub" class="small muted" style="margin-top:4px"></p>
+      </div>
+      <button class="goal-pill" id="goal-cycle-btn" title="Tap to switch focus goal">
+        Goal: <strong id="goal-cycle-label" style="color:var(--text)">Heart &amp; BP</strong> ↻
+      </button>
+    </div>
+
+    <!-- Pregnancy banner (only when enabled) -->
+    <div id="pregnancy-banner" style="display:none;margin-bottom:16px" class="card card-amber">
+      <div class="small"><strong>Pregnancy / planning note:</strong> Some blood pressure meds (ACEi/ARB), NSAIDs, and benzodiazepines need special OB review during pregnancy. Please confirm every medication with your OB clinician.</div>
+    </div>
+
+    <!-- Spotlight Smart Quick-Add Bar -->
+    <div class="quick-wrap">
+      <div class="quick-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-soft)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="quick-input" type="text" autocomplete="off"
+               placeholder='Try "138/86", "ibuprofen 400", "6800 steps", "sleep 6.5", "pain 3", "weight 74 kg", or "allergy penicillin"'
+               aria-label="Smart Quick Add">
+        <span class="quick-kbd" id="quick-kbd">/</span>
+      </div>
+      <div id="quick-preview" class="quick-preview">
+        <span id="quick-preview-text"></span>
+        <button type="button" class="btn btn-sm btn-primary" id="quick-commit-btn">Log ↵</button>
+      </div>
+      <div class="quick-chips">
+        <button class="chip" data-drawer="med" aria-expanded="false">+ Med</button>
+        <button class="chip" data-drawer="bp" aria-expanded="false">+ BP</button>
+        <button class="chip" data-drawer="allergy" aria-expanded="false">+ Allergy</button>
+        <button class="chip" data-drawer="pain" aria-expanded="false">+ Pain</button>
+      </div>
+
+      <!-- Compact 1-line inline drawers -->
+      <div id="drawer-med" class="inline-drawer">
+        <form id="form-quick-med" class="inline-row">
+          <input type="text" id="qm-name" placeholder="Medication (e.g., Ibuprofen)" required>
+          <input type="text" id="qm-dose" placeholder="Dose (e.g., 400 mg)" style="max-width:130px">
+          <select id="qm-status" style="max-width:110px"><option value="daily">Daily</option><option value="prn">As needed</option></select>
+          <button type="submit" class="btn btn-primary btn-sm">Add</button>
+        </form>
+      </div>
+      <div id="drawer-bp" class="inline-drawer">
+        <form id="form-quick-bp" class="inline-row">
+          <input type="number" id="qb-sys" placeholder="Top (e.g., 128)" min="60" max="260" required style="max-width:130px">
+          <input type="number" id="qb-dia" placeholder="Bottom (e.g., 82)" min="35" max="160" required style="max-width:130px">
+          <select id="qb-src" style="max-width:160px"><option value="cuff">Upper-arm cuff</option><option value="cuffless">Watch / cuffless</option></select>
+          <button type="submit" class="btn btn-primary btn-sm">Save BP</button>
+        </form>
+      </div>
+      <div id="drawer-allergy" class="inline-drawer">
+        <form id="form-quick-alg" class="inline-row">
+          <input type="text" id="qa-sub" placeholder="Substance (e.g., Penicillin)" required>
+          <input type="text" id="qa-rxn" placeholder="Reaction (e.g., mild rash)">
+          <input type="text" id="qa-year" placeholder="Year" style="max-width:90px">
+          <button type="submit" class="btn btn-primary btn-sm">Add</button>
+        </form>
+      </div>
+      <div id="drawer-pain" class="inline-drawer">
+        <form id="form-quick-pain" class="inline-row">
+          <label class="small muted">Pain: <strong id="qp-val" class="tabular">4</strong>/10</label>
+          <input type="range" id="qp-score" min="0" max="10" value="4" style="max-width:150px">
+          <input type="text" id="qp-note" placeholder="Where / note (optional)">
+          <button type="submit" class="btn btn-primary btn-sm">Log</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Action Feed -->
+    <div id="today-actions"></div>
+
+    <!-- Today's Med Check-Off Card -->
+    <div class="card" style="margin-top:14px" id="today-meds-card">
+      <div class="row">
+        <div>
+          <strong style="font-size:0.95rem">Today's Medications</strong>
+          <span class="xs soft" id="today-adh-label" style="margin-left:8px"></span>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="Helios.switchView('health')">Manage →</button>
+      </div>
+      <div class="med-pills" id="today-med-pills"></div>
+    </div>
+
+    <!-- Calm 3-Metric Snapshot Strip -->
+    <div class="metrics-grid" id="today-metrics"></div>
+  </section>
+
+  <!-- ==================== MY HEALTH VIEW ==================== -->
+  <section id="view-health" class="view">
+    <h1 style="font-size:1.4rem;margin-bottom:14px">My Health</h1>
+
+    <!-- Medications -->
+    <div class="card">
+      <div class="row">
+        <h2 style="font-size:1.02rem">Medications</h2>
+        <span class="xs soft" id="mh-med-count"></span>
+      </div>
+      <div id="mh-med-list" style="margin-top:10px"></div>
+      <details class="sci" style="margin-top:14px">
+        <summary>WHO 5 Moments — Quick questions to ask your doctor or pharmacist</summary>
+        <div class="sci-body" id="who-5moments-box"></div>
+      </details>
+    </div>
+
+    <!-- Allergies + PEN-FAST -->
+    <div class="card">
+      <div class="row">
+        <h2 style="font-size:1.02rem">Allergies &amp; Sensitivities</h2>
+        <span class="badge b-neutral">FHIR R4 Ready</span>
+      </div>
+      <div id="mh-allergy-list" style="margin-top:10px"></div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+        <div class="row">
+          <strong class="small">Penicillin Allergy Risk Check (3 Quick Questions)</strong>
+          <span class="xs soft">PEN-FAST screening aid</span>
+        </div>
+        <p class="xs muted" style="margin:4px 0 10px">Fewer than 10% of reported penicillin allergies are confirmed on formal testing. Never test yourself at home.</p>
+        <div id="penfast-qs" style="display:flex;flex-direction:column;gap:8px">
+          <label class="row small" style="justify-content:flex-start;cursor:pointer">
+            <input type="checkbox" id="pf-5yr" class="switch" style="width:16px;height:16px">
+            <span>Reaction happened within the past <strong>5 years</strong> (or unsure) <span class="xs soft">(+2)</span></span>
+          </label>
+          <label class="row small" style="justify-content:flex-start;cursor:pointer">
+            <input type="checkbox" id="pf-sev" class="switch" style="width:16px;height:16px">
+            <span>Severe reaction: anaphylaxis, throat/lip swelling, or blistering skin rash (SJS/TEN/DRESS) <span class="xs soft">(+2)</span></span>
+          </label>
+          <label class="row small" style="justify-content:flex-start;cursor:pointer">
+            <input type="checkbox" id="pf-tx" class="switch" style="width:16px;height:16px">
+            <span>Needed medical treatment for the reaction (or unsure) <span class="xs soft">(+1)</span></span>
+          </label>
+        </div>
+        <div id="penfast-result" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <!-- Conditions & Pain -->
+    <div class="card">
+      <div class="row">
+        <h2 style="font-size:1.02rem">Conditions &amp; Pain Journal</h2>
+      </div>
+      <div id="mh-cond-list" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"></div>
+      <form id="mh-cond-form" class="inline-row" style="margin-top:10px">
+        <input type="text" id="mh-cond-input" placeholder="Add condition (e.g., Chronic lower back pain)">
+        <button type="submit" class="btn btn-sm">Add</button>
+      </form>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+        <div class="small"><strong>Non-drug pain options to try first</strong></div>
+        <p class="xs muted" style="margin-top:4px">Ice or heat, gentle movement, walking, physical therapy, stretching, behavioral pacing, and topical or acetaminophen options work at least as well as opioids for many common back, neck, and joint pains.</p>
+        <details class="sci">
+          <summary>Read the science &amp; context</summary>
+          <div class="sci-body">
+            CDC NCHS Data Brief No. 518 (Nov 2024): <strong>24.3%</strong> of U.S. adults live with chronic pain and <strong>8.5%</strong> with high-impact chronic pain (rising from 12.3% at ages 18–29 to 36.0% at ages 65+). CDC 2022 Guideline recommends nonopioid therapies as first-line care.
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Readings & CSV Import -->
+    <div class="card">
+      <div class="row">
+        <h2 style="font-size:1.02rem">Readings &amp; CSV Import</h2>
+        <button class="btn btn-sm" id="btn-sample-csv">Download sample CSV</button>
+      </div>
+      <div id="csv-dropzone" class="dropzone" style="margin-top:12px">
+        Drag &amp; drop a CSV file here, or <strong>click to browse</strong><br>
+        <span class="xs soft">Auto-maps date, sys/systolic, dia/diastolic, source, steps, sleep, pain, weight</span>
+        <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none">
+      </div>
+      <div id="csv-preview-box" style="display:none;margin-top:10px"></div>
+
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Value</th><th>Source</th><th></th></tr></thead>
+          <tbody id="mh-readings-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MORE VIEW ==================== -->
+  <section id="view-more" class="view">
+    <h1 style="font-size:1.4rem;margin-bottom:14px">More</h1>
+
+    <!-- Personalize -->
+    <div class="card">
+      <h2 style="font-size:1.02rem;margin-bottom:12px">Personalize</h2>
+      <div class="small muted" style="margin-bottom:6px">Main Goal (re-orders your Today cards &amp; daily nudge)</div>
+      <div class="radio-pills" id="more-goals"></div>
+
+      <div class="small muted" style="margin:14px 0 6px">Blood Pressure Standard</div>
+      <div class="radio-pills" id="more-guidelines">
+        <button class="radio-pill" data-g="ESC2024">Europe · ESC 2024</button>
+        <button class="radio-pill" data-g="AHA2025">US · AHA/ACC 2025</button>
+      </div>
+      <p class="xs soft" id="guideline-desc" style="margin-top:6px"></p>
+
+      <div class="small muted" style="margin:14px 0 6px">Units (walking distance &amp; body weight)</div>
+      <div class="radio-pills" id="more-units">
+        <button class="radio-pill" data-u="metric">Metric (km · kg)</button>
+        <button class="radio-pill" data-u="imperial">Imperial (mi · lb)</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="toggle-row"><span class="small">Dark Mode</span><input type="checkbox" id="opt-dark" class="switch"></div>
+        <div class="toggle-row"><span class="small">Larger Text</span><input type="checkbox" id="opt-large" class="switch"></div>
+        <div class="toggle-row"><span class="small">Cost-Sensitive Care (prioritize low-cost generics &amp; non-drug tips)</span><input type="checkbox" id="opt-cost" class="switch"></div>
+        <div class="toggle-row"><span class="small">Pregnancy / Planning (adds OB medication safety note)</span><input type="checkbox" id="opt-preg" class="switch"></div>
+      </div>
+    </div>
+
+    <!-- Visit Prep & Data -->
+    <div class="card">
+      <h2 style="font-size:1.02rem;margin-bottom:12px">Visit Prep &amp; Data</h2>
+      <div class="row-left">
+        <button class="btn btn-primary" id="btn-print">Print 1-Page Doctor Summary</button>
+        <button class="btn" id="btn-exp-fhir">HL7 FHIR R4 Bundle (JSON)</button>
+        <button class="btn" id="btn-exp-json">Full Backup (JSON)</button>
+        <button class="btn" id="btn-exp-csv">Readings (CSV)</button>
+        <label class="btn" style="cursor:pointer">
+          Restore Backup
+          <input type="file" id="inp-restore-json" accept=".json,application/json" style="display:none">
+        </label>
+        <button class="btn btn-danger" id="btn-reset-blank">Reset to Blank</button>
+      </div>
+    </div>
+
+    <!-- Verified Science Library (13 exact publications) -->
+    <div class="card">
+      <div class="row" style="margin-bottom:12px">
+        <h2 style="font-size:1.02rem">Verified Science Library (13 Sources)</h2>
+        <input type="search" id="lib-search" placeholder="Search studies…" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:0.84rem;min-width:190px">
+      </div>
+      <div class="radio-pills" id="lib-filters" style="margin-bottom:12px">
+        <button class="radio-pill active" data-t="All">All</button>
+        <button class="radio-pill" data-t="Heart & BP">Heart &amp; BP</button>
+        <button class="radio-pill" data-t="Med Safety">Med Safety</button>
+        <button class="radio-pill" data-t="Pain & Sleep">Pain &amp; Sleep</button>
+        <button class="radio-pill" data-t="Movement">Movement</button>
+        <button class="radio-pill" data-t="Allergies">Allergies</button>
+      </div>
+      <div id="lib-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="disclaimer">
+  Educational tool only — not medical advice. Never stop prescription medications abruptly without your clinician.
+</footer>
+
+<div class="toast-bar" id="toast-bar" role="status" aria-live="polite">
+  <span id="toast-msg"></span>
+  <button class="toast-undo" id="toast-undo-btn" style="display:none">Undo</button>
+</div>
+
+<div id="print-sheet"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'helios_v2_minimal';
+
+  const GOALS = [
+    { id: 'bp', label: 'Heart & BP' },
+    { id: 'pain', label: 'Pain & Sleep' },
+    { id: 'meds', label: 'Safer Meds' },
+    { id: 'energy', label: 'Daily Energy' }
+  ];
+
+  const WHO_5_MOMENTS = [
+    { stage: 'Starting', q: 'What is this medication for, how should I take it, and what side effects should I watch for?' },
+    { stage: 'Taking', q: 'When should I take each dose, and what should I do if I miss one?' },
+    { stage: 'Adding', q: 'Is this new medicine, OTC painkiller, or supplement safe with everything else I take?' },
+    { stage: 'Reviewing', q: 'Do I still need all of my current medications at these doses?' },
+    { stage: 'Stopping', q: 'Can I stop this safely, or do I need a gradual taper?' }
+  ];
+
+  const SCIENCE_LIB = [
+    { topic: 'Heart & BP', title: 'Jones DW et al. (2025) — AHA/ACC High Blood Pressure Guideline', cite: 'Aug 14, 2025; JACC/Circulation/Hypertension · doi:10.1016/j.jacc.2025.05.007', note: 'Normal <120/80, Elevated 120–129/<80, Stage 1 130–139/80–89, Stage 2 ≥140/90. Goal <130/80. Sodium <2,300 mg/d (ideal <1,500 mg/d). PREVENT ≥7.5% high-risk. Avoid combining ACEi + ARB; caution with potassium salt substitutes.' },
+    { topic: 'Heart & BP', title: 'McEvoy JW et al. (2024) — ESC Guidelines for Elevated Blood Pressure and Hypertension', cite: 'Eur Heart J 2024;38:3912–4018', note: 'Non-elevated <120/70, Elevated 120–139/70–89, Hypertension ≥140/90. Treated target 120–129 SBP / 70–79 DBP if tolerated. SCORE2 ≥10% high-risk.' },
+    { topic: 'Heart & BP', title: 'Cohen JB et al. (2025) — AHA Scientific Statement on Cuffless BP Devices', cite: 'Hypertension, Dec 2025 · doi:10.1161/HYP.0000000000000254', note: 'Cuffless wearables are not currently validated for diagnosing hypertension or directing treatment; confirm with a validated upper-arm automatic cuff.' },
+    { topic: 'Movement', title: 'Ding D et al. (2025) — Daily Steps and Health Outcomes Meta-Analysis', cite: 'Lancet Public Health 2025 Aug;10(8):e668–e681 · doi:10.1016/S2468-2667(25)00164-1', note: '57 studies, >160,000 adults. 7,000 vs 2,000 steps/day: −47% all-cause mortality, −25% CVD, −38% dementia, −22% depressive symptoms, −14% type 2 diabetes, −28% falls, −6% cancer incidence, −37% cancer death. 4,000 steps linked to −36% all-cause mortality.' },
+    { topic: 'Med Safety', title: 'Lapi F et al. (2013) — Triple Whammy Acute Kidney Injury Study', cite: 'BMJ 2013;346:e8525', note: 'ACEi/ARB + Diuretic + NSAID linked to 31% higher overall AKI risk and 82% higher risk (RR 1.82, 95% CI 1.35–2.46) during the first 30 days of co-use.' },
+    { topic: 'Med Safety', title: 'FDA (2016; updated 2020) — Boxed Warning: Opioids & Benzodiazepines', cite: 'U.S. Food & Drug Administration Drug Safety Communication', note: 'Combining opioids and benzodiazepines causes profound sedation, respiratory depression, coma, and death. 55% of benzo overdose deaths (2013–2017) involved prescription opioids. Avoid abrupt discontinuation.' },
+    { topic: 'Allergies', title: 'Trubiano JA et al. (2020) — PEN-FAST Penicillin Allergy Clinical Decision Rule', cite: 'JAMA Intern Med 2020;180(5):745–752', note: '5 years or less/unsure (+2), anaphylaxis/angioedema/SCAR (+2), treatment required/unsure (+1). 0 = very low (<1%), 1–2 = low (~5%), 3 = moderate (~20%), 4–5 = high (~50%).' },
+    { topic: 'Pain & Sleep', title: 'CDC NCHS Data Brief No. 518 (Nov 2024) — Chronic Pain in U.S. Adults, 2023', cite: 'NCHS / CDC, Nov 2024', note: '24.3% of U.S. adults reported chronic pain and 8.5% high-impact chronic pain (12.3% ages 18–29 vs 36.0% ages 65+).' },
+    { topic: 'Pain & Sleep', title: 'CDC (2022) — Clinical Practice Guideline for Prescribing Opioids for Pain', cite: 'MMWR 2022;71(3):1–95', note: 'Nonopioid and nonpharmacologic therapies (ice/heat, movement, PT, behavioral tools, acetaminophen/topicals) are preferred first-line for many common pain types.' },
+    { topic: 'Med Safety', title: 'WHO (2019) — 5 Moments for Medication Safety', cite: 'WHO/HIS/SDS/2019.4', note: 'Structured patient-facing questions across Starting, Taking, Adding, Reviewing, and Stopping medications.' },
+    { topic: 'Med Safety', title: 'WHO (2019) — Medication Safety in Polypharmacy', cite: 'WHO/UHC/SDS/2019.11', note: 'Concurrent use of ≥5 medications (incl. OTC/supplements) warrants distinguishing appropriate vs inappropriate polypharmacy via regular review.' },
+    { topic: 'Movement', title: 'WHO (2020) — Guidelines on Physical Activity and Sedentary Behaviour', cite: 'World Health Organization, 2020', note: 'Adults should aim for 150–300 min/week moderate or 75–150 min/week vigorous aerobic activity plus ≥2 days/week muscle strengthening.' },
+    { topic: 'Pain & Sleep', title: 'Watson NF et al. (2015) — AASM/SRS Adult Sleep Duration Joint Consensus Statement', cite: 'SLEEP 2015;38(8):1161–1183', note: 'Adults should sleep ≥7 hours per night on a regular basis to support optimal health.' }
+  ];
+
+  // Drug class detector
+  function detectDrugClass(name, doseStr) {
+    const n = (name || '').toLowerCase();
+    const dNum = parseFloat((doseStr || '').replace(/[^\d.]/g, ''));
+    if (/(lisinopril|ramipril|enalapril|perindopril|benazepril|captopril)/.test(n)) return 'ACEi';
+    if (/(losartan|valsartan|candesartan|telmisartan|irbesartan|olmesartan)/.test(n)) return 'ARB';
+    if (/(spironolactone|eplerenone)/.test(n)) return 'MRA/Diuretic';
+    if (/(hydrochlorothiazide|\bhctz\b|chlorthalidone|indapamide|furosemide|torsemide|bumetanide)/.test(n)) return 'Diuretic';
+    if (/aspirin/.test(n)) return (!isNaN(dNum) && dNum <= 100) ? 'Low-dose Aspirin' : 'NSAID';
+    if (/(ibuprofen|naproxen|diclofenac|celecoxib|meloxicam|ketoprofen|indomethacin)/.test(n)) return 'NSAID';
+    if (/(oxycodone|hydrocodone|morphine|tramadol|codeine|fentanyl|hydromorphone|tapentadol)/.test(n)) return 'Opioid';
+    if (/(lorazepam|alprazolam|diazepam|clonazepam|oxazepam|temazepam|triazolam)/.test(n)) return 'Benzodiazepine';
+    if (/(zolpidem|zopiclone|eszopiclone|gabapentin|pregabalin)/.test(n)) return 'CNS/Sleep/Nerve';
+    if (/(potassium|\bkcl\b|lite salt)/.test(n)) return 'Potassium';
+    if (/(acetaminophen|paracetamol|tylenol)/.test(n)) return 'Acetaminophen';
+    if (/(metoprolol|bisoprolol|atenolol|carvedilol|propranolol|nebivolol)/.test(n)) return 'Beta-blocker';
+    if (/(amlodipine|nifedipine|felodipine|diltiazem|verapamil)/.test(n)) return 'CCB';
+    if (/(amoxicillin|ampicillin|penicillin|cephalexin|cefuroxime|augmentin)/.test(n)) return 'Beta-lactam';
+    if (/(atorvastatin|rosuvastatin|simvastatin|pravastatin|metformin|levothyroxine|omeprazole|pantoprazole)/.test(n)) return 'Prescription';
+    if (/(vitamin|magnesium|omega|zinc|iron|calcium|melatonin|folate|b12|creatine)/.test(n)) return 'Supplement';
+    return 'Medication';
+  }
+
+  // Utilities
+  const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const uid = () => 'id_' + Math.random().toString(36).slice(2, 9);
+  const localISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const todayISO = () => localISO(new Date());
+  const daysAgo = (n) => {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return localISO(d);
+  };
+
+  function formatDistanceFromSteps(steps) {
+    if (!Number.isFinite(steps) || steps <= 0) return '';
+    if (state.prefs.units === 'imperial') {
+      return `~${(steps * 0.0004735).toFixed(1)} mi`;
+    }
+    return `~${(steps * 0.000762).toFixed(1)} km`;
+  }
+
+  function formatWeight(kg) {
+    if (!Number.isFinite(kg)) return '—';
+    if (state.prefs.units === 'imperial') {
+      return `${(kg * 2.20462).toFixed(1)} lb`;
+    }
+    return `${kg.toFixed(1)} kg`;
+  }
+
+  // RFC-4180 quote-aware CSV line parser
+  function parseCsvLine(line) {
+    const out = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ',') { out.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function csvEscape(v) {
+    const s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  // Demo Scenarios
+  function buildScenario(key) {
+    const basePrefs = { goal: 'bp', guideline: 'ESC2024', units: 'metric', dark: false, large: false, cost: false, preg: false };
+    const basePenfast = { within5yr: false, severe: false, treatment: false };
+    if (key === 'blank') {
+      return { scenario: 'blank', prefs: basePrefs, penfast: basePenfast, meds: [], adherence: {}, allergies: [], conditions: [], readings: [] };
+    }
+    if (key === 'pain_sleep') {
+      return {
+        scenario: 'pain_sleep',
+        prefs: { ...basePrefs, goal: 'meds', guideline: 'AHA2025', units: 'imperial' },
+        penfast: basePenfast,
+        meds: [
+          { id: 'm1', name: 'Oxycodone', dose: '5 mg', cls: 'Opioid', status: 'prn' },
+          { id: 'm2', name: 'Lorazepam', dose: '0.5 mg', cls: 'Benzodiazepine', status: 'daily' },
+          { id: 'm3', name: 'Gabapentin', dose: '300 mg', cls: 'CNS/Sleep/Nerve', status: 'daily' },
+          { id: 'm4', name: 'Acetaminophen', dose: '500 mg', cls: 'Acetaminophen', status: 'prn' }
+        ],
+        adherence: { [daysAgo(0)]: ['m2', 'm3'], [daysAgo(1)]: ['m2', 'm3'], [daysAgo(2)]: ['m2'] },
+        allergies: [],
+        conditions: [{ id: 'c1', name: 'Chronic neck & nerve pain' }],
+        readings: [
+          { id: 'r1', date: daysAgo(4), type: 'bp', sys: 128, dia: 81, source: 'cuff' },
+          { id: 'r2', date: daysAgo(1), type: 'bp', sys: 124, dia: 78, source: 'cuff' },
+          { id: 'r3', date: daysAgo(3), type: 'sleep', val: 5.7 },
+          { id: 'r4', date: daysAgo(1), type: 'sleep', val: 6.4 },
+          { id: 'r5', date: daysAgo(3), type: 'pain', val: 6, note: 'Poor sleep night' },
+          { id: 'r6', date: daysAgo(1), type: 'pain', val: 4, note: 'Better rest' },
+          { id: 'r7', date: daysAgo(0), type: 'steps', val: 4950 }
+        ]
+      };
+    }
+    if (key === 'healthy') {
+      return {
+        scenario: 'healthy',
+        prefs: { ...basePrefs, goal: 'energy' },
+        penfast: basePenfast,
+        meds: [
+          { id: 'm1', name: 'Vitamin D3', dose: '1000 IU', cls: 'Supplement', status: 'daily' },
+          { id: 'm2', name: 'Magnesium glycinate', dose: '200 mg', cls: 'Supplement', status: 'prn' }
+        ],
+        adherence: { [daysAgo(0)]: ['m1'], [daysAgo(1)]: ['m1'], [daysAgo(2)]: ['m1'], [daysAgo(3)]: ['m1'], [daysAgo(4)]: ['m1'] },
+        allergies: [],
+        conditions: [],
+        readings: [
+          { id: 'r1', date: daysAgo(5), type: 'bp', sys: 115, dia: 72, source: 'cuff' },
+          { id: 'r2', date: daysAgo(2), type: 'bp', sys: 116, dia: 74, source: 'cuff' },
+          { id: 'r3', date: daysAgo(0), type: 'bp', sys: 114, dia: 73, source: 'cuff' },
+          { id: 'r4', date: daysAgo(2), type: 'steps', val: 7200 },
+          { id: 'r5', date: daysAgo(1), type: 'steps', val: 7650 },
+          { id: 'r6', date: daysAgo(0), type: 'steps', val: 7410 },
+          { id: 'r7', date: daysAgo(1), type: 'sleep', val: 7.7 },
+          { id: 'r8', date: daysAgo(0), type: 'sleep', val: 7.5 }
+        ]
+      };
+    }
+    // Default: bp_pain
+    return {
+      scenario: 'bp_pain',
+      prefs: basePrefs,
+      penfast: basePenfast,
+      meds: [
+        { id: 'm1', name: 'Lisinopril', dose: '10 mg', cls: 'ACEi', status: 'daily' },
+        { id: 'm2', name: 'Hydrochlorothiazide', dose: '12.5 mg', cls: 'Diuretic', status: 'daily' },
+        { id: 'm3', name: 'Ibuprofen', dose: '400 mg', cls: 'NSAID', status: 'prn' },
+        { id: 'm4', name: 'Amlodipine', dose: '5 mg', cls: 'CCB', status: 'daily' },
+        { id: 'm5', name: 'Vitamin D3', dose: '1000 IU', cls: 'Supplement', status: 'daily' }
+      ],
+      adherence: {
+        [daysAgo(0)]: ['m1', 'm2', 'm5'],
+        [daysAgo(1)]: ['m1', 'm2', 'm4', 'm5'],
+        [daysAgo(2)]: ['m1', 'm2', 'm4', 'm5'],
+        [daysAgo(3)]: ['m1', 'm2', 'm4'],
+        [daysAgo(4)]: ['m1', 'm2', 'm4', 'm5']
+      },
+      allergies: [
+        { id: 'a1', substance: 'Penicillin', reaction: 'Mild childhood rash', year: '2011', severe: false }
+      ],
+      conditions: [{ id: 'c1', name: 'Lower back pain' }],
+      readings: [
+        { id: 'b1', date: daysAgo(6), type: 'bp', sys: 138, dia: 86, source: 'cuff' },
+        { id: 'b2', date: daysAgo(5), type: 'bp', sys: 135, dia: 84, source: 'cuff' },
+        { id: 'b3', date: daysAgo(4), type: 'bp', sys: 134, dia: 82, source: 'cuff' },
+        { id: 'b4', date: daysAgo(3), type: 'bp', sys: 131, dia: 81, source: 'cuff' },
+        { id: 'b5', date: daysAgo(2), type: 'bp', sys: 129, dia: 79, source: 'cuff' },
+        { id: 'b6', date: daysAgo(1), type: 'bp', sys: 128, dia: 79, source: 'cuff' },
+        { id: 'b7', date: daysAgo(0), type: 'bp', sys: 126, dia: 78, source: 'cuff' },
+        { id: 'b8', date: daysAgo(0), type: 'bp', sys: 133, dia: 83, source: 'cuffless' },
+        { id: 'st1', date: daysAgo(3), type: 'steps', val: 5200 },
+        { id: 'st2', date: daysAgo(2), type: 'steps', val: 5850 },
+        { id: 'st3', date: daysAgo(1), type: 'steps', val: 6400 },
+        { id: 'st4', date: daysAgo(0), type: 'steps', val: 6800 },
+        { id: 'sl1', date: daysAgo(5), type: 'sleep', val: 5.9 },
+        { id: 'sl2', date: daysAgo(4), type: 'sleep', val: 6.2 },
+        { id: 'sl3', date: daysAgo(2), type: 'sleep', val: 7.4 },
+        { id: 'sl4', date: daysAgo(1), type: 'sleep', val: 7.6 },
+        { id: 'p1', date: daysAgo(5), type: 'pain', val: 6, note: 'Stiff morning' },
+        { id: 'p2', date: daysAgo(4), type: 'pain', val: 5, note: 'Desk sitting' },
+        { id: 'p3', date: daysAgo(2), type: 'pain', val: 3, note: 'Walked + heat' },
+        { id: 'p4', date: daysAgo(1), type: 'pain', val: 2, note: 'Slept well' }
+      ]
+    };
+  }
+
+  function normalizeState(raw) {
+    const base = buildScenario('blank');
+    if (!raw || typeof raw !== 'object') return base;
+    const validGoals = new Set(GOALS.map(g => g.id));
+    const prefs = { ...base.prefs, ...(raw.prefs && typeof raw.prefs === 'object' ? raw.prefs : {}) };
+    if (!validGoals.has(prefs.goal)) prefs.goal = 'bp';
+    if (prefs.guideline !== 'AHA2025' && prefs.guideline !== 'ESC2024') prefs.guideline = 'ESC2024';
+    if (prefs.units !== 'metric' && prefs.units !== 'imperial') prefs.units = 'metric';
+
+    const penfast = {
+      within5yr: !!(raw.penfast && raw.penfast.within5yr),
+      severe: !!(raw.penfast && raw.penfast.severe),
+      treatment: !!(raw.penfast && raw.penfast.treatment)
+    };
+
+    const meds = Array.isArray(raw.meds) ? raw.meds.filter(m => m && m.name).map(m => ({
+      id: String(m.id || uid()),
+      name: String(m.name).trim(),
+      dose: String(m.dose || '').trim(),
+      cls: String(m.cls || detectDrugClass(m.name, m.dose)),
+      status: m.status === 'prn' ? 'prn' : 'daily'
+    })) : [];
+
+    const allergies = Array.isArray(raw.allergies) ? raw.allergies.filter(a => a && a.substance).map(a => ({
+      id: String(a.id || uid()),
+      substance: String(a.substance).trim(),
+      reaction: String(a.reaction || 'Not specified').trim(),
+      year: String(a.year || '').trim(),
+      severe: !!a.severe
+    })) : [];
+
+    const conditions = Array.isArray(raw.conditions) ? raw.conditions.filter(c => c && c.name).map(c => ({
+      id: String(c.id || uid()),
+      name: String(c.name).trim()
+    })) : [];
+
+    const readings = Array.isArray(raw.readings) ? raw.readings.filter(r => {
+      if (!r || !r.date || !r.type) return false;
+      if (r.type === 'bp') return Number.isFinite(Number(r.sys)) && Number.isFinite(Number(r.dia));
+      return Number.isFinite(Number(r.val));
+    }).map(r => {
+      const baseR = { id: String(r.id || uid()), date: String(r.date).slice(0, 10), type: String(r.type) };
+      if (r.type === 'bp') {
+        return { ...baseR, sys: Number(r.sys), dia: Number(r.dia), hr: Number.isFinite(Number(r.hr)) ? Number(r.hr) : null, source: r.source === 'cuffless' ? 'cuffless' : 'cuff' };
+      }
+      return { ...baseR, val: Number(r.val), note: r.note ? String(r.note) : '' };
+    }) : [];
+
+    const adherence = (raw.adherence && typeof raw.adherence === 'object' && !Array.isArray(raw.adherence)) ? raw.adherence : {};
+
+    return {
+      scenario: typeof raw.scenario === 'string' ? raw.scenario : 'blank',
+      prefs, penfast, meds, adherence, allergies, conditions, readings
+    };
+  }
+
+  let state = loadState();
+  let lastSnapshot = null;
+  let toastTimer = null;
+  let parsedQuick = null;
+  let pendingCsvRows = [];
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.meds)) return normalizeState(p);
+      }
+    } catch (e) {}
+    const def = buildScenario('bp_pain');
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(def)); } catch (e) {}
+    return def;
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function snapshot() { lastSnapshot = JSON.stringify(state); }
+
+  function showToast(msg, allowUndo) {
+    const bar = document.getElementById('toast-bar');
+    document.getElementById('toast-msg').textContent = msg;
+    const undoBtn = document.getElementById('toast-undo-btn');
+    undoBtn.style.display = allowUndo && lastSnapshot ? 'inline-block' : 'none';
+    bar.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { bar.classList.remove('show'); }, 6000);
+  }
+
+  document.getElementById('toast-undo-btn').addEventListener('click', () => {
+    if (!lastSnapshot) return;
+    state = normalizeState(JSON.parse(lastSnapshot));
+    lastSnapshot = null;
+    saveState();
+    document.getElementById('toast-bar').classList.remove('show');
+    renderAll();
+    showToast('Undone', false);
+  });
+
+  function copyText(text, btnEl) {
+    const done = () => {
+      if (btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = 'Copied ✓';
+        setTimeout(() => { btnEl.textContent = orig; }, 1800);
+      }
+      showToast('Copied to clipboard', false);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+    } else fallbackCopy();
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done();
+    }
+  }
+
+  // Group readings by date within an optional cutoff, keeping latest entry per date
+  function getDailyLatest(type, minDate) {
+    const byDate = new Map();
+    state.readings.forEach(r => {
+      if (r.type !== type) return;
+      if (minDate && r.date < minDate) return;
+      byDate.set(r.date, r);
+    });
+    return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  // BP Classifier
+  function classifyBP(sys, dia) {
+    const g = state.prefs.guideline;
+    if (sys > 180 || dia > 120) return { label: 'Very High', cls: 'b-crimson', code: 'severe' };
+    if (g === 'AHA2025') {
+      if (sys >= 140 || dia >= 90) return { label: 'High', cls: 'b-crimson', code: 'high' };
+      if (sys >= 130 || dia >= 80) return { label: 'Watch', cls: 'b-amber', code: 'watch' };
+      if (sys >= 120 && dia < 80) return { label: 'Watch', cls: 'b-amber', code: 'watch' };
+      return { label: 'Good', cls: 'b-emerald', code: 'good' };
+    }
+    if (sys >= 140 || dia >= 90) return { label: 'High', cls: 'b-crimson', code: 'high' };
+    if (sys >= 120 || dia >= 70) return { label: 'Watch', cls: 'b-amber', code: 'watch' };
+    return { label: 'Good', cls: 'b-emerald', code: 'good' };
+  }
+
+  // Smart Quick-Add Parser (strictly bounded BP & guarded medication matching)
+  function parseQuick(raw) {
+    const s = (raw || '').trim();
+    if (!s) return null;
+
+    // Watch / cuffless BP or standard BP with physiological bounds
+    const bpMatch = s.match(/^(?:(watch|cuffless|bp)\s+)?(\d{1,3})\s*\/\s*(\d{1,3})(?:\s+hr\s*(\d{2,3}))?$/i);
+    if (bpMatch) {
+      const isWatch = bpMatch[1] && /watch|cuffless/i.test(bpMatch[1]);
+      const sys = Number(bpMatch[2]), dia = Number(bpMatch[3]), hr = bpMatch[4] ? Number(bpMatch[4]) : null;
+      if (sys < 60 || sys > 260 || dia < 35 || dia > 160 || sys <= dia) return null;
+      if (hr !== null && (hr < 30 || hr > 240)) return null;
+      const c = classifyBP(sys, dia);
+      return {
+        kind: 'bp', sys, dia, hr, source: isWatch ? 'cuffless' : 'cuff',
+        label: isWatch
+          ? `→ Log Watch BP trend: ${sys}/${dia} mmHg (cuffless provenance)`
+          : `→ Log Blood Pressure: ${sys}/${dia} mmHg (${c.label} · ${state.prefs.guideline === 'AHA2025' ? 'AHA/ACC 2025' : 'ESC 2024'})`
+      };
+    }
+
+    // Steps
+    const stMatch = s.match(/^(?:(?:steps|walked)\s+)?(\d{1,3}(?:,\d{3})*|\d{1,6})\s*(?:steps)?$/i);
+    if (stMatch && /\b(steps|walked)\b/i.test(s)) {
+      const val = Number(stMatch[1].replace(/,/g, ''));
+      if (!Number.isFinite(val) || val <= 0 || val > 200000) return null;
+      const dist = formatDistanceFromSteps(val);
+      return { kind: 'steps', val, label: `→ Log Steps: ${val.toLocaleString()} steps today (${dist})` };
+    }
+
+    // Sleep
+    const slMatch = s.match(/^(?:sleep|slept)\s+(\d{1,2}(?:\.\d+)?)\s*(?:h|hr|hrs|hours)?$/i)
+      || s.match(/^(\d{1,2}(?:\.\d+)?)\s*(?:h|hr|hrs|hours)\s+sleep$/i);
+    if (slMatch) {
+      const val = Number(slMatch[1]);
+      if (!Number.isFinite(val) || val <= 0 || val > 24) return null;
+      return { kind: 'sleep', val, label: `→ Log Sleep: ${val} hours` };
+    }
+
+    // Pain
+    const pMatch = s.match(/^(?:(?:back|neck|joint|head|knee|shoulder)\s+)?pain\s+(\d{1,2})(?:\s*\/\s*10)?(?:\s+(.*))?$/i);
+    if (pMatch) {
+      const val = Number(pMatch[1]);
+      if (!Number.isFinite(val) || val < 0 || val > 10) return null;
+      const note = (pMatch[2] || '').trim();
+      return { kind: 'pain', val, note, label: `→ Log Pain: ${val}/10${note ? ` (${note})` : ''}` };
+    }
+
+    // Body weight (supports Metric kg & Imperial lb)
+    const wMatch = s.match(/^(?:weight|wt)\s+(\d{2,3}(?:\.\d+)?)\s*(kg|kgs|lb|lbs)?$/i)
+      || s.match(/^(\d{2,3}(?:\.\d+)?)\s*(kg|kgs|lb|lbs)$/i);
+    if (wMatch) {
+      const rawVal = Number(wMatch[1]);
+      const unitToken = (wMatch[2] || '').toLowerCase();
+      const isLb = unitToken ? unitToken.startsWith('lb') : state.prefs.units === 'imperial';
+      const kg = isLb ? rawVal / 2.20462 : rawVal;
+      if (!Number.isFinite(kg) || kg < 25 || kg > 350) return null;
+      return { kind: 'weight', val: Math.round(kg * 10) / 10, label: `→ Log Weight: ${formatWeight(kg)}` };
+    }
+
+    // Allergy
+    const aMatch = s.match(/^(?:allergy|allergic\s+to)\s+([a-zA-Z0-9\-]+)(?:\s+(.*))?$/i);
+    if (aMatch) {
+      const substance = aMatch[1].charAt(0).toUpperCase() + aMatch[1].slice(1);
+      const rest = (aMatch[2] || '').trim();
+      const yr = (rest.match(/\b(19|20)\d{2}\b/) || [])[0] || '';
+      const reaction = rest.replace(yr, '').trim() || 'Not specified';
+      return { kind: 'allergy', substance, reaction, year: yr, label: `→ Add Allergy: ${substance}${yr ? ` (${yr})` : ''} — ${reaction}` };
+    }
+
+    // Condition
+    const cMatch = s.match(/^(?:condition|dx)\s+(.+)$/i);
+    if (cMatch) {
+      const name = cMatch[1].trim();
+      return { kind: 'condition', name, label: `→ Add Condition: ${name}` };
+    }
+
+    // Guarded Medication parser: requires explicit med: prefix, known drug/supplement class, or explicit dosage unit
+    const medMatch = s.match(/^(?:(med(?:ication)?)\s*:\s*)?([a-zA-Z][a-zA-Z0-9\s\-]{1,40}?)(?:\s+(\d+(?:\.\d+)?)(?:\s*(mg|mcg|ug|g|iu|ml|tab|tabs|tablet|tablets|cap|caps|capsule|capsules|pill|pills|drop|drops|puff|puffs|unit|units))?)?$/i);
+    if (medMatch) {
+      const hasPrefix = Boolean(medMatch[1]);
+      const name = medMatch[2].trim();
+      const doseNum = medMatch[3] || '';
+      const doseUnit = medMatch[4] || '';
+      const dose = doseNum ? `${doseNum}${doseUnit ? ' ' + doseUnit : ''}` : '';
+      const cls = detectDrugClass(name, dose);
+      const isRecognized = cls !== 'Medication';
+      const hasExplicitUnit = Boolean(doseNum && doseUnit);
+      if (hasPrefix || isRecognized || hasExplicitUnit) {
+        return {
+          kind: 'med', name, dose, cls,
+          label: `→ Add Medication: ${name}${dose ? ' ' + dose : ''} (${cls}) — will check interactions`
+        };
+      }
+    }
+    return null;
+  }
+
+  function commitQuick(p) {
+    if (!p) return;
+    snapshot();
+    const dt = todayISO();
+    if (p.kind === 'bp') {
+      if (!Number.isFinite(p.sys) || !Number.isFinite(p.dia) || p.sys < 60 || p.sys > 260 || p.dia < 35 || p.dia > 160 || p.sys <= p.dia) {
+        showToast('Enter a valid BP (top 60–260, bottom 35–160, top > bottom)', false);
+        return;
+      }
+      state.readings.push({ id: uid(), date: dt, type: 'bp', sys: p.sys, dia: p.dia, hr: p.hr || null, source: p.source });
+      showToast(`Logged ${p.sys}/${p.dia} mmHg (${p.source === 'cuffless' ? 'Watch' : 'Cuff'})`, true);
+    } else if (p.kind === 'steps') {
+      state.readings.push({ id: uid(), date: dt, type: 'steps', val: p.val });
+      showToast(`Logged ${p.val.toLocaleString()} steps`, true);
+    } else if (p.kind === 'sleep') {
+      state.readings.push({ id: uid(), date: dt, type: 'sleep', val: p.val });
+      showToast(`Logged ${p.val}h sleep`, true);
+    } else if (p.kind === 'pain') {
+      state.readings.push({ id: uid(), date: dt, type: 'pain', val: p.val, note: p.note || '' });
+      showToast(`Logged pain ${p.val}/10`, true);
+    } else if (p.kind === 'weight') {
+      state.readings.push({ id: uid(), date: dt, type: 'weight', val: p.val });
+      showToast(`Logged weight ${formatWeight(p.val)}`, true);
+    } else if (p.kind === 'allergy') {
+      const severe = /anaph|swell|blister|sjs|dress|ten/i.test(p.reaction);
+      state.allergies.push({ id: uid(), substance: p.substance, reaction: p.reaction, year: p.year, severe });
+      if (/penicillin/i.test(p.substance) && severe) {
+        state.penfast.severe = true;
+      }
+      showToast(`Added allergy: ${p.substance}`, true);
+    } else if (p.kind === 'condition') {
+      state.conditions.push({ id: uid(), name: p.name });
+      showToast(`Added condition: ${p.name}`, true);
+    } else if (p.kind === 'med') {
+      state.meds.push({ id: uid(), name: p.name, dose: p.dose || '', cls: p.cls, status: p.cls === 'NSAID' ? 'prn' : 'daily' });
+      showToast(`Added ${p.name} — safety checked`, true);
+    }
+    saveState();
+    renderAll();
+  }
+
+  // Real-Time Safety Engine (returns plain-language cards tagged with goal domains)
+  function evaluateSafety() {
+    const cards = [];
+    const meds = state.meds;
+    const has = (cls) => meds.some(m => m.cls === cls);
+    const hasRaas = has('ACEi') || has('ARB');
+    const hasDiu = has('Diuretic') || has('MRA/Diuretic');
+    const nsaidCount = meds.filter(m => m.cls === 'NSAID').length;
+    const hasOpioid = has('Opioid');
+    const hasBenzo = has('Benzodiazepine');
+    const hasCNS = has('CNS/Sleep/Nerve');
+    const hasPot = has('Potassium');
+    const hasMRA = has('MRA/Diuretic');
+    const bpReadings = state.readings.filter(r => r.type === 'bp');
+    const latestCuff = [...bpReadings].filter(r => r.source !== 'cuffless').sort((a,b) => b.date.localeCompare(a.date))[0];
+    const hasCuffless = bpReadings.some(r => r.source === 'cuffless');
+
+    // 1. Severe BP
+    if (latestCuff && (latestCuff.sys > 180 || latestCuff.dia > 120)) {
+      cards.push({
+        sev: 100, tone: 'crimson', badge: 'Urgent', domains: ['bp'],
+        title: `Very high blood pressure (${latestCuff.sys}/${latestCuff.dia})`,
+        why: 'If you have chest pain, shortness of breath, weakness, or vision changes, seek emergency care immediately.',
+        next: 'Without symptoms, contact your doctor promptly for timely evaluation.',
+        copyQ: `My home cuff reading was ${latestCuff.sys}/${latestCuff.dia} mmHg. Should I be seen right away?`,
+        sci: 'AHA/ACC 2025 High Blood Pressure Guideline (Jones DW et al., doi:10.1016/j.jacc.2025.05.007).'
+      });
+    }
+
+    // 2. Opioid + Benzo
+    if (hasOpioid && hasBenzo) {
+      cards.push({
+        sev: 95, tone: 'crimson', badge: 'Urgent safety', domains: ['meds', 'pain'],
+        title: 'Dangerous breathing & drowsiness combo',
+        why: 'Taking an opioid painkiller together with a benzodiazepine sleep/anxiety medication can slow breathing dangerously.',
+        next: 'Do NOT stop either suddenly (sudden benzo stops can cause severe withdrawal/seizures). Ask your doctor about a safe plan and keeping naloxone on hand.',
+        copyQ: 'I have both an opioid and a benzodiazepine listed. Can we review a safer plan and whether I should keep naloxone on hand?',
+        sci: 'FDA Boxed Warning (2016; updated 2020): profound sedation, respiratory depression, coma, and death. 55% of benzodiazepine-involved overdose deaths (2013–2017) also involved prescription opioids.'
+      });
+    }
+
+    // 3. Kidney Risk (Triple Whammy)
+    if (hasRaas && hasDiu && nsaidCount > 0) {
+      cards.push({
+        sev: 90, tone: 'crimson', badge: 'Kidney alert', domains: ['meds', 'bp', 'pain'],
+        title: 'Painkiller + blood pressure kidney risk',
+        why: 'Combining an ACEi/ARB, a diuretic (water pill), and an NSAID painkiller can put sudden extra strain on your kidneys.',
+        next: 'Check with your doctor or pharmacist before combining these — ask about safer non-NSAID pain options.',
+        copyQ: 'I take a blood pressure pill, a water pill, and occasionally an NSAID. What safer pain options protect my kidneys?',
+        sci: 'Clinically known as the "Triple Whammy." Lapi et al., BMJ 2013;346:e8525: 31% higher overall acute kidney injury risk, and 82% higher (RR 1.82, 95% CI 1.35–2.46) during the first 30 days.'
+      });
+    }
+
+    // 4. Opioid + CNS/Sleep/Nerve
+    if (hasOpioid && hasCNS) {
+      cards.push({
+        sev: 80, tone: 'amber', badge: 'Safety watch', domains: ['meds', 'pain'],
+        title: 'Extra drowsiness & breathing caution',
+        why: 'Pairing an opioid with a sleep or nerve medication increases sedation and breathing risk.',
+        next: 'Ask your doctor or pharmacist if doses or timing need adjusting.',
+        copyQ: 'I take an opioid alongside a sleep/nerve medication. Is this combination safe at my current doses?',
+        sci: 'CDC 2022 Clinical Practice Guideline for Prescribing Opioids for Pain (MMWR 2022;71(3):1–95).'
+      });
+    }
+
+    // 5. Duplicate NSAID
+    if (nsaidCount >= 2) {
+      cards.push({
+        sev: 75, tone: 'amber', badge: 'Double up', domains: ['meds', 'pain'],
+        title: 'Two similar painkillers at once',
+        why: 'Taking more than one NSAID increases stomach, bleeding, and kidney risk without extra benefit.',
+        next: 'Confirm with your pharmacist which single option to keep.',
+        copyQ: 'I noticed two NSAIDs on my list. Which one should I use and which should I drop?',
+        sci: 'Medication safety best practice; CDC 2022 Guideline.'
+      });
+    }
+
+    // 6. ACEi + ARB
+    if (has('ACEi') && has('ARB')) {
+      cards.push({
+        sev: 85, tone: 'crimson', badge: 'Overlap', domains: ['bp', 'meds'],
+        title: 'Two overlapping blood pressure meds',
+        why: 'ACE inhibitors and ARBs work on the same pathway and are generally not recommended together.',
+        next: 'Check with your prescriber before your next dose.',
+        copyQ: 'I have both an ACE inhibitor and an ARB listed. Is that intentional?',
+        sci: 'AHA/ACC 2025 High Blood Pressure Guideline advises against combining ACE inhibitors and ARBs.'
+      });
+    }
+
+    // 7. Allergy match
+    state.allergies.forEach(a => {
+      const sub = (a.substance || '').toLowerCase();
+      meds.forEach(m => {
+        const mn = m.name.toLowerCase();
+        const match = (sub.includes('penicillin') && m.cls === 'Beta-lactam') || (sub.length >= 3 && mn.includes(sub));
+        if (match) {
+          cards.push({
+            sev: a.severe ? 98 : 82, tone: 'crimson', badge: a.severe ? 'Strict avoid' : 'Allergy match', domains: ['meds'],
+            title: `Possible allergy match: ${m.name} vs. ${a.substance}`,
+            why: a.severe ? 'You recorded a severe reaction. Avoid re-exposure and contact your doctor immediately.' : 'This medication may cross-react with a recorded allergy.',
+            next: 'Verify with your pharmacist or doctor before taking.',
+            copyQ: `Can you verify if ${m.name} is safe given my ${a.substance} allergy?`,
+            sci: 'PEN-FAST (Trubiano et al., JAMA Intern Med 2020;180(5):745–752). Severe delayed reactions (SJS/TEN/DRESS) are strict contraindications.'
+          });
+        }
+      });
+    });
+
+    // 8. Potassium watch
+    if ((hasRaas || hasMRA) && hasPot) {
+      cards.push({
+        sev: 70, tone: 'amber', badge: 'Check', domains: ['bp', 'meds'],
+        title: 'Potassium watch with your BP med',
+        why: 'Your blood pressure medication can hold onto potassium, so extra potassium supplements or salt substitutes can raise levels too high.',
+        next: 'Ask your doctor if you should avoid potassium-based salt substitutes.',
+        copyQ: 'Should I avoid potassium supplements or salt substitutes with my current BP medication?',
+        sci: 'AHA/ACC 2025 High Blood Pressure Guideline cautions on potassium-based salt substitutes with RAAS inhibitors/MRAs or CKD.'
+      });
+    }
+
+    // 9. Watch / Cuffless notice
+    if (hasCuffless) {
+      cards.push({
+        sev: 55, tone: 'amber', badge: 'Device note', domains: ['bp'],
+        title: 'Smartwatch BP readings show trends, not medical measurements',
+        why: 'Cuffless watch estimates are kept separate and never averaged into your upper-arm cuff BP.',
+        next: 'Confirm any unusual watch trend with a validated upper-arm automatic cuff.',
+        copyQ: 'I have trend estimates from a cuffless watch alongside my upper-arm cuff readings. Which should we rely on?',
+        sci: 'AHA Scientific Statement on Cuffless BP Devices (Cohen JB et al., Hypertension, Dec 2025; doi:10.1161/HYP.0000000000000254).'
+      });
+    }
+
+    // 10. 5+ meds polypharmacy
+    if (meds.length >= 5) {
+      cards.push({
+        sev: 50, tone: 'amber', badge: 'Review', domains: ['meds'],
+        title: `${meds.length} medications on your list`,
+        why: 'Having 5 or more medicines (including over-the-counter drugs and supplements) makes a regular review extra helpful.',
+        next: 'Bring this list to your next visit to confirm every item is still needed.',
+        copyQ: 'I take 5+ medications/supplements. Can we do a quick medication review to check if anything can be simplified?',
+        sci: 'WHO Medication Safety in Polypharmacy (2019, WHO/UHC/SDS/2019.11).'
+      });
+    }
+
+    return cards;
+  }
+
+  function buildGoalNudge(avgSteps, avgSleep, adh, latestCuff) {
+    const goal = state.prefs.goal;
+    const costTip = state.prefs.cost;
+
+    if (goal === 'bp') {
+      const targetStr = state.prefs.guideline === 'AHA2025' ? '<130/80 mmHg (AHA/ACC 2025)' : '120–129 / 70–79 mmHg if tolerated (ESC 2024)';
+      return {
+        sev: 46, tone: 'emerald', badge: 'Goal: Heart & BP', domains: ['bp'],
+        title: latestCuff ? `Track upper-arm cuff BP toward ${state.prefs.guideline === 'AHA2025' ? '<130/80' : '120–129/70–79'}` : 'Start a calm 7-day upper-arm cuff BP log',
+        why: latestCuff
+          ? `Latest cuff reading: ${latestCuff.sys}/${latestCuff.dia} mmHg. Target: ${targetStr}. Keeping sodium under 2,300 mg/day (ideal <1,500 mg) supports lower readings.`
+          : `Seated, quiet upper-arm cuff checks give your doctor reliable trend data (${targetStr}).`,
+        next: costTip
+          ? 'Low-cost habit: cook one lower-sodium meal today and take a brisk 15-minute walk.'
+          : 'Rest seated 5 minutes with arm supported at heart level before taking a cuff reading.',
+        copyQ: '',
+        sci: 'AHA/ACC 2025 Guideline (Jones DW et al., doi:10.1016/j.jacc.2025.05.007) & ESC 2024 Guideline (McEvoy JW et al., Eur Heart J 2024;38:3912–4018).'
+      };
+    }
+
+    if (goal === 'pain') {
+      return {
+        sev: 46, tone: 'emerald', badge: 'Goal: Pain & Sleep', domains: ['pain'],
+        title: avgSleep != null && avgSleep < 7 ? 'Aim for 7+ hours of sleep tonight' : 'Gentle movement & non-drug care first',
+        why: avgSleep != null && avgSleep < 7
+          ? `Your 7-day sleep average is ${avgSleep.toFixed(1)}h. Regular sleep ≥7h supports pain recovery, blood pressure, and focus.`
+          : 'Non-drug tools like walking, heat/ice, physical therapy, and pacing often work as well as pills for back and joint aches.',
+        next: costTip
+          ? 'Free option: use a warm compress or gentle 15-minute walk and dim screens 30 min before bed.'
+          : 'Pair a consistent bedtime with 10 minutes of gentle stretching or heat/ice.',
+        copyQ: '',
+        sci: 'AASM/SRS Joint Consensus (Watson et al., SLEEP 2015;38(8):1161–1183): ≥7h/night. CDC 2022 Guideline & NCHS Data Brief No. 518 (Nov 2024): 24.3% U.S. adults have chronic pain.'
+      };
+    }
+
+    if (goal === 'meds') {
+      return {
+        sev: 46, tone: 'emerald', badge: 'Goal: Safer Meds', domains: ['meds'],
+        title: adh != null && adh < 85 ? `Steady daily routine (7-day adherence: ${adh}%)` : 'Keep OTCs & supplements on your med list',
+        why: 'Over-the-counter painkillers, sleep aids, and salt substitutes can interact with prescriptions just as strongly as prescription drugs.',
+        next: costTip
+          ? 'At your next visit, ask about low-cost generic options and whether every medicine is still needed.'
+          : 'Use the WHO 5 Moments questions in My Health before adding or stopping any medication.',
+        copyQ: 'Can we review my full medication and supplement list using the WHO 5 Moments check?',
+        sci: 'WHO 5 Moments for Medication Safety (WHO/HIS/SDS/2019.4) & WHO Medication Safety in Polypharmacy (WHO/UHC/SDS/2019.11).'
+      };
+    }
+
+    // Default / 'energy'
+    const dist = formatDistanceFromSteps(avgSteps);
+    return {
+      sev: 46, tone: 'emerald', badge: 'Goal: Daily Energy', domains: ['energy'],
+      title: avgSteps >= 7000 ? 'Great job keeping above 7,000 steps' : 'Even 4,000–7,000 steps/day brings big benefits',
+      why: avgSteps >= 7000
+        ? `Your 7-day average of ${avgSteps.toLocaleString()} steps (${dist}) sits right in the evidence sweet spot.`
+        : `Reaching 7,000 steps vs. 2,000 is linked to 47% lower all-cause mortality and 38% lower dementia risk.`,
+      next: avgSteps >= 7000
+        ? 'Keep your rhythm and add 2 short strength sessions this week.'
+        : `Add a short 10-minute walk today (~1,000 extra steps, ${formatDistanceFromSteps(1000)}).`,
+      copyQ: '',
+      sci: 'Ding D et al., Lancet Public Health 2025 Aug;10(8):e668–e681 (doi:10.1016/S2468-2667(25)00164-1): 57 studies, >160,000 adults. 7k vs 2k: −47% mortality, −25% CVD, −38% dementia, −22% depression, −14% T2D, −28% falls, −6% cancer incidence, −37% cancer death. 4k steps: −36% mortality.'
+    };
+  }
+
+  function renderAll() {
+    document.documentElement.setAttribute('data-theme', state.prefs.dark ? 'dark' : 'light');
+    document.documentElement.classList.toggle('large-text', !!state.prefs.large);
+    document.getElementById('scenario-select').value = state.scenario || 'bp_pain';
+    document.getElementById('pregnancy-banner').style.display = state.prefs.preg ? 'block' : 'none';
+
+    const gObj = GOALS.find(g => g.id === state.prefs.goal) || GOALS[0];
+    document.getElementById('goal-cycle-label').textContent = gObj.label;
+
+    const weightExample = state.prefs.units === 'imperial' ? 'weight 163 lb' : 'weight 74 kg';
+    document.getElementById('quick-input').placeholder =
+      `Try "138/86", "ibuprofen 400", "6800 steps", "sleep 6.5", "pain 3", "${weightExample}", or "allergy penicillin"`;
+
+    renderToday();
+    renderHealth();
+    renderMore();
+  }
+
+  function renderToday() {
+    const safetyCards = evaluateSafety();
+    const dailyMeds = state.meds.filter(m => m.status === 'daily');
+    const todayTakenIds = state.adherence[todayISO()] || [];
+    const medsLeft = dailyMeds.filter(m => !todayTakenIds.includes(m.id)).length;
+    const importantCount = safetyCards.filter(c => c.tone === 'crimson').length;
+
+    const cutoff7 = daysAgo(6);
+    const stepsDaily7 = getDailyLatest('steps', cutoff7);
+    const avgSteps = stepsDaily7.length
+      ? Math.round(stepsDaily7.reduce((s, r) => s + r.val, 0) / stepsDaily7.length)
+      : 0;
+
+    const sleepDaily7 = getDailyLatest('sleep', cutoff7);
+    const avgSleep = sleepDaily7.length
+      ? sleepDaily7.reduce((s, r) => s + r.val, 0) / sleepDaily7.length
+      : null;
+
+    const adh = calc7DayAdherence();
+    const latestCuff = [...state.readings]
+      .filter(r => r.type === 'bp' && r.source !== 'cuffless')
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+
+    // One-sentence Hero
+    const heroH1 = document.getElementById('hero-headline');
+    const heroSub = document.getElementById('hero-sub');
+    if (state.meds.length === 0 && state.readings.length === 0) {
+      heroH1.textContent = 'Ready when you are — type your first reading above.';
+      heroSub.textContent = 'Everything stays privately in your browser. Zero accounts, zero clutter.';
+    } else if (importantCount > 0) {
+      heroH1.textContent = `${importantCount} important check${importantCount > 1 ? 's' : ''} · ${medsLeft} med${medsLeft === 1 ? '' : 's'} left today`;
+      heroSub.textContent = 'Start with the highlighted card below — plain-language next steps included.';
+    } else if (avgSteps >= 7000) {
+      heroH1.textContent = `Everything looks calm — you're hitting your 7,000-step sweet spot.`;
+      heroSub.textContent = `${medsLeft} daily med${medsLeft === 1 ? '' : 's'} left today.`;
+    } else {
+      heroH1.textContent = `Everything looks calm · ${medsLeft} med${medsLeft === 1 ? '' : 's'} left today`;
+      heroSub.textContent = avgSteps > 0 ? `You're ${(7000 - avgSteps).toLocaleString()} steps away from the 7,000-step sweet spot.` : 'Log steps, sleep, or blood pressure anytime above.';
+    }
+
+    const nudge = buildGoalNudge(avgSteps, avgSleep, adh, latestCuff);
+
+    // Goal-weighted ordering: urgent crimson stays first; non-urgent cards re-order by active goal
+    const activeGoal = state.prefs.goal;
+    const priorityScore = (c) => {
+      const matchesGoal = Array.isArray(c.domains) && c.domains.includes(activeGoal);
+      if (c.sev >= 90) return c.sev + (matchesGoal ? 4 : 0);
+      return c.sev + (matchesGoal ? 18 : 0);
+    };
+    const allCards = [...safetyCards, nudge]
+      .sort((a, b) => priorityScore(b) - priorityScore(a))
+      .slice(0, 4);
+
+    const actionsEl = document.getElementById('today-actions');
+    actionsEl.innerHTML = allCards.map((c) => `
+      <div class="card ${c.tone === 'crimson' ? 'card-crimson' : c.tone === 'amber' ? 'card-amber' : 'card-emerald'}">
+        <div class="row">
+          <strong style="font-size:0.98rem">${escapeHtml(c.title)}</strong>
+          <span class="badge ${c.tone === 'crimson' ? 'b-crimson' : c.tone === 'amber' ? 'b-amber' : 'b-emerald'}">${escapeHtml(c.badge)}</span>
+        </div>
+        <p class="small muted" style="margin-top:6px">${escapeHtml(c.why)}</p>
+        <p class="small" style="margin-top:8px"><strong>What to do next:</strong> ${escapeHtml(c.next)}</p>
+        <div class="row" style="margin-top:10px">
+          ${c.copyQ ? `<button class="btn btn-sm" data-copy-q="${escapeHtml(c.copyQ)}">Copy question for doctor</button>` : '<span></span>'}
+        </div>
+        <details class="sci">
+          <summary>Read the science &amp; details</summary>
+          <div class="sci-body">${escapeHtml(c.sci)}</div>
+        </details>
+      </div>
+    `).join('');
+
+    actionsEl.querySelectorAll('[data-copy-q]').forEach(btn => {
+      btn.addEventListener('click', () => copyText(btn.dataset.copyQ, btn));
+    });
+
+    // Today's Med Check-Off Card
+    const medPills = document.getElementById('today-med-pills');
+    const today = todayISO();
+    document.getElementById('today-adh-label').textContent = adh != null ? `7-day adherence: ${adh}%` : '';
+    if (!state.meds.length) {
+      medPills.innerHTML = `<span class="xs soft">No medications added yet — type one in the Quick-Add bar above.</span>`;
+    } else {
+      medPills.innerHTML = state.meds.map(m => {
+        const taken = (state.adherence[today] || []).includes(m.id);
+        return `<button class="med-pill ${taken ? 'taken' : ''}" data-toggle-med="${escapeHtml(m.id)}">
+          <span class="ring">${taken ? '✓' : ''}</span>
+          <span>${escapeHtml(m.name)}${m.dose ? ' ' + escapeHtml(m.dose) : ''}</span>
+        </button>`;
+      }).join('');
+      medPills.querySelectorAll('[data-toggle-med]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.toggleMed;
+          const set = new Set(state.adherence[today] || []);
+          if (set.has(id)) set.delete(id); else set.add(id);
+          state.adherence[today] = [...set];
+          saveState();
+          renderToday();
+        });
+      });
+    }
+
+    // 3-Metric Snapshot Strip (7-day windowed)
+    render3Metrics(avgSteps, avgSleep, cutoff7, sleepDaily7);
+  }
+
+  function calc7DayAdherence() {
+    const daily = state.meds.filter(m => m.status === 'daily');
+    if (!daily.length) return null;
+    let total = 0, taken = 0;
+    for (let i = 0; i < 7; i++) {
+      const ids = state.adherence[daysAgo(i)] || [];
+      total += daily.length;
+      taken += daily.filter(m => ids.includes(m.id)).length;
+    }
+    return Math.round((taken / total) * 100);
+  }
+
+  function render3Metrics(avgSteps, avgSleep, cutoff7, sleepDaily7) {
+    const bpAll7 = state.readings
+      .filter(r => r.type === 'bp' && r.date >= cutoff7)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const allCuff = state.readings
+      .filter(r => r.type === 'bp' && r.source !== 'cuffless')
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const latestCuff = allCuff[allCuff.length - 1];
+    const cls = latestCuff ? classifyBP(latestCuff.sys, latestCuff.dia) : { label: 'No cuff data', cls: 'b-neutral' };
+    const staleNote = latestCuff && latestCuff.date < cutoff7 ? ' (>7d ago)' : '';
+
+    // Build tiny 7-day BP sparkline SVG (cuff solid line, cuffless hollow dots)
+    let sparkSvg = '<svg viewBox="0 0 180 42" style="width:100%;height:42px;display:block">';
+    if (bpAll7.length) {
+      const minS = 100, maxS = 160;
+      const tSys = state.prefs.guideline === 'AHA2025' ? 130 : 129;
+      const y = (v) => 36 - ((Math.min(maxS, Math.max(minS, v)) - minS) / (maxS - minS)) * 30;
+      const x = (i) => bpAll7.length === 1 ? 90 : 8 + (i / (bpAll7.length - 1)) * 164;
+      sparkSvg += `<line x1="0" y1="${y(tSys)}" x2="180" y2="${y(tSys)}" stroke="var(--border-strong)" stroke-dasharray="3 3" stroke-width="1"/>`;
+      const cuffPts = bpAll7.map((r, i) => ({ r, i })).filter(o => o.r.source !== 'cuffless');
+      if (cuffPts.length > 1) {
+        sparkSvg += `<path d="${cuffPts.map((o, idx) => `${idx===0?'M':'L'}${x(o.i).toFixed(1)},${y(o.r.sys).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+      }
+      bpAll7.forEach((r, i) => {
+        if (r.source === 'cuffless') {
+          sparkSvg += `<circle cx="${x(i)}" cy="${y(r.sys)}" r="3.5" fill="var(--card)" stroke="var(--amber)" stroke-width="1.8"/>`;
+        } else {
+          sparkSvg += `<circle cx="${x(i)}" cy="${y(r.sys)}" r="2.6" fill="var(--accent)"/>`;
+        }
+      });
+    }
+    sparkSvg += '</svg>';
+
+    // Steps bar (7-day daily average + unit-aware distance)
+    const stepPct = Math.min(100, Math.round((avgSteps / 8000) * 100));
+    const distStr = avgSteps > 0 ? `${formatDistanceFromSteps(avgSteps)}/day · ` : '';
+    const stepCaption = avgSteps === 0 ? 'Log steps above to track progress'
+      : avgSteps >= 7000 ? `${distStr}Hit the 7,000-step sweet spot`
+      : `${distStr}${(7000 - avgSteps).toLocaleString()} away from 7,000`;
+
+    // Sleep & Pain (7-day daily latest + correlation)
+    const painDaily7 = getDailyLatest('pain', cutoff7);
+    const avgPain = painDaily7.length
+      ? painDaily7.reduce((s, r) => s + r.val, 0) / painDaily7.length
+      : null;
+    const sleepByDate = new Map(sleepDaily7.map(s => [s.date, s.val]));
+    const overlap = painDaily7
+      .filter(p => sleepByDate.has(p.date))
+      .map(p => ({ pain: p.val, sleep: sleepByDate.get(p.date) }));
+
+    let corrText = 'Log sleep & pain on 3+ days (past 7d) to spot patterns.';
+    if (overlap.length >= 3) {
+      const hi = overlap.filter(o => o.sleep >= 7);
+      const lo = overlap.filter(o => o.sleep < 7);
+      if (hi.length && lo.length) {
+        const aHi = hi.reduce((s, o) => s + o.pain, 0) / hi.length;
+        const aLo = lo.reduce((s, o) => s + o.pain, 0) / lo.length;
+        const diff = aLo - aHi;
+        corrText = diff > 0.05
+          ? `On nights with 7h+ sleep, your pain averaged ${diff.toFixed(1)} lower.`
+          : `Sleep and pain tracked steadily across ${overlap.length} days.`;
+      }
+    }
+
+    document.getElementById('today-metrics').innerHTML = `
+      <div class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Blood Pressure</span>
+          <span class="badge ${cls.cls}">${escapeHtml(cls.label)}</span>
+        </div>
+        <div class="metric-val tabular">${latestCuff ? `${latestCuff.sys}/${latestCuff.dia}` : '—'}</div>
+        ${sparkSvg}
+        <div class="metric-sub">${state.prefs.guideline === 'AHA2025' ? 'AHA/ACC 2025' : 'ESC 2024'} · Cuff only${staleNote}${bpAll7.some(r=>r.source==='cuffless') ? ' (○ watch)' : ''}</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Daily Steps</span>
+          <span class="badge ${avgSteps >= 7000 ? 'b-emerald' : 'b-neutral'}">7-day avg</span>
+        </div>
+        <div class="metric-val tabular">${avgSteps ? avgSteps.toLocaleString() : '—'}</div>
+        <div class="step-bar">
+          <div class="step-fill" style="width:${stepPct}%"></div>
+          <span class="step-mark" style="left:50%"><span class="step-mark-lbl">4k</span></span>
+          <span class="step-mark" style="left:87.5%"><span class="step-mark-lbl">7k</span></span>
+        </div>
+        <div class="metric-sub" style="margin-top:10px">${escapeHtml(stepCaption)}</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Sleep &amp; Pain</span>
+          <span class="badge b-neutral">7-day</span>
+        </div>
+        <div class="metric-val tabular">${avgSleep != null ? avgSleep.toFixed(1) + 'h' : '—'} <span class="soft" style="font-size:1rem;font-weight:500">/ ${avgPain != null ? avgPain.toFixed(1) + ' pain' : '—'}</span></div>
+        <div class="metric-sub" style="margin-top:auto">${escapeHtml(corrText)}</div>
+      </div>
+    `;
+  }
+
+  // ==================== MY HEALTH ====================
+  function renderHealth() {
+    document.getElementById('mh-med-count').textContent = `${state.meds.length} total`;
+    const mList = document.getElementById('mh-med-list');
+    if (!state.meds.length) {
+      mList.innerHTML = `<p class="small muted">No medications recorded yet.</p>`;
+    } else {
+      mList.innerHTML = state.meds.map(m => {
+        const taken = (state.adherence[todayISO()] || []).includes(m.id);
+        return `<div class="list-item">
+          <div>
+            <strong>${escapeHtml(m.name)}</strong> ${m.dose ? `<span class="muted small">${escapeHtml(m.dose)}</span>` : ''}
+            <div class="row-left" style="margin-top:4px">
+              <span class="badge b-neutral">${escapeHtml(m.cls)}</span>
+              <span class="badge b-accent">${m.status === 'daily' ? 'Daily' : 'As needed'}</span>
+            </div>
+          </div>
+          <div class="row-left">
+            <button class="btn btn-sm" data-mh-toggle="${escapeHtml(m.id)}">${taken ? 'Taken ✓' : 'Mark taken'}</button>
+            <button class="btn btn-sm btn-danger" data-mh-del-med="${escapeHtml(m.id)}">Remove</button>
+          </div>
+        </div>`;
+      }).join('');
+      mList.querySelectorAll('[data-mh-toggle]').forEach(b => b.addEventListener('click', () => {
+        const t = todayISO(), set = new Set(state.adherence[t] || []);
+        if (set.has(b.dataset.mhToggle)) set.delete(b.dataset.mhToggle); else set.add(b.dataset.mhToggle);
+        state.adherence[t] = [...set]; saveState(); renderAll();
+      }));
+      mList.querySelectorAll('[data-mh-del-med]').forEach(b => b.addEventListener('click', () => {
+        snapshot();
+        state.meds = state.meds.filter(x => x.id !== b.dataset.mhDelMed);
+        saveState(); renderAll(); showToast('Medication removed', true);
+      }));
+    }
+
+    document.getElementById('who-5moments-box').innerHTML = WHO_5_MOMENTS.map(w =>
+      `<div style="margin-bottom:6px"><strong>${escapeHtml(w.stage)}:</strong> ${escapeHtml(w.q)}</div>`
+    ).join('') + `<div class="xs soft" style="margin-top:6px">Source: WHO 5 Moments for Medication Safety (WHO/HIS/SDS/2019.4)</div>`;
+
+    // Allergies
+    const aList = document.getElementById('mh-allergy-list');
+    if (!state.allergies.length) {
+      aList.innerHTML = `<p class="small muted">No allergies recorded.</p>`;
+    } else {
+      aList.innerHTML = state.allergies.map(a => `<div class="list-item">
+        <div>
+          <strong>${escapeHtml(a.substance)}</strong> ${a.year ? `<span class="xs soft">(${escapeHtml(a.year)})</span>` : ''}
+          <div class="xs muted">${escapeHtml(a.reaction || 'Not specified')}</div>
+        </div>
+        <div class="row-left">
+          <span class="badge ${a.severe ? 'b-crimson' : 'b-amber'}">${a.severe ? 'Severe' : 'Standard'}</span>
+          <button class="btn btn-sm btn-danger" data-del-alg="${escapeHtml(a.id)}">Remove</button>
+        </div>
+      </div>`).join('');
+      aList.querySelectorAll('[data-del-alg]').forEach(b => b.addEventListener('click', () => {
+        snapshot(); state.allergies = state.allergies.filter(x => x.id !== b.dataset.delAlg);
+        saveState(); renderAll(); showToast('Allergy removed', true);
+      }));
+    }
+
+    // Sync persisted PEN-FAST checkboxes
+    document.getElementById('pf-5yr').checked = !!state.penfast.within5yr;
+    document.getElementById('pf-sev').checked = !!state.penfast.severe;
+    document.getElementById('pf-tx').checked = !!state.penfast.treatment;
+    updatePenFast();
+
+    // Conditions
+    const cList = document.getElementById('mh-cond-list');
+    cList.innerHTML = state.conditions.length
+      ? state.conditions.map(c => `<span class="badge b-neutral" style="padding:6px 10px">${escapeHtml(c.name)} <button data-del-cond="${escapeHtml(c.id)}" style="border:none;background:transparent;cursor:pointer;padding:0 0 0 4px;color:var(--text-soft)" aria-label="Remove condition">×</button></span>`).join('')
+      : `<span class="xs soft">No conditions added yet.</span>`;
+    cList.querySelectorAll('[data-del-cond]').forEach(b => b.addEventListener('click', () => {
+      snapshot(); state.conditions = state.conditions.filter(x => x.id !== b.dataset.delCond);
+      saveState(); renderAll(); showToast('Condition removed', true);
+    }));
+
+    // Readings table
+    const sorted = [...state.readings].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 30);
+    document.getElementById('mh-readings-tbody').innerHTML = sorted.length
+      ? sorted.map(r => {
+          let val = '', src = '—';
+          if (r.type === 'bp') {
+            val = `${r.sys}/${r.dia} mmHg`;
+            src = r.source === 'cuffless' ? '<span class="badge b-amber">Watch / cuffless</span>' : '<span class="badge b-emerald">Upper-arm cuff</span>';
+          } else if (r.type === 'steps') {
+            val = `${r.val.toLocaleString()} steps (${formatDistanceFromSteps(r.val)})`;
+          } else if (r.type === 'sleep') {
+            val = `${r.val} hrs`;
+          } else if (r.type === 'pain') {
+            val = `${r.val}/10${r.note ? ' · ' + escapeHtml(r.note) : ''}`;
+          } else if (r.type === 'weight') {
+            val = formatWeight(r.val);
+          }
+          return `<tr><td class="tabular">${escapeHtml(r.date)}</td><td>${escapeHtml(r.type.toUpperCase())}</td><td class="tabular">${val}</td><td>${src}</td><td><button class="btn btn-sm btn-ghost" data-del-r="${escapeHtml(r.id)}" aria-label="Delete reading">×</button></td></tr>`;
+        }).join('')
+      : `<tr><td colspan="5" class="muted">No readings yet.</td></tr>`;
+    document.querySelectorAll('[data-del-r]').forEach(b => b.addEventListener('click', () => {
+      snapshot(); state.readings = state.readings.filter(x => x.id !== b.dataset.delR);
+      saveState(); renderAll(); showToast('Reading deleted', true);
+    }));
+  }
+
+  function updatePenFast() {
+    const score = (state.penfast.within5yr ? 2 : 0) +
+                  (state.penfast.severe ? 2 : 0) +
+                  (state.penfast.treatment ? 1 : 0);
+    let band, tone, msg;
+    if (score === 0) { band = 'Very low (<1% risk)'; tone = 'b-emerald'; msg = 'Often eligible for a supervised allergy check to see if the penicillin label can be safely removed.'; }
+    else if (score <= 2) { band = 'Low (~5% risk)'; tone = 'b-emerald'; msg = 'Good candidate to ask your doctor or allergist about formal penicillin allergy testing.'; }
+    else if (score === 3) { band = 'Moderate (~20% risk)'; tone = 'b-amber'; msg = 'Specialist allergy evaluation is recommended before any penicillin use.'; }
+    else { band = 'High (~50% risk)'; tone = 'b-crimson'; msg = 'Avoid penicillin and consult an allergist before considering any exposure.'; }
+    const copyStr = `PEN-FAST screening score: ${score}/5 (${band}). Could we review whether formal penicillin allergy testing is appropriate?`;
+    document.getElementById('penfast-result').innerHTML = `
+      <div class="row card-soft" style="padding:10px 12px;border-radius:10px;border:1px solid var(--border)">
+        <div>
+          <span class="badge ${tone}">Score ${score}/5 · ${band}</span>
+          <p class="xs muted" style="margin-top:4px">${msg}</p>
+        </div>
+        <button class="btn btn-sm" id="btn-copy-penfast">Copy note for doctor</button>
+      </div>`;
+    document.getElementById('btn-copy-penfast').addEventListener('click', (e) => copyText(copyStr, e.target));
+  }
+
+  document.getElementById('pf-5yr').addEventListener('change', (e) => {
+    state.penfast.within5yr = e.target.checked; saveState(); updatePenFast();
+  });
+  document.getElementById('pf-sev').addEventListener('change', (e) => {
+    state.penfast.severe = e.target.checked; saveState(); updatePenFast();
+  });
+  document.getElementById('pf-tx').addEventListener('change', (e) => {
+    state.penfast.treatment = e.target.checked; saveState(); updatePenFast();
+  });
+
+  // ==================== MORE VIEW ====================
+  function renderMore() {
+    document.getElementById('more-goals').innerHTML = GOALS.map(g =>
+      `<button class="radio-pill ${state.prefs.goal === g.id ? 'active' : ''}" data-goal-set="${g.id}">${escapeHtml(g.label)}</button>`
+    ).join('');
+    document.querySelectorAll('[data-goal-set]').forEach(b => b.addEventListener('click', () => {
+      state.prefs.goal = b.dataset.goalSet; saveState(); renderAll();
+    }));
+
+    document.querySelectorAll('#more-guidelines [data-g]').forEach(b => {
+      b.classList.toggle('active', state.prefs.guideline === b.dataset.g);
+    });
+    document.getElementById('guideline-desc').textContent = state.prefs.guideline === 'AHA2025'
+      ? 'Normal <120/80 · Elevated 120–129/<80 · Stage 1 130–139/80–89 · Stage 2 ≥140/90 · Goal <130/80 · Sodium <2,300 mg/d (ideal <1,500) · PREVENT ≥7.5%.'
+      : 'Non-elevated <120/70 · Elevated 120–139/70–89 · Hypertension ≥140/90 · Target 120–129 / 70–79 if tolerated · SCORE2 ≥10%.';
+
+    document.querySelectorAll('#more-units [data-u]').forEach(b => {
+      b.classList.toggle('active', state.prefs.units === b.dataset.u);
+    });
+
+    document.getElementById('opt-dark').checked = !!state.prefs.dark;
+    document.getElementById('opt-large').checked = !!state.prefs.large;
+    document.getElementById('opt-cost').checked = !!state.prefs.cost;
+    document.getElementById('opt-preg').checked = !!state.prefs.preg;
+
+    renderLib();
+  }
+
+  let activeLibTopic = 'All';
+  function renderLib() {
+    const q = (document.getElementById('lib-search').value || '').toLowerCase();
+    const list = SCIENCE_LIB.filter(item =>
+      (activeLibTopic === 'All' || item.topic === activeLibTopic) &&
+      (!q || item.title.toLowerCase().includes(q) || item.cite.toLowerCase().includes(q) || item.note.toLowerCase().includes(q))
+    );
+    document.getElementById('lib-list').innerHTML = list.map(item => `
+      <div class="list-item" style="flex-direction:column;gap:4px">
+        <div class="row" style="width:100%">
+          <strong class="small">${escapeHtml(item.title)}</strong>
+          <span class="badge b-neutral">${escapeHtml(item.topic)}</span>
+        </div>
+        <div class="xs soft">${escapeHtml(item.cite)}</div>
+        <div class="xs muted">${escapeHtml(item.note)}</div>
+      </div>
+    `).join('') || `<p class="small muted">No matching studies.</p>`;
+  }
+
+  // ==================== NAVIGATION & EVENTS ====================
+  function switchView(v) {
+    document.querySelectorAll('.view').forEach(sec => sec.classList.toggle('active', sec.id === 'view-' + v));
+    document.querySelectorAll('.seg-btn').forEach(b => {
+      const active = b.dataset.view === v;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.Helios = { switchView };
+
+  function closeAllDrawers() {
+    document.querySelectorAll('.inline-drawer').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.chip[data-drawer]').forEach(c => {
+      c.classList.remove('active');
+      c.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+  document.getElementById('scenario-select').addEventListener('change', (e) => {
+    snapshot();
+    state = buildScenario(e.target.value);
+    saveState(); renderAll();
+    showToast(`Loaded: ${e.target.options[e.target.selectedIndex].text}`, true);
+  });
+
+  document.getElementById('goal-cycle-btn').addEventListener('click', () => {
+    const idx = GOALS.findIndex(g => g.id === state.prefs.goal);
+    state.prefs.goal = GOALS[(idx + 1) % GOALS.length].id;
+    saveState(); renderAll();
+  });
+
+  // Spotlight Quick-Add
+  const qInput = document.getElementById('quick-input');
+  const qPrev = document.getElementById('quick-preview');
+  const qPrevText = document.getElementById('quick-preview-text');
+  const qCommitBtn = document.getElementById('quick-commit-btn');
+
+  qInput.addEventListener('input', () => {
+    const raw = qInput.value.trim();
+    parsedQuick = parseQuick(raw);
+    if (parsedQuick) {
+      qPrevText.textContent = parsedQuick.label;
+      qPrev.classList.remove('hint');
+      qPrev.classList.add('show');
+      qCommitBtn.style.display = 'inline-flex';
+    } else if (raw.length > 0) {
+      const wtEx = state.prefs.units === 'imperial' ? 'weight 163 lb' : 'weight 74 kg';
+      qPrevText.textContent = `Format: 128/82 · ibuprofen 400 · med: Name 10 mg · 6800 steps · sleep 7.5 · pain 3 · ${wtEx}`;
+      qPrev.classList.add('show', 'hint');
+      qCommitBtn.style.display = 'none';
+    } else {
+      qPrev.classList.remove('show', 'hint');
+    }
+  });
+
+  function triggerQuickCommit() {
+    if (!parsedQuick) return;
+    commitQuick(parsedQuick);
+    qInput.value = ''; parsedQuick = null; qPrev.classList.remove('show', 'hint');
+  }
+  qInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); triggerQuickCommit(); } });
+  qCommitBtn.addEventListener('click', triggerQuickCommit);
+
+  // Keyboard shortcuts: `/` focus quick add, `Esc` close drawers
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      e.preventDefault(); switchView('today'); qInput.focus();
+    } else if (e.key === 'Escape') {
+      closeAllDrawers();
+    }
+  });
+
+  // One-tap inline drawers
+  document.querySelectorAll('.chip[data-drawer]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const target = document.getElementById('drawer-' + chip.dataset.drawer);
+      const isOpen = target.classList.contains('open');
+      closeAllDrawers();
+      if (!isOpen) {
+        target.classList.add('open');
+        chip.classList.add('active');
+        chip.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  document.getElementById('form-quick-med').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('qm-name').value.trim();
+    const dose = document.getElementById('qm-dose').value.trim();
+    const status = document.getElementById('qm-status').value;
+    if (!name) return;
+    snapshot();
+    state.meds.push({ id: uid(), name, dose, cls: detectDrugClass(name, dose), status });
+    saveState(); e.target.reset(); closeAllDrawers();
+    renderAll(); showToast(`Added ${name}`, true);
+  });
+  document.getElementById('form-quick-bp').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const sys = Number(document.getElementById('qb-sys').value);
+    const dia = Number(document.getElementById('qb-dia').value);
+    if (sys <= dia) {
+      showToast('Top number (systolic) must be higher than bottom number (diastolic)', false);
+      return;
+    }
+    commitQuick({ kind: 'bp', sys, dia, source: document.getElementById('qb-src').value });
+    e.target.reset(); closeAllDrawers();
+  });
+  document.getElementById('form-quick-alg').addEventListener('submit', (e) => {
+    e.preventDefault();
+    commitQuick({
+      kind: 'allergy',
+      substance: document.getElementById('qa-sub').value.trim(),
+      reaction: document.getElementById('qa-rxn').value.trim() || 'Not specified',
+      year: document.getElementById('qa-year').value.trim()
+    });
+    e.target.reset(); closeAllDrawers();
+  });
+  document.getElementById('qp-score').addEventListener('input', e => document.getElementById('qp-val').textContent = e.target.value);
+  document.getElementById('form-quick-pain').addEventListener('submit', (e) => {
+    e.preventDefault();
+    commitQuick({ kind: 'pain', val: Number(document.getElementById('qp-score').value), note: document.getElementById('qp-note').value.trim() });
+    e.target.reset(); document.getElementById('qp-val').textContent = '4';
+    closeAllDrawers();
+  });
+
+  document.getElementById('mh-cond-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = document.getElementById('mh-cond-input').value.trim();
+    if (!val) return;
+    snapshot(); state.conditions.push({ id: uid(), name: val });
+    saveState(); e.target.reset(); renderAll(); showToast(`Added condition: ${val}`, true);
+  });
+
+  // Preferences toggles
+  document.querySelectorAll('#more-guidelines [data-g]').forEach(b => b.addEventListener('click', () => { state.prefs.guideline = b.dataset.g; saveState(); renderAll(); }));
+  document.querySelectorAll('#more-units [data-u]').forEach(b => b.addEventListener('click', () => { state.prefs.units = b.dataset.u; saveState(); renderAll(); }));
+  ['dark','large','cost','preg'].forEach(k => {
+    document.getElementById('opt-' + k).addEventListener('change', (e) => { state.prefs[k] = e.target.checked; saveState(); renderAll(); });
+  });
+
+  document.getElementById('lib-search').addEventListener('input', renderLib);
+  document.querySelectorAll('#lib-filters [data-t]').forEach(b => b.addEventListener('click', () => {
+    activeLibTopic = b.dataset.t;
+    document.querySelectorAll('#lib-filters .radio-pill').forEach(x => x.classList.toggle('active', x === b));
+    renderLib();
+  }));
+
+  // CSV Drag & Drop (RFC-4180 quote-aware)
+  const dz = document.getElementById('csv-dropzone');
+  const fi = document.getElementById('csv-file-input');
+  dz.addEventListener('click', () => fi.click());
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('dragover'); if (e.dataTransfer.files[0]) readCsvFile(e.dataTransfer.files[0]); });
+  fi.addEventListener('change', () => { if (fi.files[0]) readCsvFile(fi.files[0]); fi.value = ''; });
+
+  function readCsvFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const lines = String(reader.result || '').trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) { showToast('CSV needs a header and at least one row', false); return; }
+      const hdr = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+      pendingCsvRows = lines.slice(1).map(l => {
+        const vals = parseCsvLine(l);
+        const o = {}; hdr.forEach((h, i) => o[h] = vals[i]); return o;
+      });
+      const box = document.getElementById('csv-preview-box');
+      box.style.display = 'block';
+      box.innerHTML = `<div class="row card-soft" style="padding:10px 12px;border-radius:10px;border:1px solid var(--border)">
+        <span class="small">Detected <strong>${pendingCsvRows.length}</strong> rows ready to import.</span>
+        <button class="btn btn-primary btn-sm" id="btn-do-import-csv">Import all</button>
+      </div>`;
+      document.getElementById('btn-do-import-csv').addEventListener('click', () => {
+        snapshot();
+        let added = 0;
+        pendingCsvRows.forEach(r => {
+          const dt = /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : todayISO();
+          const sys = Number(r.sys || r.systolic), dia = Number(r.dia || r.diastolic);
+          if (Number.isFinite(sys) && Number.isFinite(dia) && sys >= 60 && sys <= 260 && dia >= 35 && dia <= 160 && sys > dia) {
+            state.readings.push({ id: uid(), date: dt, type: 'bp', sys, dia, source: /watch|cuffless/i.test(r.source || '') ? 'cuffless' : 'cuff' });
+            added++;
+          }
+          const st = Number(r.steps);
+          if (r.steps && Number.isFinite(st) && st > 0 && st <= 200000) {
+            state.readings.push({ id: uid(), date: dt, type: 'steps', val: st }); added++;
+          }
+          const sl = Number(r.sleep);
+          if (r.sleep && Number.isFinite(sl) && sl > 0 && sl <= 24) {
+            state.readings.push({ id: uid(), date: dt, type: 'sleep', val: sl }); added++;
+          }
+          const pn = Number(r.pain);
+          if (r.pain !== undefined && r.pain !== '' && Number.isFinite(pn) && pn >= 0 && pn <= 10) {
+            state.readings.push({ id: uid(), date: dt, type: 'pain', val: pn, note: r.note || '' }); added++;
+          }
+          const wt = Number(r.weight_kg || r.weight);
+          if ((r.weight_kg || r.weight) && Number.isFinite(wt) && wt >= 25 && wt <= 350) {
+            state.readings.push({ id: uid(), date: dt, type: 'weight', val: wt }); added++;
+          }
+        });
+        pendingCsvRows = []; box.style.display = 'none';
+        saveState(); renderAll(); showToast(`Imported ${added} valid reading${added === 1 ? '' : 's'}`, true);
+      });
+    };
+    reader.readAsText(file);
+  }
+
+  function download(content, name, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 800);
+  }
+
+  document.getElementById('btn-sample-csv').addEventListener('click', () => {
+    download(`date,sys,dia,source,steps,sleep,pain,weight_kg,note\n${todayISO()},124,78,cuff,7100,7.4,2,74.2,"Morning walk, felt good"\n${daysAgo(1)},128,80,cuffless,6200,6.5,3,74.4,"Mild desk stiffness"\n`, 'helios-sample.csv', 'text/csv');
+  });
+
+  document.getElementById('btn-exp-json').addEventListener('click', () => {
+    download(JSON.stringify(state, null, 2), `helios-backup-${todayISO()}.json`, 'application/json');
+  });
+
+  document.getElementById('btn-exp-csv').addEventListener('click', () => {
+    const rows = ['date,type,value,source,note'];
+    state.readings.forEach(r => {
+      const val = r.type === 'bp' ? `${r.sys}/${r.dia}` : r.val;
+      rows.push([r.date, r.type, val, r.source || '', r.note || ''].map(csvEscape).join(','));
+    });
+    download(rows.join('\n'), `helios-readings-${todayISO()}.csv`, 'text/csv');
+  });
+
+  document.getElementById('btn-exp-fhir').addEventListener('click', () => {
+    const observations = state.readings.map(r => {
+      if (r.type === 'bp') {
+        return {
+          resource: {
+            resourceType: 'Observation',
+            id: r.id,
+            status: 'final',
+            category: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/observation-category', code: 'vital-signs', display: 'Vital Signs' }] }],
+            code: { coding: [{ system: 'http://loinc.org', code: '85354-9', display: 'Blood pressure panel' }], text: 'Blood pressure' },
+            effectiveDateTime: r.date,
+            method: { text: r.source === 'cuffless' ? 'Cuffless wearable estimate (not validated for diagnosis)' : 'Validated upper-arm cuff' },
+            component: [
+              { code: { coding: [{ system: 'http://loinc.org', code: '8480-6', display: 'Systolic blood pressure' }] }, valueQuantity: { value: r.sys, unit: 'mmHg', system: 'http://unitsofmeasure.org', code: 'mm[Hg]' } },
+              { code: { coding: [{ system: 'http://loinc.org', code: '8462-4', display: 'Diastolic blood pressure' }] }, valueQuantity: { value: r.dia, unit: 'mmHg', system: 'http://unitsofmeasure.org', code: 'mm[Hg]' } }
+            ]
+          }
+        };
+      }
+      const metaMap = {
+        steps:  { code: '41950-7', display: 'Number of steps in 24 hour Measured', unit: 'steps', ucum: '{steps}', cat: 'activity' },
+        sleep:  { code: '93832-4', display: 'Sleep duration', unit: 'h', ucum: 'h', cat: 'activity' },
+        pain:   { code: '72514-3', display: 'Pain severity - 0-10 verbal numeric rating', unit: 'score', ucum: '{score}', cat: 'survey' },
+        weight: { code: '29463-7', display: 'Body weight', unit: 'kg', ucum: 'kg', cat: 'vital-signs' }
+      };
+      const m = metaMap[r.type] || { code: 'unknown', display: r.type, unit: '', ucum: '1', cat: 'survey' };
+      const obs = {
+        resourceType: 'Observation',
+        id: r.id,
+        status: 'final',
+        category: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/observation-category', code: m.cat }] }],
+        code: { coding: [{ system: 'http://loinc.org', code: m.code, display: m.display }], text: m.display },
+        effectiveDateTime: r.date,
+        valueQuantity: { value: r.val, unit: m.unit, system: 'http://unitsofmeasure.org', code: m.ucum }
+      };
+      if (r.note) obs.note = [{ text: r.note }];
+      return { resource: obs };
+    });
+
+    const bundle = {
+      resourceType: 'Bundle', type: 'collection', timestamp: new Date().toISOString(),
+      entry: [
+        ...state.meds.map(m => ({
+          resource: {
+            resourceType: 'MedicationStatement', id: m.id, status: 'active',
+            medicationCodeableConcept: { text: `${m.name} ${m.dose}`.trim() },
+            dosage: [{ text: m.status === 'daily' ? 'Daily' : 'As needed (PRN)' }]
+          }
+        })),
+        ...state.allergies.map(a => ({
+          resource: {
+            resourceType: 'AllergyIntolerance', id: a.id,
+            clinicalStatus: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical', code: 'active' }] },
+            code: { text: a.substance },
+            reaction: [{ manifestation: [{ text: a.reaction || 'Unspecified' }], severity: a.severe ? 'severe' : 'mild' }]
+          }
+        })),
+        ...state.conditions.map(c => ({
+          resource: {
+            resourceType: 'Condition', id: c.id,
+            clinicalStatus: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/condition-clinical', code: 'active' }] },
+            code: { text: c.name }
+          }
+        })),
+        ...observations
+      ]
+    };
+    download(JSON.stringify(bundle, null, 2), `helios-fhir-r4-${todayISO()}.json`, 'application/fhir+json');
+  });
+
+  document.getElementById('inp-restore-json').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const p = JSON.parse(r.result);
+        if (!p || !Array.isArray(p.meds)) throw new Error();
+        snapshot();
+        state = normalizeState(p);
+        saveState(); renderAll(); showToast('Backup restored', true);
+      } catch (err) {
+        showToast('Invalid backup JSON', false);
+      }
+    };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+
+  document.getElementById('btn-reset-blank').addEventListener('click', () => {
+    snapshot(); state = buildScenario('blank'); saveState(); renderAll();
+    showToast('Reset to blank profile', true);
+  });
+
+  // 1-Page Print Summary
+  document.getElementById('btn-print').addEventListener('click', () => {
+    const alerts = evaluateSafety();
+    const cuff = state.readings.filter(r => r.type === 'bp' && r.source !== 'cuffless');
+    const avgCuff = cuff.length ? `${Math.round(cuff.reduce((s,r)=>s+r.sys,0)/cuff.length)}/${Math.round(cuff.reduce((s,r)=>s+r.dia,0)/cuff.length)} mmHg` : '—';
+    const watchCount = state.readings.filter(r => r.type === 'bp' && r.source === 'cuffless').length;
+    const adh = calc7DayAdherence();
+    const cutoff7 = daysAgo(6);
+    const stepsDaily = getDailyLatest('steps', cutoff7);
+    const avgSteps = stepsDaily.length ? Math.round(stepsDaily.reduce((s, r) => s + r.val, 0) / stepsDaily.length) : 0;
+    const latestWeight = [...state.readings].filter(r => r.type === 'weight').sort((a, b) => b.date.localeCompare(a.date))[0];
+    const pfScore = (state.penfast.within5yr ? 2 : 0) + (state.penfast.severe ? 2 : 0) + (state.penfast.treatment ? 1 : 0);
+
+    document.getElementById('print-sheet').innerHTML = `
+      <h1>Helios — 1-Page Doctor Summary</h1>
+      <p style="font-size:9pt;color:#444">Generated ${escapeHtml(new Date().toLocaleDateString())} · Guideline: ${escapeHtml(state.prefs.guideline)} · Cuff BP Avg: <strong>${escapeHtml(avgCuff)}</strong>${watchCount ? ` (${watchCount} separate watch estimate[s])` : ''} · 7-day adherence: ${adh != null ? adh + '%' : '—'}${avgSteps ? ` · 7-day steps: ${avgSteps.toLocaleString()} (${escapeHtml(formatDistanceFromSteps(avgSteps))})` : ''}${latestWeight ? ` · Weight: ${escapeHtml(formatWeight(latestWeight.val))}` : ''}</p>
+      <h2>Active Safety Alerts (${alerts.length})</h2>
+      ${alerts.length ? alerts.map(a => `<div class="p-alert"><strong>${escapeHtml(a.title)}</strong><br>${escapeHtml(a.why)} <em>${escapeHtml(a.next)}</em></div>`).join('') : '<p>None.</p>'}
+      <h2>Medications (${state.meds.length})</h2>
+      <table><tr><th>Name</th><th>Dose</th><th>Class</th><th>Schedule</th></tr>
+      ${state.meds.map(m => `<tr><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.dose)}</td><td>${escapeHtml(m.cls)}</td><td>${escapeHtml(m.status)}</td></tr>`).join('') || '<tr><td colspan="4">None</td></tr>'}</table>
+      <h2>Allergies (${state.allergies.length}) · PEN-FAST: ${pfScore}/5</h2>
+      <table><tr><th>Substance</th><th>Reaction</th><th>Year</th></tr>
+      ${state.allergies.map(a => `<tr><td>${escapeHtml(a.substance)}</td><td>${escapeHtml(a.reaction)}</td><td>${escapeHtml(a.year)}</td></tr>`).join('') || '<tr><td colspan="3">None</td></tr>'}</table>
+      <h2>Conditions (${state.conditions.length})</h2>
+      <p>${state.conditions.length ? state.conditions.map(c => escapeHtml(c.name)).join(' · ') : 'None recorded.'}</p>
+      <h2>WHO 5 Moments Questions</h2>
+      <ul>${WHO_5_MOMENTS.map(w => `<li><strong>${escapeHtml(w.stage)}:</strong> ${escapeHtml(w.q)}</li>`).join('')}</ul>
+      <p style="font-size:8.5pt;color:#555;margin-top:10pt">Educational tool only — not medical advice. Never stop prescription medications abruptly without your clinician.</p>
+    `;
+    window.print();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

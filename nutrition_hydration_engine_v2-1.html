@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Steady — Daily Nutrition &amp; Hydration Engine</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS (Apple Health + Linear Inspired)
+       Calm, airy, high-craft aesthetic with WCAG AA+ contrast
+       ============================================================ */
+    :root {
+      --bg: #F7F8FA;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F3F6;
+      --surface-hover: #EBEEF2;
+      --border: #E6E8EC;
+      --border-strong: #D0D5DD;
+      --text: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+
+      /* Restrained semantic color roles */
+      --hydration: #0284C7;
+      --hydration-teal: #0F766E;
+      --hydration-soft: #E0F2FE;
+      --protein: #15803D;
+      --protein-soft: #DCFCE7;
+      --energy: #4F46E5;
+      --energy-slate: #334155;
+      --energy-soft: #EEF2FF;
+      --caution: #D97706;
+      --caution-soft: #FEF3C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+
+      --radius: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --shadow: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16, 24, 40, 0.02);
+      --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.08);
+      --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B0F17;
+      --surface: #131824;
+      --surface-subtle: #1C2333;
+      --surface-hover: #252E42;
+      --border: #242D40;
+      --border-strong: #37425B;
+      --text: #F3F4F6;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      --hydration: #38BDF8;
+      --hydration-teal: #2DD4BF;
+      --hydration-soft: rgba(56, 189, 248, 0.14);
+      --protein: #4ADE80;
+      --protein-soft: rgba(74, 222, 128, 0.14);
+      --energy: #818CF8;
+      --energy-slate: #CBD5E1;
+      --energy-soft: rgba(129, 140, 248, 0.16);
+      --caution: #FBBF24;
+      --caution-soft: rgba(251, 191, 36, 0.15);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* ============================================================
+       STICKY HEADER & 3-ITEM SEGMENTED NAVIGATION
+       ============================================================ */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand svg { color: var(--hydration); flex-shrink: 0; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn, .pill-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .icon-btn { width: 34px; height: 34px; }
+    .pill-toggle { padding: 6px 11px; white-space: nowrap; }
+    .icon-btn:hover, .pill-toggle:hover { background: var(--surface-subtle); color: var(--text); }
+
+    /* ============================================================
+       MAIN WORKSPACE
+       ============================================================ */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 16px 84px;
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+    }
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* ============================================================
+       VIEW 1: TODAY — CONTEXT STRIP & HERO CARD
+       ============================================================ */
+    .context-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .context-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctx-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      transition: all 0.15s ease;
+    }
+    .ctx-chip:hover { border-color: var(--hydration); background: var(--surface-subtle); }
+    .ctx-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .sample-link {
+      appearance: none;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sample-link:hover { background: var(--surface); color: var(--hydration); border-color: var(--hydration); }
+
+    /* Hero "Next Best Move" Card */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--hydration);
+    }
+    .hero-card.caution::before { background: var(--caution); }
+    .hero-card.good::before { background: var(--protein); }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-eyebrow {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--hydration);
+      margin-bottom: 4px;
+    }
+    .hero-card.caution .hero-eyebrow { color: var(--caution); }
+    .hero-card.good .hero-eyebrow { color: var(--protein); }
+    .hero-headline {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 6px;
+      line-height: 1.2;
+    }
+    .hero-reason {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin: 0;
+      max-width: 560px;
+    }
+    .hero-cta {
+      appearance: none;
+      border: none;
+      background: var(--hydration);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 13px 20px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-height: 48px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .hero-cta:hover { filter: brightness(1.06); }
+    .hero-cta:active { transform: scale(0.98); }
+    .hero-cta.good { background: var(--protein); box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25); }
+    .hero-cta.caution { background: var(--caution); box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25); }
+
+    .hero-meal-cue {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 3 Clean Primary Progress Bars */
+    .bars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 680px) {
+      .bars-grid { grid-template-columns: 1fr; }
+    }
+    .bar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .bar-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .bar-label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+    .bar-val { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+    .bar-track {
+      height: 10px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-caption {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+    .pill-neutral { background: var(--surface-subtle); color: var(--text-secondary); }
+    .pill-hydration { background: var(--hydration-soft); color: var(--hydration); }
+    .pill-protein { background: var(--protein-soft); color: var(--protein); }
+    .pill-energy { background: var(--energy-soft); color: var(--energy); }
+    .pill-caution { background: var(--caution-soft); color: var(--caution); }
+
+    /* 3 Quiet Guardrail Mini-Pills */
+    .guardrails {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .guard-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .guard-pill.warn {
+      background: var(--caution-soft);
+      border-color: var(--caution);
+      color: var(--caution);
+    }
+
+    /* 1-Tap Quick Add Dock */
+    .dock-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+    .drinks-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .drinks-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .quick-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      padding: 12px 10px;
+      min-height: 54px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      position: relative;
+      transition: all 0.14s ease;
+    }
+    .quick-btn:hover { border-color: var(--hydration); background: var(--hydration-soft); }
+    .quick-btn:active { transform: scale(0.98); }
+    .quick-btn .qb-title { font-size: 0.84rem; font-weight: 700; display: block; line-height: 1.2; }
+    .quick-btn .qb-sub { font-size: 0.72rem; color: var(--text-muted); display: block; }
+    .kbd {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .meals-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .meal-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .meal-chip:hover { border-color: var(--protein); background: var(--protein-soft); }
+    .meal-chip.primary {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+    .meal-chip.primary:hover { opacity: 0.9; }
+
+    /* Popover for Milk / ORS */
+    .popover-wrap { position: relative; }
+    .popover {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: 0;
+      width: 240px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      padding: 8px;
+      z-index: 50;
+    }
+    .popover.open { display: block; animation: fadeIn 0.15s ease; }
+    .pop-item {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .pop-item:hover { background: var(--hydration-soft); }
+    .pop-item small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
+
+    /* Today's Log List */
+    .log-list { display: flex; flex-direction: column; gap: 6px; }
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      font-size: 0.83rem;
+    }
+    .log-item .log-time { font-family: var(--mono); font-size: 0.74rem; color: var(--text-muted); min-width: 42px; }
+    .log-item .log-name { font-weight: 600; flex: 1; }
+    .log-item .log-meta { font-size: 0.76rem; color: var(--text-secondary); white-space: nowrap; }
+    .log-del {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .log-del:hover { background: var(--danger-soft); color: var(--danger); }
+
+    /* ============================================================
+       VIEW 2: PLAN
+       ============================================================ */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 680px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+    .select-card {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .select-card:hover { border-color: var(--energy); }
+    .select-card.active {
+      border-color: var(--energy);
+      background: var(--energy-soft);
+    }
+    .select-card strong { display: block; font-size: 0.88rem; margin-bottom: 3px; }
+    .select-card span { font-size: 0.76rem; color: var(--text-muted); display: block; line-height: 1.35; }
+
+    .lens-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lens-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lens-pill.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    input[type="number"], input[type="text"], input[type="time"], select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--hydration); }
+    input[type="range"] { width: 100%; accent-color: var(--hydration); }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .btn-primary { background: var(--hydration); border-color: var(--hydration); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.07); background: var(--hydration); }
+    .btn-danger { color: var(--danger); border-color: var(--danger-soft); background: var(--danger-soft); }
+
+    details.accordion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    details.accordion summary {
+      padding: 15px 18px;
+      font-size: 0.89rem;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion summary::after {
+      content: "+";
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    details.accordion[open] summary::after { content: "−"; }
+    details.accordion .acc-body {
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    /* ============================================================
+       VIEW 3: SCIENCE
+       ============================================================ */
+    .math-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+    }
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-subtle);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .cite-card {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      margin-bottom: 8px;
+    }
+    .cite-card .cc-action { font-size: 0.84rem; font-weight: 700; margin-bottom: 3px; }
+    .cite-card .cc-ref { font-size: 0.76rem; color: var(--text-secondary); }
+
+    /* ============================================================
+       SLIDE-UP FOOD DRAWER & UNDO TOAST
+       ============================================================ */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .food-list {
+      overflow-y: auto;
+      max-height: 46vh;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .food-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .food-row:hover { background: var(--surface-subtle); }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+    .toast-bar.show { display: inline-flex; animation: fadeIn 0.18s ease; }
+    .toast-undo {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    /* Footer disclaimer */
+    .footer-note {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+    .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .space-between { justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <!-- Sticky Minimal Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          <path d="M12 18c-2 0-3.5-1.5-3.5-3.5" opacity="0.55"/>
+        </svg>
+        <span>Steady</span>
+      </div>
+
+      <nav class="segmented" role="tablist" aria-label="Primary views">
+        <button class="seg-btn active" data-view="today" role="tab" aria-selected="true">Today</button>
+        <button class="seg-btn" data-view="plan" role="tab" aria-selected="false">Plan</button>
+        <button class="seg-btn" data-view="science" role="tab" aria-selected="false">Science</button>
+      </nav>
+
+      <div class="header-right">
+        <button class="pill-toggle" id="btn-units" title="Switch Metric / US units">kg · L</button>
+        <button class="icon-btn" id="btn-theme" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ============================================================
+         VIEW 1: TODAY (Instant Minute-1 Usability)
+         ============================================================ -->
+    <section id="view-today" class="view active">
+      <!-- One-line Day Context Strip -->
+      <div class="context-strip">
+        <div class="context-chips">
+          <button class="ctx-chip" id="chip-weather" title="Tap to cycle weather">
+            <span class="dot" style="background:var(--hydration);"></span>
+            <span id="chip-weather-text">Mild 18°C</span>
+          </button>
+          <button class="ctx-chip" id="chip-movement" title="Tap to cycle today's movement">
+            <span class="dot" style="background:var(--caution);"></span>
+            <span id="chip-movement-text">Desk day</span>
+          </button>
+          <button class="ctx-chip" id="chip-goal" title="Tap to cycle goal">
+            <span class="dot" style="background:var(--protein);"></span>
+            <span id="chip-goal-text">Maintain</span>
+          </button>
+        </div>
+        <button class="sample-link" id="btn-sample-day">Preview full sample day</button>
+      </div>
+
+      <!-- Hero "Next Best Move" Card -->
+      <div class="hero-card" id="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-eyebrow" id="hero-eyebrow">Next best move</div>
+            <h1 class="hero-headline" id="hero-headline">Drink 1 glass (300 ml) now</h1>
+            <p class="hero-reason" id="hero-reason">Coffee &amp; tea already count toward your fluids. Drink when thirsty; pale yellow urine is a reliable check.</p>
+          </div>
+          <button class="hero-cta" id="hero-cta">✓ Done (+300 ml)</button>
+        </div>
+        <div class="hero-meal-cue" id="hero-meal-cue">
+          <strong>Next meal idea:</strong>
+          <span id="hero-meal-text">~30 g protein + fiber (e.g., Greek yogurt + berries, or lentils &amp; whole-grain bread).</span>
+        </div>
+      </div>
+
+      <!-- 3 Clean Primary Progress Bars Only -->
+      <div class="bars-grid">
+        <div class="bar-card">
+          <div class="bar-head">
+            <span class="bar-label">Drinks today</span>
+            <span class="bar-val tabular" id="bar-water-val">0.0 / 2.2 L</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-water-fill" style="width:0%; background:var(--hydration);"></div></div>
+          <div class="bar-caption" id="bar-water-cap">Food adds ~0.5 L automatically (total ~2.7 L target).</div>
+        </div>
+
+        <div class="bar-card">
+          <div class="bar-head">
+            <span class="bar-label">Energy today</span>
+            <span class="bar-val tabular" id="bar-kcal-val">0 / 2,350 kcal</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-kcal-fill" style="width:0%; background:var(--energy);"></div></div>
+          <div class="bar-caption flex-row space-between">
+            <span id="bar-kcal-cap">Estimated burn for today</span>
+            <span class="status-pill pill-energy" id="bar-kcal-status">On track</span>
+          </div>
+        </div>
+
+        <div class="bar-card">
+          <div class="bar-head">
+            <span class="bar-label">Protein today</span>
+            <span class="bar-val tabular" id="bar-prot-val">0 / 106 g</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-prot-fill" style="width:0%; background:var(--protein);"></div></div>
+          <div class="bar-caption" id="bar-prot-cap">Helps keep muscle &amp; fullness steady.</div>
+        </div>
+      </div>
+
+      <!-- 3 Quiet Guardrail Mini-Pills -->
+      <div class="guardrails">
+        <div class="guard-pill tabular" id="guard-fiber">Fiber: 0 / 30 g</div>
+        <div class="guard-pill tabular" id="guard-sugar">Added sugar: 0 / ≤50 g</div>
+        <div class="guard-pill tabular" id="guard-sodium">Sodium: 0 / 2,000 mg</div>
+      </div>
+
+      <!-- 1-Tap Quick Add Dock -->
+      <div class="card">
+        <p class="dock-label">Quick add drink</p>
+        <div class="drinks-row">
+          <button class="quick-btn" data-drink="water250">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--hydration)" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span><span class="qb-title">Water</span><span class="qb-sub" id="sub-water250">250 ml</span></span>
+            <span class="kbd">W</span>
+          </button>
+
+          <button class="quick-btn" data-drink="water500">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--hydration-teal)" stroke-width="2"><rect x="7" y="4" width="10" height="17" rx="2"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+            <span><span class="qb-title">Bottle</span><span class="qb-sub" id="sub-water500">500 ml</span></span>
+            <span class="kbd">B</span>
+          </button>
+
+          <button class="quick-btn" data-drink="coffee250">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--energy-slate)" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+            <span><span class="qb-title">Coffee / Tea</span><span class="qb-sub" id="sub-coffee250">250 ml (1:1)</span></span>
+            <span class="kbd">C</span>
+          </button>
+
+          <div class="popover-wrap">
+            <button class="quick-btn" id="btn-milk-pop" style="width:100%;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--hydration)" stroke-width="2"><path d="M8 2h8l2 5v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7l2-5z"/></svg>
+              <span><span class="qb-title">Milk / ORS</span><span class="qb-sub" id="sub-milk250">250 ml</span></span>
+              <span class="kbd">M</span>
+            </button>
+            <div class="popover" id="milk-popover">
+              <button class="pop-item" data-drink="skimMilk250"><span id="pop-skim-title">Skim Milk · 250 ml</span><small>Lab BHI 1.58 (retained well)</small></button>
+              <button class="pop-item" data-drink="fullMilk250"><span id="pop-full-title">Full-Fat Milk · 250 ml</span><small>Lab BHI 1.50 (slow emptying)</small></button>
+              <button class="pop-item" data-drink="ors250"><span id="pop-ors-title">Oral Rehydration (ORS) · 250 ml</span><small>Lab BHI 1.54 (Na + glucose)</small></button>
+            </div>
+          </div>
+        </div>
+
+        <p class="dock-label">Quick add meal</p>
+        <div class="meals-row" id="smart-meals-row"></div>
+      </div>
+
+      <!-- Today's Log & Compact Hydration Pace -->
+      <div class="card">
+        <div class="flex-row space-between" style="margin-bottom:10px;">
+          <div>
+            <h2 class="card-title">Today's log</h2>
+            <p class="card-sub" id="log-summary-sub">Nothing logged yet — tap any button above to begin.</p>
+          </div>
+          <button class="btn" id="btn-clear-today" style="padding:5px 10px; font-size:0.74rem; display:none;">Clear today</button>
+        </div>
+        <div class="log-list" id="today-log-list"></div>
+
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer; font-size:0.8rem; font-weight:600; color:var(--text-secondary);">Hydration pace (07:00 → 22:00)</summary>
+          <div id="pace-spark-svg" style="margin-top:8px;"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 2: PLAN (Tuned in ~15 seconds + Power Tools Accordions)
+         ============================================================ -->
+    <section id="view-plan" class="view">
+      <!-- 1. Simple Goal Picker -->
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">Your goal</h2>
+        <div class="grid-4" id="goal-cards">
+          <button class="select-card" data-goal="maintain"><strong>Maintain &amp; feel good</strong><span>Balanced energy &amp; steady habits</span></button>
+          <button class="select-card" data-goal="lose"><strong>Lose fat gently</strong><span>−350 kcal/d (realistic Hall 2011 curve)</span></button>
+          <button class="select-card" data-goal="build"><strong>Build muscle</strong><span>+250 kcal/d, 1.6 g/kg protein</span></button>
+          <button class="select-card" data-goal="endurance"><strong>Endurance &amp; sweat</strong><span>Extra carbs, fluids &amp; sodium</span></button>
+        </div>
+      </div>
+
+      <!-- 2. Guideline Lens Switcher -->
+      <div class="card">
+        <h2 class="card-title">Guideline lens</h2>
+        <p class="card-sub" style="margin-bottom:10px;" id="lens-desc">Who shapes your baseline targets?</p>
+        <div class="lens-pills" id="lens-pills">
+          <button class="lens-pill" data-lens="eu">EU / Germany (DGE &amp; EFSA)</button>
+          <button class="lens-pill" data-lens="who">Global (WHO Jan 2026)</button>
+          <button class="lens-pill" data-lens="us">US (DGA 2025–2030)</button>
+          <button class="lens-pill" data-lens="active">Active / Strength (Morton 2018)</button>
+        </div>
+      </div>
+
+      <!-- 3. Core Essentials Form (Auto-saves) -->
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:4px;">Core essentials</h2>
+        <p class="card-sub" style="margin-bottom:14px;">Changes auto-save instantly — no "Save" button needed.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label>Sex</label>
+            <select id="p-sex">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Baseline daily activity</label>
+            <select id="p-pal">
+              <option value="1.35">Mostly sitting (1.35)</option>
+              <option value="1.50" selected>Lightly active (1.50)</option>
+              <option value="1.65">Moderately active (1.65)</option>
+              <option value="1.80">Very active (1.80)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><span>Age</span><span class="tabular" id="p-age-lbl">32 y</span></label>
+            <input type="range" id="p-age" min="18" max="90" value="32" />
+            <small class="card-sub" id="pontzer-cue" style="display:block; margin-top:2px;"></small>
+          </div>
+          <div class="field">
+            <label><span>Weight</span><span class="tabular" id="p-weight-lbl">76 kg</span></label>
+            <input type="range" id="p-weight" min="40" max="150" step="0.5" value="76" />
+          </div>
+          <div class="field">
+            <label><span>Height</span><span class="tabular" id="p-height-lbl">178 cm</span></label>
+            <input type="range" id="p-height" min="140" max="215" step="1" value="178" />
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div class="field"><label>Wake time</label><input type="time" id="p-wake" value="07:00" /></div>
+            <div class="field"><label>Sleep time</label><input type="time" id="p-sleep" value="23:00" /></div>
+          </div>
+        </div>
+        <div class="math-box" id="plan-plain-summary" style="margin:6px 0 0; font-family:var(--font); font-size:0.86rem;"></div>
+      </div>
+
+      <!-- 4. Adaptive Weight Trend & 1-Year Projection -->
+      <div class="card">
+        <div class="flex-row space-between" style="margin-bottom:12px;">
+          <div>
+            <h2 class="card-title">Weight trend &amp; realistic projection</h2>
+            <p class="card-sub" id="adaptive-status-line">Log 7+ days to unlock calibrated TDEE (damped ±150 kcal/wk).</p>
+          </div>
+          <button class="btn" id="btn-load-sample-trend">Load 30-day sample trend</button>
+        </div>
+
+        <div class="flex-row" style="margin-bottom:14px;">
+          <input type="number" id="inp-morning-weight" step="0.1" placeholder="Morning weight (kg)" style="max-width:190px;" />
+          <button class="btn btn-primary" id="btn-log-weight">+ Log weight today</button>
+          <span class="status-pill pill-neutral tabular" id="ema-badge">EMA: --</span>
+          <span class="status-pill pill-hydration tabular" id="obs-tdee-badge">Observed TDEE: --</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card-sub" style="font-weight:700; margin-bottom:4px;">Last 30 days (dots + EMA trend)</div>
+            <div id="chart-weight-30d"></div>
+          </div>
+          <div>
+            <div class="flex-row space-between" style="margin-bottom:4px;">
+              <span class="card-sub" style="font-weight:700;">Hall 2011 dynamic projection</span>
+              <select id="proj-horizon" style="width:auto; padding:3px 8px; font-size:0.74rem;">
+                <option value="12">12 wk</option>
+                <option value="26">6 mo</option>
+                <option value="52" selected>1 yr</option>
+                <option value="156">3 yr</option>
+              </select>
+            </div>
+            <div id="chart-hall-proj"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Collapsed-by-Default Power Tools -->
+      <details class="accordion">
+        <summary>Body fat % &amp; advanced BMR equation</summary>
+        <div class="acc-body">
+          <div class="grid-2">
+            <div class="field">
+              <label>Body fat % (optional — enables FFM models)</label>
+              <input type="number" id="adv-bf" min="4" max="55" step="0.5" placeholder="Leave blank for Mifflin-St Jeor" />
+            </div>
+            <div class="field">
+              <label>BMR equation</label>
+              <select id="adv-bmr-eq">
+                <option value="auto">Auto (Mifflin 1990 / Cunningham 1991 if BF%)</option>
+                <option value="mifflin_exact">Mifflin-St Jeor 1990 (exact)</option>
+                <option value="mifflin_round">Mifflin-St Jeor 1990 (rounded)</option>
+                <option value="roza1984">Roza &amp; Shizgal 1984 (Revised Harris-Benedict)</option>
+                <option value="cunningham1991">Cunningham 1991 / Katch-McArdle (370 + 21.6×LBM)</option>
+                <option value="cunningham1980">Cunningham 1980 (500 + 22×LBM)</option>
+              </select>
+            </div>
+          </div>
+          <div class="math-box" id="adv-bmr-compare" style="margin:0;"></div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>Hydration &amp; sweat lab (Baker 2017 + Jeukendrup carbs)</summary>
+        <div class="acc-body">
+          <div class="grid-4">
+            <div class="field"><label>Pre weight (kg)</label><input id="sw-pre" type="number" step="0.1" value="76.0" /></div>
+            <div class="field"><label>Post weight (kg)</label><input id="sw-post" type="number" step="0.1" value="75.1" /></div>
+            <div class="field"><label>Duration (min)</label><input id="sw-dur" type="number" step="5" value="60" /></div>
+            <div class="field"><label>Fluid drunk (L)</label><input id="sw-fluid" type="number" step="0.1" value="0.5" /></div>
+          </div>
+          <div class="field">
+            <label>Sweat saltiness (Baker 2017: 10–90 mmol/L)</label>
+            <select id="sw-type">
+              <option value="25">Low sweater (~25 mmol/L ≈ 575 mg/L)</option>
+              <option value="42" selected>Average (~42 mmol/L ≈ 966 mg/L)</option>
+              <option value="65">Salty sweater (~65 mmol/L ≈ 1,495 mg/L)</option>
+            </select>
+          </div>
+          <div class="math-box" id="sweat-lab-out" style="margin:0;"></div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>Beverage Hydration Index (BHI) retention mode</summary>
+        <div class="acc-body">
+          <div class="field">
+            <label>How should drinks like milk &amp; ORS count?</label>
+            <select id="bhi-mode">
+              <option value="simple">Simple 1:1 (default — calmest &amp; easiest)</option>
+              <option value="lab_cap">Lab-adjusted, capped at 1.25× (conservative)</option>
+              <option value="lab_raw">Raw Maughan 2016 (ORS 1.54, Skim 1.58, Full 1.50)</option>
+            </select>
+          </div>
+          <p class="card-sub">Coffee, tea, lager beer, and sports drinks were statistically similar to still water (1.00) in Maughan et al. (2016).</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>Data backup, CSV / Apple Health import &amp; Web Bluetooth HRM</summary>
+        <div class="acc-body">
+          <p class="card-sub" style="margin-bottom:10px;"><strong>Private by design:</strong> Everything stays 100% local in your browser's <code>localStorage</code>. Nothing ever leaves your device.</p>
+          <div class="flex-row" style="margin-bottom:12px;">
+            <button class="btn" id="btn-export-json">Export JSON</button>
+            <label class="btn" style="cursor:pointer;">Import JSON<input type="file" id="inp-import-json" accept=".json" style="display:none;" /></label>
+            <button class="btn" id="btn-export-csv">Export CSV</button>
+            <label class="btn" style="cursor:pointer;">Import CSV / XML<input type="file" id="inp-import-data" accept=".csv,.xml" style="display:none;" /></label>
+            <button class="btn btn-danger" id="btn-erase-all">Erase all local data</button>
+          </div>
+          <div id="import-status" class="card-sub" style="margin-bottom:12px;"></div>
+          <div class="flex-row" style="padding-top:10px; border-top:1px solid var(--border);">
+            <button class="btn" id="btn-ble-connect">Connect BLE HRM (0x180D)</button>
+            <button class="btn" id="btn-ble-sim">Toggle HR Simulator</button>
+            <span class="mono" id="ble-readout" style="font-weight:700;">-- BPM</span>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============================================================
+         VIEW 3: SCIENCE (Plain-Language Transparency & Citations)
+         ============================================================ -->
+    <section id="view-science" class="view">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:8px;">Why these exact numbers for you right now?</h2>
+        <div class="math-box" id="sci-live-math"></div>
+        <div class="card-sub" style="font-weight:700; margin-bottom:6px;">Water Target Comparator (L/day) — Guidelines vs Yamada 2022 DLW</div>
+        <div id="sci-water-chart"></div>
+        <p class="card-sub" style="margin-top:6px;">Yamada et al. (2022) shows ~85% of human water turnover comes from drinks + food moisture (~10% metabolic water, 2–3% respiratory, 2–3% transcutaneous). Renal free-water clearance peaks ~0.8–1.0 L/h in healthy adults.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">Guideline Comparison Table</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>DGE (Germany)</th>
+                <th>EFSA (EU)</th>
+                <th>WHO (Jan 2026 / 2013)</th>
+                <th>US DGA (2025–2030)</th>
+                <th>NASEM (2005 / 2019)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Water</strong></td><td>~1.5 L drinks</td><td>2.0 L W / 2.5 L M total</td><td>Adequate hydration</td><td>Plain water emphasized</td><td>2.7 L W / 3.7 L M total</td></tr>
+              <tr><td><strong>Protein</strong></td><td>0.8 g/kg (≥1.0 if 65+)</td><td>0.83 g/kg PRI</td><td>Balanced pattern</td><td>1.2–1.6 g/kg/d</td><td>0.8 g/kg RDA</td></tr>
+              <tr><td><strong>Fiber</strong></td><td>≥30 g/d</td><td>25 g/d AI</td><td>≥25 g/d</td><td>Whole grains &amp; veg</td><td>25–38 g/d</td></tr>
+              <tr><td><strong>Free / Added Sugar</strong></td><td>&lt;10% kcal</td><td>As low as possible</td><td>&lt;10% (&lt;5% ideal)</td><td>Avoid / ≤10 g per meal</td><td>&lt;10% kcal</td></tr>
+              <tr><td><strong>Total / Sat Fat</strong></td><td>~30% / &lt;10%</td><td>20–35% / ALAP</td><td>≤30% / ≤10%</td><td>≤10% sat fat</td><td>20–35% / ALAP</td></tr>
+              <tr><td><strong>Sodium</strong></td><td>≤2,000 mg</td><td>2,000 mg safe intake</td><td>&lt;2,000 mg</td><td>&lt;2,300 mg</td><td>AI 1,500 / CDRR 2,300 mg</td></tr>
+              <tr><td><strong>Potassium</strong></td><td>4,000 mg</td><td>3,500 mg AI</td><td>≥3,510 mg</td><td>Nutrient-dense veg/fruit</td><td>3,400 M / 2,600 W mg</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="math-box" style="margin:12px 0 0; font-family:var(--font); font-size:0.8rem; border-left:3px solid var(--caution);">
+          <strong>Published Scientific Discussion (DGA 2025–2030):</strong> Commentaries from Harvard Chan School (Jan 2026), Stanford Medicine (2026), and PMC13171249 note tension between DGA 2025–2030's higher protein (1.2–1.6 g/kg) and animal-fat messaging versus its own ≤10% saturated fat ceiling.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-row space-between" style="margin-bottom:10px;">
+          <h2 class="card-title">Verified Citations Library</h2>
+          <input type="text" id="cite-search" placeholder="Search author, year, topic..." style="max-width:220px; padding:6px 10px; font-size:0.8rem;" />
+        </div>
+        <div class="lens-pills" id="cite-filters" style="margin-bottom:12px;">
+          <button class="lens-pill active" data-cat="All">All</button>
+          <button class="lens-pill" data-cat="Guidelines">Guidelines</button>
+          <button class="lens-pill" data-cat="Hydration">Hydration</button>
+          <button class="lens-pill" data-cat="Energy & Protein">Energy &amp; Protein</button>
+          <button class="lens-pill" data-cat="Exercise">Exercise</button>
+        </div>
+        <div id="cite-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    Educational self-tracking based on published adult guidelines; not medical advice. Consult a clinician for kidney, heart, or chronic conditions.
+  </footer>
+
+  <!-- Slide-Up Food Search / Custom Entry Drawer -->
+  <div class="drawer-backdrop" id="food-drawer">
+    <div class="drawer">
+      <div class="flex-row space-between">
+        <h3 style="margin:0; font-size:1rem;">Find food or add custom</h3>
+        <button class="icon-btn" id="btn-close-drawer" aria-label="Close">×</button>
+      </div>
+      <input type="text" id="drawer-search" placeholder="Search 32 everyday foods (e.g., skyr, salmon, oats, apple)..." />
+      <div class="food-list" id="drawer-food-list"></div>
+      <div style="border-top:1px solid var(--border); padding-top:10px;">
+        <div class="card-sub" style="font-weight:700; margin-bottom:6px;">1-line custom entry</div>
+        <div class="flex-row" style="flex-wrap:nowrap;">
+          <input id="cust-name" type="text" placeholder="Name" style="flex:2;" />
+          <input id="cust-kcal" type="number" placeholder="kcal" style="flex:0.8;" />
+          <input id="cust-prot" type="number" placeholder="Prot g" style="flex:0.8;" />
+          <button class="btn btn-primary" id="btn-add-custom">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Undo Toast -->
+  <div class="toast-bar" id="toast-bar">
+    <span id="toast-text">Added 250 ml water</span>
+    <button class="toast-undo" id="toast-undo">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. CONSTANTS: 32 FOODS, VERIFIED CITATIONS, CONTEXTS
+         ============================================================ */
+      const KEY = 'steady_app_v1';
+
+      const FOODS = [
+        { id: 'eggs_toast', name: 'Eggs & whole-grain toast', kcal: 340, p: 20, c: 30, f: 15, fib: 5, sug: 2, na: 460, w: 110, upf: false },
+        { id: 'skyr_berries', name: 'Skyr / yogurt + berries', kcal: 210, p: 23, c: 24, f: 1, fib: 5, sug: 4, na: 75, w: 260, upf: false },
+        { id: 'lentils_veg', name: 'Lentils & veggies bowl', kcal: 320, p: 18, c: 46, f: 5, fib: 14, sug: 4, na: 280, w: 220, upf: false },
+        { id: 'chicken_rice', name: 'Chicken / tofu rice bowl', kcal: 480, p: 42, c: 50, f: 10, fib: 4, sug: 2, na: 390, w: 180, upf: false },
+        { id: 'oats', name: 'Rolled oats (60 g)', kcal: 230, p: 8, c: 40, f: 4, fib: 6, sug: 1, na: 2, w: 5, upf: false },
+        { id: 'banana', name: 'Banana (1 medium)', kcal: 107, p: 1.3, c: 27, f: 0.4, fib: 3.1, sug: 0, na: 1, w: 90, upf: false },
+        { id: 'apple', name: 'Apple (1 medium)', kcal: 95, p: 0.5, c: 25, f: 0.3, fib: 4.4, sug: 0, na: 2, w: 155, upf: false },
+        { id: 'salmon', name: 'Salmon fillet (150 g)', kcal: 312, p: 30, c: 0, f: 20, fib: 0, sug: 0, na: 88, w: 95, upf: false },
+        { id: 'tofu', name: 'Firm tofu (150 g)', kcal: 180, p: 18, c: 3.5, f: 11, fib: 2, sug: 0, na: 15, w: 115, upf: false },
+        { id: 'chicken', name: 'Chicken breast (150 g)', kcal: 248, p: 46, c: 0, f: 5.4, fib: 0, sug: 0, na: 110, w: 98, upf: false },
+        { id: 'cottage', name: 'Cottage cheese (200 g)', kcal: 196, p: 24, c: 6, f: 8, fib: 0, sug: 0, na: 640, w: 160, upf: false },
+        { id: 'sourdough', name: 'Whole-grain sourdough (2 sl)', kcal: 210, p: 8, c: 38, f: 2, fib: 5.5, sug: 2, na: 320, w: 28, upf: false },
+        { id: 'potato', name: 'Boiled potato (200 g)', kcal: 174, p: 4, c: 40, f: 0.2, fib: 3.6, sug: 0, na: 10, w: 155, upf: false },
+        { id: 'rice', name: 'Cooked brown rice (180 g)', kcal: 200, p: 4.5, c: 42, f: 1.6, fib: 3.2, sug: 0, na: 6, w: 125, upf: false },
+        { id: 'pasta_wg', name: 'Whole-wheat pasta (200 g ckd)', kcal: 248, p: 10, c: 52, f: 1.5, fib: 6.5, sug: 0, na: 6, w: 130, upf: false },
+        { id: 'chickpeas', name: 'Chickpeas (150 g)', kcal: 246, p: 13, c: 41, f: 4, fib: 11, sug: 0, na: 10, w: 90, upf: false },
+        { id: 'black_beans', name: 'Black beans (150 g)', kcal: 198, p: 13, c: 36, f: 0.8, fib: 12, sug: 0, na: 2, w: 98, upf: false },
+        { id: 'broccoli', name: 'Steamed broccoli (150 g)', kcal: 51, p: 4.2, c: 10, f: 0.6, fib: 4, sug: 0, na: 50, w: 134, upf: false },
+        { id: 'spinach', name: 'Spinach (100 g)', kcal: 23, p: 2.9, c: 3.6, f: 0.4, fib: 2.2, sug: 0, na: 79, w: 91, upf: false },
+        { id: 'cucumber', name: 'Cucumber (150 g)', kcal: 22, p: 1, c: 5, f: 0.2, fib: 1, sug: 0, na: 3, w: 143, upf: false },
+        { id: 'tomato', name: 'Tomatoes (150 g)', kcal: 27, p: 1.3, c: 5.8, f: 0.3, fib: 1.8, sug: 0, na: 8, w: 141, upf: false },
+        { id: 'berries', name: 'Mixed berries (150 g)', kcal: 78, p: 1.2, c: 18, f: 0.5, fib: 6, sug: 0, na: 2, w: 128, upf: false },
+        { id: 'avocado', name: 'Avocado (100 g)', kcal: 160, p: 2, c: 8.5, f: 14.7, fib: 6.7, sug: 0, na: 7, w: 73, upf: false },
+        { id: 'almonds', name: 'Almonds (30 g)', kcal: 174, p: 6.4, c: 6.5, f: 15, fib: 3.8, sug: 0, na: 0, w: 1, upf: false },
+        { id: 'walnuts', name: 'Walnuts (30 g)', kcal: 196, p: 4.6, c: 4.1, f: 19.6, fib: 2, sug: 0, na: 1, w: 1, upf: false },
+        { id: 'olive_oil', name: 'Olive oil (1 tbsp)', kcal: 124, p: 0, c: 0, f: 14, fib: 0, sug: 0, na: 0, w: 0, upf: false },
+        { id: 'whey', name: 'Whey / pea protein shake', kcal: 120, p: 25, c: 2, f: 1.5, fib: 0, sug: 0, na: 120, w: 250, upf: true, isDrink: true },
+        { id: 'protein_bar', name: 'Protein bar (60 g)', kcal: 230, p: 20, c: 22, f: 8, fib: 4, sug: 6, na: 260, w: 6, upf: true },
+        { id: 'granola', name: 'Sweetened granola (60 g)', kcal: 270, p: 5, c: 40, f: 10, fib: 3, sug: 14, na: 120, w: 2, upf: true },
+        { id: 'cola', name: 'Regular soda (330 ml)', kcal: 139, p: 0, c: 35, f: 0, fib: 0, sug: 35, na: 15, w: 295, upf: true, isDrink: true },
+        { id: 'chips', name: 'Potato chips (50 g)', kcal: 268, p: 3, c: 26, f: 17, fib: 2, sug: 1, na: 320, w: 1, upf: true },
+        { id: 'pretzel', name: 'Salted pretzel (85 g)', kcal: 290, p: 8, c: 58, f: 2, fib: 2.5, sug: 2, na: 850, w: 14, upf: true }
+      ];
+
+      const CITATIONS = [
+        { cat: 'Guidelines', action: 'Free sugars <10% kcal (<5% ideal), Na <2,000 mg, K ≥3,510 mg, ≥400 g produce.', ref: 'WHO (Jan 2026). Healthy Diet Fact Sheet; WHO (2013) Sodium & Potassium Guidelines.' },
+        { cat: 'Guidelines', action: 'Sets US protein at 1.2–1.6 g/kg/d and Na <2,300 mg/d (with sat-fat discussion noted).', ref: 'HHS & USDA (Jan 2026). Dietary Guidelines for Americans, 2025–2030. Commentary: Harvard Chan School (2026), Stanford Medicine (2026).' },
+        { cat: 'Guidelines', action: 'German FBDG: ≥30 g/d fiber, ~1.5 L drinks, protein 0.8 g/kg (≥1.0 if 65+).', ref: 'DGE (2025/2026). Reference Values & "Eat and drink well" FBDG.' },
+        { cat: 'Guidelines', action: 'EU DRVs: 2.0 L W / 2.5 L M total water, 0.83 g/kg protein, 25 g fiber, 2,000 mg Na, 3,500 mg K.', ref: 'EFSA (2010, 2016, 2017, 2019). Dietary Reference Values.' },
+        { cat: 'Hydration', action: 'US/CA total water AI: 2.7 L W / 3.7 L M; Sodium AI 1,500 / CDRR 2,300 mg.', ref: 'NASEM / IOM (2005, 2019). Dietary Reference Intakes.' },
+        { cat: 'Hydration', action: 'Models human water turnover from weight/FFM, activity, heat, humidity & altitude (~85% drinks+food).', ref: 'Yamada et al. (2022). Science 378(6622):909–915.' },
+        { cat: 'Hydration', action: 'ORS (1.54) and milk (1.50–1.58) retain slightly more fluid than water; coffee/tea match water (1.00).', ref: 'Maughan et al. (2016). AJCN 103(3):717–723.' },
+        { cat: 'Hydration', action: 'Pace fluids safely: healthy kidney free-water clearance peaks ~0.8–1.0 L/h.', ref: 'Clinical hyponatremia safety guideline (no >1 L/h chugging).' },
+        { cat: 'Energy & Protein', action: 'Adult metabolic rate (adjusted for size) stays flat ages 20–60, then dips ~0.7%/yr.', ref: 'Pontzer et al. (2021). Science 373:808–812.' },
+        { cat: 'Energy & Protein', action: 'Default resting energy estimate (±10% for ~82% of nonobese adults).', ref: 'Mifflin et al. (1990) & Frankenfield et al. (2005). JADA.' },
+        { cat: 'Energy & Protein', action: 'Alternative BMR equations: revised Harris-Benedict and FFM-based models.', ref: 'Roza & Shizgal (1984); Cunningham (1980, 1991). AJCN.' },
+        { cat: 'Energy & Protein', action: 'Protein gain plateau for resistance training sits around ~1.62 g/kg/d.', ref: 'Morton et al. (2018). BJSM 52(6):376 (49 studies, n=1,863).' },
+        { cat: 'Energy & Protein', action: 'Optional 30–40 g pre-sleep casein supports overnight muscle protein synthesis.', ref: 'Jäger et al. / ISSN (2017). JISSN.' },
+        { cat: 'Energy & Protein', action: 'Dynamic weight curve: ~24 kcal/d change → ~1 kg eventual (50% in ~1 yr, 95% in ~3 yr).', ref: 'Hall et al. (2011). The Lancet 378(9793):826–837.' },
+        { cat: 'Exercise', action: 'Whole-body sweat [Na+] averages ~41–42 mmol/L (range 10–90 mmol/L).', ref: 'Baker (2017). Sports Med 47(Suppl 1):111–128.' },
+        { cat: 'Exercise', action: 'Multi-transportable carbs: 2:1 glu:fru up to ~90 g/h, 1:0.8 up to ~110–120 g/h.', ref: 'Jeukendrup (2014); Podlogar et al. (2022).' }
+      ];
+
+      const WEATHERS = [
+        { id: 'mild', name: 'Mild', tempC: 18, hum: 55, addL: 0 },
+        { id: 'warm', name: 'Warm', tempC: 26, hum: 60, addL: 0.35 },
+        { id: 'hot', name: 'Hot', tempC: 32, hum: 65, addL: 0.75 }
+      ];
+      const MOVEMENTS = [
+        { id: 'desk', label: 'Desk day', kcalAdd: 0, waterAdd: 0, naAdd: 0 },
+        { id: 'walk', label: 'Light walk', kcalAdd: 180, waterAdd: 0.25, naAdd: 100 },
+        { id: 'gym', label: 'Gym 45m', kcalAdd: 320, waterAdd: 0.45, naAdd: 250 },
+        { id: 'sweat', label: 'Hard sweat 60m', kcalAdd: 550, waterAdd: 0.85, naAdd: 600 }
+      ];
+      const GOALS = {
+        maintain: { label: 'Maintain', kcalDelta: 0 },
+        lose: { label: 'Lose gently', kcalDelta: -350 },
+        build: { label: 'Build muscle', kcalDelta: 250 },
+        endurance: { label: 'Endurance', kcalDelta: 150 }
+      };
+      const LENSES = {
+        eu: { name: 'EU / Germany (DGE & EFSA)', waterBaseM: 2.5, waterBaseF: 2.0, drinkShare: 0.80, protKg: 0.83, fiber: 30, sugarG: 50, na: 2000 },
+        who: { name: 'Global (WHO Jan 2026)', waterBaseM: 2.5, waterBaseF: 2.0, drinkShare: 0.80, protKg: 0.83, fiber: 25, sugarG: 25, na: 2000 },
+        us: { name: 'US (DGA 2025–2030)', waterBaseM: 3.7, waterBaseF: 2.7, drinkShare: 0.80, protKg: 1.40, fiber: 28, sugarG: 30, na: 2300 },
+        active: { name: 'Active / Strength (Morton 2018)', waterBaseM: 2.8, waterBaseF: 2.3, drinkShare: 0.82, protKg: 1.62, fiber: 30, sugarG: 50, na: 2300 }
+      };
+
+      /* ============================================================
+         2. HELPERS, STATE & PERSISTENCE
+         ============================================================ */
+      function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      function todayKey(d = new Date()) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function cloneObj(obj) {
+        return typeof structuredClone === 'function' ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
+      }
+
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else cur += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { out.push(cur.trim()); cur = ''; }
+            else cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      function getDefaultState() {
+        return {
+          theme: 'light',
+          units: 'metric', // 'metric' | 'us'
+          logDate: todayKey(),
+          ctx: { weather: 'mild', movement: 'desk' },
+          profile: {
+            sex: 'male', age: 32, weightKg: 76, heightCm: 178,
+            pal: 1.50, wake: '07:00', sleep: '23:00',
+            goal: 'maintain', lens: 'eu', bfPct: '', bmrEq: 'auto', bhiMode: 'simple'
+          },
+          logs: [],
+          archivedLogs: {}, // { 'YYYY-MM-DD': [...] }
+          weightHistory: [], // { date, kg }
+          sweat: { pre: 76, post: 75.1, dur: 60, fluid: 0.5, mmol: 42 },
+          citeCat: 'All'
+        };
+      }
+
+      function hydrateState(p) {
+        const base = getDefaultState();
+        if (!p || typeof p !== 'object') return base;
+        const rawUnits = p.units === 'imperial' ? 'us' : p.units;
+        const merged = {
+          ...base,
+          ...p,
+          theme: p.theme === 'dark' ? 'dark' : 'light',
+          units: rawUnits === 'us' ? 'us' : 'metric',
+          logDate: typeof p.logDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.logDate) ? p.logDate : todayKey(),
+          ctx: { ...base.ctx, ...(p.ctx || {}) },
+          profile: { ...base.profile, ...(p.profile || {}) },
+          sweat: { ...base.sweat, ...(p.sweat || {}) },
+          logs: Array.isArray(p.logs) ? p.logs : [],
+          archivedLogs: p.archivedLogs && typeof p.archivedLogs === 'object' ? p.archivedLogs : {},
+          weightHistory: Array.isArray(p.weightHistory) ? p.weightHistory.filter(x => x && typeof x.date === 'string' && Number.isFinite(Number(x.kg))) : []
+        };
+        merged.weightHistory.sort((a, b) => a.date.localeCompare(b.date));
+        return merged;
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+      let bleTimer = null;
+      let cautionAckUntil = 0;
+
+      function rolloverIfNeeded() {
+        const nowDay = todayKey();
+        if (state.logDate !== nowDay) {
+          if (state.logs.length > 0) {
+            state.archivedLogs[state.logDate] = state.logs;
+            const keys = Object.keys(state.archivedLogs).sort();
+            while (keys.length > 30) {
+              delete state.archivedLogs[keys.shift()];
+            }
+          }
+          state.logs = [];
+          state.logDate = nowDay;
+          save();
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return getDefaultState();
+          return hydrateState(JSON.parse(raw));
+        } catch {
+          return getDefaultState();
+        }
+      }
+
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+      }
+
+      /* ============================================================
+         3. SCIENTIFIC MATH ENGINE
+         ============================================================ */
+      function computeBMR(p, overrideEq) {
+        const w = Number(p.weightKg), h = Number(p.heightCm), a = Number(p.age);
+        const bf = p.bfPct !== '' && !isNaN(Number(p.bfPct)) ? Number(p.bfPct) : null;
+        const lbm = bf !== null ? w * (1 - bf / 100) : null;
+        let eq = overrideEq || p.bmrEq;
+        if (eq === 'auto') eq = lbm !== null ? 'cunningham1991' : 'mifflin_exact';
+
+        let bmr = 0, label = '';
+        if (eq === 'mifflin_exact') {
+          bmr = 9.99 * w + 6.25 * h - 4.92 * a + (p.sex === 'male' ? 5 : -161);
+          label = `Mifflin-St Jeor 1990 (exact): 9.99×${w} + 6.25×${h} − 4.92×${a} ${p.sex === 'male' ? '+ 5' : '− 161'}`;
+        } else if (eq === 'mifflin_round') {
+          bmr = 10 * w + 6.25 * h - 5 * a + (p.sex === 'male' ? 5 : -161);
+          label = `Mifflin-St Jeor 1990 (rounded): 10×${w} + 6.25×${h} − 5×${a} ${p.sex === 'male' ? '+ 5' : '− 161'}`;
+        } else if (eq === 'roza1984') {
+          bmr = p.sex === 'male'
+            ? 66.473 + 13.7516 * w + 5.0033 * h - 6.755 * a
+            : 655.0955 + 9.5634 * w + 1.8496 * h - 4.6756 * a;
+          label = `Roza & Shizgal 1984 (${p.sex})`;
+        } else if (eq === 'cunningham1991' && lbm !== null) {
+          bmr = 370 + 21.6 * lbm;
+          label = `Cunningham 1991 / Katch-McArdle: 370 + 21.6×${lbm.toFixed(1)}`;
+        } else if (eq === 'cunningham1980' && lbm !== null) {
+          bmr = 500 + 22 * lbm;
+          label = `Cunningham 1980: 500 + 22×${lbm.toFixed(1)}`;
+        } else {
+          bmr = 9.99 * w + 6.25 * h - 4.92 * a + (p.sex === 'male' ? 5 : -161);
+          label = `Mifflin-St Jeor 1990 (enter BF% for FFM eq.)`;
+        }
+        return { bmr: Math.round(bmr), label, lbm };
+      }
+
+      function computeYamadaWater(p, wx, mov) {
+        const pal = Math.min(2.4, Number(p.pal) + (mov.id === 'sweat' ? 0.2 : mov.id === 'gym' ? 0.1 : 0));
+        const W = Number(p.weightKg), age = Number(p.age);
+        const sexNum = p.sex === 'male' ? 1 : 0;
+        const hum = wx.hum, temp = wx.tempC, alt = 100, hdi = 0, athlete = p.goal === 'endurance' ? 1 : 0;
+        const bf = p.bfPct !== '' && !isNaN(Number(p.bfPct)) ? Number(p.bfPct) : null;
+        let wtMl = 0;
+        if (bf !== null) {
+          const ffm = W * (1 - bf / 100);
+          wtMl = 861.9 * pal + 37.34 * ffm + 4.288 * hum + 699.7 * athlete + 105.0 * hdi + 0.5140 * alt - 0.3625 * age * age + 29.42 * age + 1.937 * temp * temp - 23.15 * temp - 984.8;
+        } else {
+          wtMl = 1076 * pal + 14.34 * W + 374.9 * sexNum + 5.823 * hum + 1070 * athlete + 104.6 * hdi + 0.4726 * alt - 0.3529 * age * age + 24.78 * age + 1.865 * temp * temp - 19.66 * temp - 713.1;
+        }
+        wtMl = Math.max(1800, Math.min(7500, wtMl));
+        return { wtL: wtMl / 1000, eq: bf !== null ? 'Eq. 2 (FFM)' : 'Eq. 1 (weight/sex)' };
+      }
+
+      function computeTargets() {
+        const p = state.profile;
+        const wx = WEATHERS.find(x => x.id === state.ctx.weather) || WEATHERS[0];
+        const mov = MOVEMENTS.find(x => x.id === state.ctx.movement) || MOVEMENTS[0];
+        const lens = LENSES[p.lens] || LENSES.eu;
+        const goal = GOALS[p.goal] || GOALS.maintain;
+
+        const { bmr, label: bmrLabel, lbm } = computeBMR(p);
+        const tdee = Math.round(bmr * Number(p.pal) + mov.kcalAdd);
+        const targetKcal = Math.max(1200, tdee + goal.kcalDelta);
+
+        let protKg = lens.protKg;
+        if (p.age >= 65 && p.lens === 'eu') protKg = Math.max(protKg, 1.0);
+        if (p.goal === 'build' || p.goal === 'lose') protKg = Math.max(protKg, 1.6);
+        const targetProt = Math.round(p.weightKg * protKg);
+
+        const baseTotalWater = (p.sex === 'male' ? lens.waterBaseM : lens.waterBaseF) + wx.addL + mov.waterAdd;
+        const drinkTargetL = Number((baseTotalWater * lens.drinkShare).toFixed(2));
+        const foodWaterL = Number((baseTotalWater * (1 - lens.drinkShare)).toFixed(2));
+        const yamada = computeYamadaWater(p, wx, mov);
+
+        return {
+          bmr, bmrLabel, lbm, tdee, targetKcal, targetProt, protKg,
+          totalWaterL: Number(baseTotalWater.toFixed(2)),
+          drinkTargetL, foodWaterL, yamada,
+          fiberTarget: lens.fiber, sugarCap: lens.sugarG, naCap: lens.na + mov.naAdd,
+          wx, mov, lens, goal
+        };
+      }
+
+      function fmtWater(liters) {
+        return state.units === 'us' ? `${(liters * 33.814).toFixed(0)} oz` : `${liters.toFixed(1)} L`;
+      }
+      function fmtMl(ml) {
+        return state.units === 'us' ? `${Math.round(ml / 29.5735)} oz` : `${Math.round(ml)} ml`;
+      }
+      function fmtWt(kg) {
+        return state.units === 'us' ? `${(kg * 2.20462).toFixed(1)} lb` : `${Number(kg).toFixed(1)} kg`;
+      }
+      function fmtHeight(cm) {
+        if (state.units !== 'us') return `${Math.round(cm)} cm`;
+        const totalIn = Math.round(cm / 2.54);
+        const ft = Math.floor(totalIn / 12);
+        const inch = totalIn % 12;
+        return `${ft}'${inch}"`;
+      }
+      function fmtWeatherLabel(wx) {
+        const temp = state.units === 'us' ? `${Math.round(wx.tempC * 9 / 5 + 32)}°F` : `${wx.tempC}°C`;
+        return `${wx.name} ${temp}`;
+      }
+
+      /* ============================================================
+         4. LOGGING & UNDO
+         ============================================================ */
+      function addLog(entry) {
+        rolloverIfNeeded();
+        const now = new Date();
+        const item = {
+          id: Date.now() + Math.random(),
+          date: todayKey(now),
+          ts: now.getTime(),
+          time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+          ...entry
+        };
+        state.logs.unshift(item);
+        save();
+        renderAll();
+        showToast(`Added ${item.name}`, () => {
+          state.logs = state.logs.filter(x => x.id !== item.id);
+          save(); renderAll();
+        });
+      }
+
+      function logDrink(type) {
+        const map = {
+          water250: { label: 'Water', ml: 250, bhi: 1.00 },
+          water300: { label: 'Water', ml: 300, bhi: 1.00 },
+          water500: { label: 'Bottle water', ml: 500, bhi: 1.00 },
+          coffee250: { label: 'Coffee / Tea', ml: 250, bhi: 1.00 },
+          skimMilk250: { label: 'Skim milk', ml: 250, bhi: 1.58, kcal: 85, p: 8.5 },
+          fullMilk250: { label: 'Full-fat milk', ml: 250, bhi: 1.50, kcal: 155, p: 8 },
+          ors250: { label: 'ORS drink', ml: 250, bhi: 1.54, kcal: 45, na: 300 }
+        };
+        const d = map[type];
+        if (!d) return;
+        const mult = state.profile.bhiMode === 'simple' ? 1.0 : state.profile.bhiMode === 'lab_cap' ? Math.min(1.25, d.bhi) : d.bhi;
+        addLog({
+          kind: 'drink',
+          name: `${d.label} (${fmtMl(d.ml)})`,
+          drinkMl: Math.round(d.ml * mult),
+          foodWaterMl: 0,
+          kcal: d.kcal || 0, p: d.p || 0, fib: 0, sug: 0, na: d.na || 0
+        });
+      }
+
+      function logFood(f) {
+        const isDrinkItem = Boolean(f.isDrink);
+        addLog({
+          kind: isDrinkItem ? 'drink' : 'food',
+          name: f.name,
+          drinkMl: isDrinkItem ? (f.w || 0) : 0,
+          foodWaterMl: isDrinkItem ? 0 : (f.w || 0),
+          kcal: f.kcal || 0, p: f.p || 0, fib: f.fib || 0, sug: f.sug || 0, na: f.na || 0
+        });
+      }
+
+      function showToast(msg, onUndo) {
+        const bar = document.getElementById('toast-bar');
+        document.getElementById('toast-text').textContent = msg;
+        const btn = document.getElementById('toast-undo');
+        btn.style.display = onUndo ? 'inline-block' : 'none';
+        btn.onclick = () => { if (onUndo) onUndo(); bar.classList.remove('show'); };
+        bar.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => bar.classList.remove('show'), 5000);
+      }
+
+      function upsertWeight(dateStr, kgVal) {
+        const kg = Math.round(Number(kgVal) * 10) / 10;
+        if (!Number.isFinite(kg) || kg < 30 || kg > 250) return false;
+        const idx = state.weightHistory.findIndex(x => x.date === dateStr);
+        if (idx >= 0) state.weightHistory[idx].kg = kg;
+        else state.weightHistory.push({ date: dateStr, kg });
+        state.weightHistory.sort((a, b) => a.date.localeCompare(b.date));
+        return true;
+      }
+
+      /* ============================================================
+         5. RENDER: TODAY VIEW
+         ============================================================ */
+      function renderToday() {
+        rolloverIfNeeded();
+        const t = computeTargets();
+        document.getElementById('chip-weather-text').textContent = fmtWeatherLabel(t.wx);
+        document.getElementById('chip-movement-text').textContent = t.mov.label;
+        document.getElementById('chip-goal-text').textContent = t.goal.label;
+
+        // Unit-aware quick-add drink labels
+        document.getElementById('sub-water250').textContent = fmtMl(250);
+        document.getElementById('sub-water500').textContent = fmtMl(500);
+        document.getElementById('sub-coffee250').textContent = `${fmtMl(250)} (1:1)`;
+        document.getElementById('sub-milk250').textContent = fmtMl(250);
+        document.getElementById('pop-skim-title').textContent = `Skim Milk · ${fmtMl(250)}`;
+        document.getElementById('pop-full-title').textContent = `Full-Fat Milk · ${fmtMl(250)}`;
+        document.getElementById('pop-ors-title').textContent = `Oral Rehydration (ORS) · ${fmtMl(250)}`;
+
+        // Aggregate today's logs
+        const tot = state.logs.reduce((a, x) => ({
+          drinkMl: a.drinkMl + (x.drinkMl || 0),
+          foodWaterMl: a.foodWaterMl + (x.foodWaterMl || 0),
+          kcal: a.kcal + (x.kcal || 0),
+          p: a.p + (x.p || 0),
+          fib: a.fib + (x.fib || 0),
+          sug: a.sug + (x.sug || 0),
+          na: a.na + (x.na || 0)
+        }), { drinkMl: 0, foodWaterMl: 0, kcal: 0, p: 0, fib: 0, sug: 0, na: 0 });
+
+        const drinkL = tot.drinkMl / 1000;
+        const remDrinkL = Math.max(0, t.drinkTargetL - drinkL);
+        const last60Ml = state.logs
+          .filter(x => x.kind === 'drink' && (Date.now() - x.ts) < 3600000)
+          .reduce((s, x) => s + (x.drinkMl || 0), 0);
+
+        // Hero "Next Best Move" logic
+        const hero = document.getElementById('hero-card');
+        const eye = document.getElementById('hero-eyebrow');
+        const hl = document.getElementById('hero-headline');
+        const rsn = document.getElementById('hero-reason');
+        const cta = document.getElementById('hero-cta');
+        hero.className = 'hero-card';
+        cta.className = 'hero-cta';
+
+        if (last60Ml >= 750 && Date.now() >= cautionAckUntil) {
+          hero.classList.add('caution');
+          cta.classList.add('caution');
+          eye.textContent = 'Hydration safety check';
+          hl.textContent = 'Easy on chugging — space your next glass out';
+          rsn.textContent = `You logged ${fmtMl(last60Ml)} in the last hour. Healthy kidneys clear ~0.8–1.0 L/h; sip slowly later.`;
+          cta.textContent = "Got it — I'll pace slowly";
+          cta.onclick = () => {
+            cautionAckUntil = Date.now() + 30 * 60000;
+            renderToday();
+            showToast('Pacing fluids — take a 30-min breather');
+          };
+        } else if (remDrinkL <= 0.15) {
+          hero.classList.add('good');
+          cta.classList.add('good');
+          eye.textContent = 'Right on pace';
+          hl.textContent = "You're hydrated for today — pause for now";
+          rsn.textContent = 'Only sip more if you feel thirsty or sweat more later. Pale yellow urine is a reliable check.';
+          cta.textContent = `+ Optional sip (${fmtMl(250)})`;
+          cta.onclick = () => logDrink('water250');
+        } else {
+          const sugMl = remDrinkL >= 0.3 ? 300 : 250;
+          eye.textContent = 'Next best move';
+          hl.textContent = `Drink 1 glass (${fmtMl(sugMl)}) now`;
+          rsn.textContent = 'Coffee & tea already count toward your fluids. Drink when thirsty; pale yellow urine is a reliable check.';
+          cta.textContent = `✓ Done (+${fmtMl(sugMl)})`;
+          cta.onclick = () => logDrink(sugMl === 300 ? 'water300' : 'water250');
+        }
+
+        // Next meal cue
+        const remP = Math.max(0, Math.round(t.targetProt - tot.p));
+        const mealCue = remP > 25
+          ? `~${Math.min(35, remP)} g protein + fiber (e.g., Skyr + berries, or lentils & whole-grain bread).`
+          : remP > 0
+            ? `Light snack with ~${remP} g protein (e.g., cottage cheese or a handful of almonds).`
+            : `Protein target met — keep meals colorful with veggies and whole foods.`;
+        document.getElementById('hero-meal-text').textContent = mealCue;
+
+        // 3 Primary Bars
+        document.getElementById('bar-water-val').textContent = `${fmtWater(drinkL)} / ${fmtWater(t.drinkTargetL)}`;
+        document.getElementById('bar-water-fill').style.width = `${Math.min(100, (drinkL / t.drinkTargetL) * 100)}%`;
+        const foodWaterCap = tot.foodWaterMl > 0
+          ? `Logged foods add ~${fmtWater(tot.foodWaterMl / 1000)} (total ~${fmtWater(t.totalWaterL)} target).`
+          : `Food adds ~${fmtWater(t.foodWaterL)} automatically (total ~${fmtWater(t.totalWaterL)} target).`;
+        document.getElementById('bar-water-cap').textContent = foodWaterCap;
+
+        document.getElementById('bar-kcal-val').textContent = `${Math.round(tot.kcal).toLocaleString()} / ${t.targetKcal.toLocaleString()} kcal`;
+        document.getElementById('bar-kcal-fill').style.width = `${Math.min(100, (tot.kcal / t.targetKcal) * 100)}%`;
+        const kPct = tot.kcal / t.targetKcal;
+        const kSt = document.getElementById('bar-kcal-status');
+        if (kPct > 1.05) { kSt.textContent = 'Slightly over'; kSt.className = 'status-pill pill-caution'; }
+        else if (kPct >= 0.85) { kSt.textContent = 'Near target'; kSt.className = 'status-pill pill-protein'; }
+        else if (kPct >= 0.45) { kSt.textContent = 'Light buffer left'; kSt.className = 'status-pill pill-energy'; }
+        else { kSt.textContent = 'On track'; kSt.className = 'status-pill pill-energy'; }
+
+        document.getElementById('bar-prot-val').textContent = `${Math.round(tot.p)} / ${t.targetProt} g`;
+        document.getElementById('bar-prot-fill').style.width = `${Math.min(100, (tot.p / t.targetProt) * 100)}%`;
+
+        // 3 Guardrail Mini-Pills
+        const gf = document.getElementById('guard-fiber');
+        gf.textContent = `Fiber: ${Math.round(tot.fib)} / ${t.fiberTarget} g`;
+        gf.className = 'guard-pill tabular';
+
+        const gs = document.getElementById('guard-sugar');
+        gs.textContent = `Added sugar: ${Math.round(tot.sug)} / ≤${t.sugarCap} g`;
+        gs.className = `guard-pill tabular ${tot.sug > t.sugarCap ? 'warn' : ''}`;
+
+        const gn = document.getElementById('guard-sodium');
+        gn.textContent = `Sodium: ${Math.round(tot.na).toLocaleString()} / ${t.naCap.toLocaleString()} mg`;
+        gn.className = `guard-pill tabular ${tot.na > t.naCap ? 'warn' : ''}`;
+
+        // Smart meal chips
+        const smartMeals = FOODS.slice(0, 4);
+        document.getElementById('smart-meals-row').innerHTML =
+          smartMeals.map(f => `<button class="meal-chip" data-food="${escHtml(f.id)}">${escHtml(f.name)}</button>`).join('') +
+          `<button class="meal-chip primary" id="btn-open-drawer">+ Find food / custom</button>`;
+        document.querySelectorAll('[data-food]').forEach(b => {
+          b.onclick = () => logFood(FOODS.find(x => x.id === b.dataset.food));
+        });
+        document.getElementById('btn-open-drawer').onclick = () => {
+          document.getElementById('food-drawer').classList.add('open');
+          renderFoodDrawer();
+        };
+
+        // Today's log list (all user-facing fields escaped)
+        const list = document.getElementById('today-log-list');
+        const clrBtn = document.getElementById('btn-clear-today');
+        if (state.logs.length === 0) {
+          document.getElementById('log-summary-sub').textContent = 'Nothing logged yet — tap any button above to begin.';
+          clrBtn.style.display = 'none';
+          list.innerHTML = '';
+        } else {
+          document.getElementById('log-summary-sub').textContent = `${state.logs.length} entr${state.logs.length === 1 ? 'y' : 'ies'} today`;
+          clrBtn.style.display = 'inline-flex';
+          list.innerHTML = state.logs.map(item => `
+            <div class="log-item">
+              <span class="log-time">${escHtml(item.time)}</span>
+              <span class="log-name">${escHtml(item.name)}</span>
+              <span class="log-meta tabular">${item.drinkMl ? escHtml(fmtMl(item.drinkMl)) : ''}${item.drinkMl && item.kcal ? ' · ' : ''}${item.kcal ? Math.round(item.kcal) + ' kcal' : ''}${item.p ? ' · ' + Math.round(item.p) + 'g P' : ''}</span>
+              <button class="log-del" data-del="${escHtml(item.id)}" aria-label="Remove">×</button>
+            </div>`).join('');
+          document.querySelectorAll('[data-del]').forEach(btn => {
+            btn.onclick = () => {
+              const removed = state.logs.find(x => String(x.id) === btn.dataset.del);
+              state.logs = state.logs.filter(x => String(x.id) !== btn.dataset.del);
+              save(); renderAll();
+              if (removed) {
+                showToast(`Removed ${removed.name}`, () => {
+                  state.logs.unshift(removed);
+                  state.logs.sort((a, b) => b.ts - a.ts);
+                  save(); renderAll();
+                });
+              }
+            };
+          });
+        }
+
+        // Compact Hydration Pace SVG
+        const now = new Date();
+        const nowH = Math.min(22, Math.max(7, now.getHours() + now.getMinutes() / 60));
+        const expectedPct = ((nowH - 7) / 15) * 100;
+        const actualPct = Math.min(100, (drinkL / t.drinkTargetL) * 100);
+        document.getElementById('pace-spark-svg').innerHTML = `
+          <svg viewBox="0 0 420 42" width="100%" height="42">
+            <rect x="0" y="14" width="420" height="12" rx="6" fill="var(--surface-subtle)"/>
+            <rect x="0" y="14" width="${(actualPct * 4.2).toFixed(1)}" height="12" rx="6" fill="var(--hydration)"/>
+            <line x1="${(expectedPct * 4.2).toFixed(1)}" y1="6" x2="${(expectedPct * 4.2).toFixed(1)}" y2="34" stroke="var(--text)" stroke-width="2" stroke-dasharray="3 2"/>
+            <text x="0" y="40" font-size="9" fill="var(--text-muted)">07:00</text>
+            <text x="386" y="40" font-size="9" fill="var(--text-muted)">22:00</text>
+          </svg>
+          <div class="card-sub">Dashed marker = steady pace for ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')} (${Math.round(expectedPct)}%). You are at ${Math.round(actualPct)}%.</div>`;
+      }
+
+      /* ============================================================
+         6. RENDER: PLAN VIEW
+         ============================================================ */
+      function setValIfUnfocused(id, val) {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = val;
+      }
+
+      function renderPlan() {
+        const p = state.profile;
+        const t = computeTargets();
+
+        document.querySelectorAll('[data-goal]').forEach(c => c.classList.toggle('active', c.dataset.goal === p.goal));
+        document.querySelectorAll('[data-lens]').forEach(c => c.classList.toggle('active', c.dataset.lens === p.lens));
+        document.getElementById('lens-desc').textContent = `Active: ${t.lens.name}`;
+
+        document.getElementById('p-sex').value = p.sex;
+        document.getElementById('p-pal').value = String(Number(p.pal).toFixed(2));
+        document.getElementById('p-age').value = p.age;
+        document.getElementById('p-age-lbl').textContent = `${p.age} y`;
+        document.getElementById('pontzer-cue').textContent = p.age <= 60
+          ? 'Pontzer 2021: size-adjusted metabolic rate stays flat ages 20–60.'
+          : 'Pontzer 2021: size-adjusted metabolic rate dips ~0.7%/yr after age 60.';
+        document.getElementById('p-weight').value = p.weightKg;
+        document.getElementById('p-weight-lbl').textContent = fmtWt(p.weightKg);
+        document.getElementById('p-height').value = p.heightCm;
+        document.getElementById('p-height-lbl').textContent = fmtHeight(p.heightCm);
+        document.getElementById('p-wake').value = p.wake;
+        document.getElementById('p-sleep').value = p.sleep;
+
+        // Unit-aware morning weight input placeholder
+        document.getElementById('inp-morning-weight').placeholder = state.units === 'us'
+          ? 'Morning weight (lb)'
+          : 'Morning weight (kg)';
+
+        // Sync power tools from state without clobbering active typing
+        setValIfUnfocused('adv-bf', p.bfPct);
+        setValIfUnfocused('adv-bmr-eq', p.bmrEq);
+        setValIfUnfocused('bhi-mode', p.bhiMode);
+        setValIfUnfocused('sw-pre', state.sweat.pre);
+        setValIfUnfocused('sw-post', state.sweat.post);
+        setValIfUnfocused('sw-dur', state.sweat.dur);
+        setValIfUnfocused('sw-fluid', state.sweat.fluid);
+        setValIfUnfocused('sw-type', String(state.sweat.mmol));
+
+        document.getElementById('plan-plain-summary').innerHTML =
+          `Your estimated burn is <strong>~${t.tdee.toLocaleString()} kcal/day</strong> (Mifflin-St Jeor ±10% typical margin) and <strong>~${escHtml(fmtWater(t.drinkTargetL))} from drinks + ~${escHtml(fmtWater(t.foodWaterL))} from food</strong>. Today's goal target: <strong>${t.targetKcal.toLocaleString()} kcal</strong> &amp; <strong>${t.targetProt} g protein</strong>.`;
+
+        // Adaptive Weight Trend & Charts
+        const hist = state.weightHistory.slice(-30);
+        const stLine = document.getElementById('adaptive-status-line');
+        if (hist.length >= 2) {
+          const alpha = 2 / 8;
+          let ema = hist[0].kg;
+          const emaVals = hist.map(h => (ema = alpha * h.kg + (1 - alpha) * ema));
+          document.getElementById('ema-badge').textContent = `EMA: ${fmtWt(ema)}`;
+          const dKg = emaVals[emaVals.length - 1] - emaVals[0];
+          const obsTdee = Math.round(t.targetKcal - (dKg * 7700) / Math.max(1, hist.length - 1));
+          if (hist.length >= 14) {
+            stLine.textContent = `Calibrated (${hist.length} days logged). Damping cap ±150 kcal/wk prevents noise whipsaws.`;
+            document.getElementById('obs-tdee-badge').textContent = `Observed TDEE: ~${obsTdee} kcal`;
+          } else if (hist.length >= 7) {
+            stLine.textContent = `Preliminary (${hist.length} days logged). Log ${14 - hist.length} more for full calibration.`;
+            document.getElementById('obs-tdee-badge').textContent = `Preliminary: ~${obsTdee} kcal`;
+          } else {
+            stLine.textContent = `${hist.length} days logged. Log 7+ days to unlock calibrated TDEE.`;
+            document.getElementById('obs-tdee-badge').textContent = `Observed TDEE: --`;
+          }
+
+          const ws = hist.map(h => h.kg);
+          const lo = Math.min(...ws) - 0.6, hi = Math.max(...ws) + 0.6;
+          const pts = hist.map((h, i) => {
+            const x = 36 + (i / Math.max(1, hist.length - 1)) * 354;
+            const y = 125 - ((h.kg - lo) / Math.max(0.1, hi - lo)) * 105;
+            const yE = 125 - ((emaVals[i] - lo) / Math.max(0.1, hi - lo)) * 105;
+            return { x, y, yE };
+          });
+          const hiLbl = state.units === 'us' ? (hi * 2.20462).toFixed(1) : hi.toFixed(1);
+          const loLbl = state.units === 'us' ? (lo * 2.20462).toFixed(1) : lo.toFixed(1);
+          document.getElementById('chart-weight-30d').innerHTML = `
+            <svg viewBox="0 0 410 145" width="100%" height="145">
+              <line x1="36" y1="20" x2="36" y2="125" stroke="var(--border)"/>
+              <line x1="36" y1="125" x2="395" y2="125" stroke="var(--border)"/>
+              ${pts.map(pt => `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.6" fill="var(--text-muted)" opacity="0.65"/>`).join('')}
+              <polyline fill="none" stroke="var(--hydration)" stroke-width="2.4" points="${pts.map(pt => `${pt.x.toFixed(1)},${pt.yE.toFixed(1)}`).join(' ')}"/>
+              <text x="2" y="25" font-size="9" fill="var(--text-muted)">${hiLbl}</text>
+              <text x="2" y="125" font-size="9" fill="var(--text-muted)">${loLbl}</text>
+            </svg>`;
+        } else {
+          stLine.textContent = hist.length === 1
+            ? '1 day logged. Log 7+ days to unlock calibrated TDEE (damped ±150 kcal/wk).'
+            : 'Log 7+ days to unlock calibrated TDEE (damped ±150 kcal/wk).';
+          document.getElementById('ema-badge').textContent = hist.length === 1 ? `EMA: ${fmtWt(hist[0].kg)}` : 'EMA: --';
+          document.getElementById('obs-tdee-badge').textContent = 'Observed TDEE: --';
+          document.getElementById('chart-weight-30d').innerHTML = `<p class="card-sub" style="padding:24px 0;">Log a weight or tap "Load 30-day sample trend" to preview the EMA chart.</p>`;
+        }
+
+        // Hall 2011 Dynamic Projection
+        const wks = Number(document.getElementById('proj-horizon').value) || 52;
+        const deltaKcal = p.goal === 'maintain' ? -350 : t.goal.kcalDelta;
+        const startW = p.weightKg;
+        const ptsH = [];
+        for (let w = 0; w <= wks; w += Math.max(1, Math.floor(wks / 26))) {
+          const lin = startW + (deltaKcal * 7 * w) / 7700;
+          const dyn = startW + (deltaKcal / 24) * (1 - Math.exp(-(w * 7) / 365));
+          ptsH.push({ w, lin, dyn });
+        }
+        const allV = ptsH.flatMap(x => [x.lin, x.dyn]);
+        const loH = Math.min(...allV) - 1, hiH = Math.max(...allV) + 1;
+        const mapY = v => (125 - ((v - loH) / Math.max(0.1, hiH - loH)) * 105).toFixed(1);
+        const mapX = w => (36 + (w / wks) * 354).toFixed(1);
+        const hiHLbl = state.units === 'us' ? (hiH * 2.20462).toFixed(1) : hiH.toFixed(1);
+        const loHLbl = state.units === 'us' ? (loH * 2.20462).toFixed(1) : loH.toFixed(1);
+        document.getElementById('chart-hall-proj').innerHTML = `
+          <svg viewBox="0 0 410 145" width="100%" height="145">
+            <line x1="36" y1="20" x2="36" y2="125" stroke="var(--border)"/>
+            <line x1="36" y1="125" x2="395" y2="125" stroke="var(--border)"/>
+            <polyline fill="none" stroke="var(--caution)" stroke-width="1.6" stroke-dasharray="4 3" points="${ptsH.map(x => `${mapX(x.w)},${mapY(x.lin)}`).join(' ')}"/>
+            <polyline fill="none" stroke="var(--protein)" stroke-width="2.4" points="${ptsH.map(x => `${mapX(x.w)},${mapY(x.dyn)}`).join(' ')}"/>
+            <text x="2" y="25" font-size="9" fill="var(--text-muted)">${hiHLbl}</text>
+            <text x="2" y="125" font-size="9" fill="var(--text-muted)">${loHLbl}</text>
+            <text x="80" y="140" font-size="9" fill="var(--text-muted)">Hall 2011 dynamic (green) vs old linear myth (dashed amber)</text>
+          </svg>`;
+
+        // Power Tools: BMR compare
+        const eqs = ['mifflin_exact', 'mifflin_round', 'roza1984', 'cunningham1991', 'cunningham1980'];
+        document.getElementById('adv-bmr-compare').textContent = eqs.map(e => {
+          const r = computeBMR(p, e);
+          return `${r.bmr} kcal/d — ${r.label}`;
+        }).join('\n');
+
+        // Power Tools: Sweat Lab
+        const sw = state.sweat;
+        const lossL = Math.max(0, sw.pre - sw.post) + sw.fluid;
+        const wbsr = lossL / Math.max(0.1, sw.dur / 60);
+        const naLost = Math.round(lossL * sw.mmol * 23);
+        document.getElementById('sweat-lab-out').textContent =
+          `Sweat rate: ${wbsr.toFixed(2)} L/h (${(wbsr * 33.814).toFixed(0)} oz/h)  |  Total sodium lost: ~${naLost} mg\n` +
+          `Intra-workout carbs (Jeukendrup): ≤60 g/h single source, 2:1 glu:fru up to ~90 g/h, 1:0.8 up to ~110–120 g/h (gut training).`;
+      }
+
+      /* ============================================================
+         7. RENDER: SCIENCE VIEW
+         ============================================================ */
+      function renderScience() {
+        const t = computeTargets();
+        document.getElementById('sci-live-math').textContent =
+          `Active BMR: ${t.bmrLabel} = ${t.bmr} kcal/d\n` +
+          `TDEE: ${t.bmr} × ${state.profile.pal} + ${t.mov.kcalAdd} (${t.mov.label}) = ${t.tdee} kcal/d\n` +
+          `Goal target: ${t.tdee} ${t.goal.kcalDelta >= 0 ? '+' : ''}${t.goal.kcalDelta} = ${t.targetKcal} kcal/d  |  Protein: ${state.profile.weightKg} × ${t.protKg} = ${t.targetProt} g/d\n` +
+          `Yamada 2022 ${t.yamada.eq}: WT = ${t.yamada.wtL.toFixed(2)} L/d (85% drinks+food = ${(t.yamada.wtL * 0.85).toFixed(2)} L/d)`;
+
+        const bars = [
+          { label: 'DGE drinks', val: 1.5, color: 'var(--hydration-teal)' },
+          { label: 'EFSA total', val: state.profile.sex === 'male' ? 2.5 : 2.0, color: 'var(--hydration)' },
+          { label: 'NASEM total', val: state.profile.sex === 'male' ? 3.7 : 2.7, color: 'var(--energy)' },
+          { label: 'Yamada 2022 WT', val: t.yamada.wtL, color: 'var(--caution)' }
+        ];
+        const maxV = Math.max(4.5, ...bars.map(b => b.val)) * 1.1;
+        document.getElementById('sci-water-chart').innerHTML = `
+          <svg viewBox="0 0 500 140" width="100%" height="140">
+            ${bars.map((b, i) => {
+              const y = 10 + i * 32;
+              const w = (b.val / maxV) * 310;
+              return `<text x="2" y="${y + 15}" font-size="11" font-weight="600" fill="var(--text)">${escHtml(b.label)}</text>
+                <rect x="115" y="${y}" width="${w.toFixed(1)}" height="20" rx="6" fill="${b.color}"/>
+                <text x="${(122 + w).toFixed(1)}" y="${y + 14}" font-size="11" font-family="monospace" fill="var(--text)">${escHtml(fmtWater(b.val))}</text>`;
+            }).join('')}
+          </svg>`;
+
+        renderCitations();
+      }
+
+      function renderCitations() {
+        const q = (document.getElementById('cite-search').value || '').toLowerCase();
+        const cat = state.citeCat;
+        const rows = CITATIONS.filter(c => (cat === 'All' || c.cat === cat) && (c.action + c.ref).toLowerCase().includes(q));
+        document.getElementById('cite-list').innerHTML = rows.map(c => `
+          <div class="cite-card">
+            <div class="cc-action">${escHtml(c.action)}</div>
+            <div class="cc-ref">${escHtml(c.ref)}</div>
+          </div>`).join('');
+      }
+
+      function renderFoodDrawer() {
+        const q = (document.getElementById('drawer-search').value || '').toLowerCase();
+        const list = FOODS.filter(f => f.name.toLowerCase().includes(q));
+        document.getElementById('drawer-food-list').innerHTML = list.map(f => `
+          <div class="food-row" data-pick-food="${escHtml(f.id)}">
+            <div>
+              <div style="font-weight:700; font-size:0.86rem;">${escHtml(f.name)}</div>
+              <div class="card-sub">${f.kcal} kcal · ${f.p}g P · ${f.fib}g fib · ${f.na}mg Na${f.isDrink ? ' · ' + escHtml(fmtMl(f.w)) + ' fluid' : ''}</div>
+            </div>
+            <span class="status-pill ${f.upf ? 'pill-caution' : 'pill-protein'}">${f.upf ? 'Ultra-processed' : 'Whole food'}</span>
+          </div>`).join('');
+        document.querySelectorAll('[data-pick-food]').forEach(el => {
+          el.onclick = () => {
+            logFood(FOODS.find(x => x.id === el.dataset.pickFood));
+            document.getElementById('food-drawer').classList.remove('open');
+          };
+        });
+      }
+
+      function renderThemeIcon() {
+        const icon = document.getElementById('theme-icon');
+        if (!icon) return;
+        icon.innerHTML = state.theme === 'dark'
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+
+      function renderAll() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        renderThemeIcon();
+        document.getElementById('btn-units').textContent = state.units === 'metric' ? 'kg · L' : 'lb · oz';
+        renderToday();
+        renderPlan();
+        renderScience();
+      }
+
+      /* ============================================================
+         8. EVENT BINDINGS & KEYBOARD SHORTCUTS
+         ============================================================ */
+      function init() {
+        // Primary 3-tab switcher with ARIA state
+        document.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.onclick = () => {
+            document.querySelectorAll('.seg-btn').forEach(b => {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            document.getElementById('view-' + btn.dataset.view).classList.add('active');
+          };
+        });
+
+        // Theme & Units (consistent 'metric' | 'us')
+        document.getElementById('btn-theme').onclick = () => {
+          state.theme = state.theme === 'light' ? 'dark' : 'light';
+          save(); renderAll();
+        };
+        document.getElementById('btn-units').onclick = () => {
+          state.units = state.units === 'metric' ? 'us' : 'metric';
+          save(); renderAll();
+        };
+
+        // Context strip cycle chips
+        document.getElementById('chip-weather').onclick = () => {
+          const idx = WEATHERS.findIndex(w => w.id === state.ctx.weather);
+          state.ctx.weather = WEATHERS[(idx + 1) % WEATHERS.length].id;
+          save(); renderAll();
+        };
+        document.getElementById('chip-movement').onclick = () => {
+          const idx = MOVEMENTS.findIndex(m => m.id === state.ctx.movement);
+          state.ctx.movement = MOVEMENTS[(idx + 1) % MOVEMENTS.length].id;
+          save(); renderAll();
+        };
+        document.getElementById('chip-goal').onclick = () => {
+          const keys = Object.keys(GOALS);
+          state.profile.goal = keys[(keys.indexOf(state.profile.goal) + 1) % keys.length];
+          save(); renderAll();
+        };
+
+        // Sample Day Preview (with Undo)
+        document.getElementById('btn-sample-day').onclick = () => {
+          rolloverIfNeeded();
+          const prevLogs = cloneObj(state.logs);
+          state.logs = [];
+          const now = Date.now();
+          const day = todayKey();
+          [
+            { kind: 'drink', name: `Water (${fmtMl(250)})`, drinkMl: 250, foodWaterMl: 0, time: '07:15' },
+            { kind: 'food', name: 'Eggs & whole-grain toast', drinkMl: 0, foodWaterMl: 110, kcal: 340, p: 20, fib: 5, sug: 2, na: 460, time: '08:00' },
+            { kind: 'drink', name: `Coffee / Tea (${fmtMl(250)})`, drinkMl: 250, foodWaterMl: 0, time: '09:30' },
+            { kind: 'drink', name: `Bottle water (${fmtMl(500)})`, drinkMl: 500, foodWaterMl: 0, time: '11:45' },
+            { kind: 'food', name: 'Chicken / tofu rice bowl', drinkMl: 0, foodWaterMl: 180, kcal: 480, p: 42, fib: 4, sug: 2, na: 390, time: '13:00' },
+            { kind: 'food', name: 'Skyr / yogurt + berries', drinkMl: 0, foodWaterMl: 260, kcal: 210, p: 23, fib: 5, sug: 4, na: 75, time: '16:15' }
+          ].forEach((x, i) => state.logs.push({ id: now + i, date: day, ts: now - (i + 2) * 3600000, ...x }));
+          save(); renderAll();
+          showToast('Loaded sample day', () => {
+            state.logs = prevLogs;
+            save(); renderAll();
+          });
+        };
+
+        // Quick Add Drinks & Milk Popover
+        document.querySelectorAll('[data-drink]').forEach(btn => {
+          btn.onclick = () => {
+            logDrink(btn.dataset.drink);
+            document.getElementById('milk-popover').classList.remove('open');
+          };
+        });
+        document.getElementById('btn-milk-pop').onclick = (e) => {
+          e.stopPropagation();
+          document.getElementById('milk-popover').classList.toggle('open');
+        };
+        document.addEventListener('click', () => document.getElementById('milk-popover').classList.remove('open'));
+        document.getElementById('btn-clear-today').onclick = () => {
+          const prevLogs = cloneObj(state.logs);
+          state.logs = [];
+          save(); renderAll();
+          showToast('Cleared today’s log', () => {
+            state.logs = prevLogs;
+            save(); renderAll();
+          });
+        };
+
+        // Drawer
+        const foodDrawer = document.getElementById('food-drawer');
+        document.getElementById('btn-close-drawer').onclick = () => foodDrawer.classList.remove('open');
+        foodDrawer.onclick = (e) => { if (e.target === foodDrawer) foodDrawer.classList.remove('open'); };
+        document.getElementById('drawer-search').oninput = renderFoodDrawer;
+        document.getElementById('btn-add-custom').onclick = () => {
+          const name = document.getElementById('cust-name').value.trim() || 'Custom meal';
+          const kcal = Math.max(0, Number(document.getElementById('cust-kcal').value) || 0);
+          const p = Math.max(0, Number(document.getElementById('cust-prot').value) || 0);
+          logFood({ name, kcal, p, fib: 0, sug: 0, na: 0, w: 0 });
+          document.getElementById('cust-name').value = '';
+          document.getElementById('cust-kcal').value = '';
+          document.getElementById('cust-prot').value = '';
+          foodDrawer.classList.remove('open');
+        };
+
+        // Plan auto-save bindings
+        document.querySelectorAll('[data-goal]').forEach(c => {
+          c.onclick = () => { state.profile.goal = c.dataset.goal; save(); renderAll(); };
+        });
+        document.querySelectorAll('[data-lens]').forEach(c => {
+          c.onclick = () => { state.profile.lens = c.dataset.lens; save(); renderAll(); };
+        });
+        ['p-sex', 'p-pal', 'p-age', 'p-weight', 'p-height', 'p-wake', 'p-sleep'].forEach(id => {
+          document.getElementById(id).oninput = () => {
+            state.profile.sex = document.getElementById('p-sex').value;
+            state.profile.pal = Number(document.getElementById('p-pal').value);
+            state.profile.age = Number(document.getElementById('p-age').value);
+            state.profile.weightKg = Number(document.getElementById('p-weight').value);
+            state.profile.heightCm = Number(document.getElementById('p-height').value);
+            state.profile.wake = document.getElementById('p-wake').value;
+            state.profile.sleep = document.getElementById('p-sleep').value;
+            save(); renderAll();
+          };
+        });
+
+        // Weight logging (unit-aware) & Sample Trend
+        document.getElementById('btn-log-weight').onclick = () => {
+          const inp = document.getElementById('inp-morning-weight');
+          const raw = Number(inp.value);
+          if (!Number.isFinite(raw) || raw <= 0) return;
+          const wKg = state.units === 'us' ? raw / 2.20462 : raw;
+          if (upsertWeight(todayKey(), wKg)) {
+            state.profile.weightKg = Math.round(wKg * 2) / 2;
+            inp.value = '';
+            save(); renderAll();
+            showToast(`Logged weight: ${fmtWt(wKg)}`);
+          } else {
+            showToast(state.units === 'us' ? 'Enter a weight between 66 and 550 lb' : 'Enter a weight between 30 and 250 kg');
+          }
+        };
+        document.getElementById('btn-load-sample-trend').onclick = () => {
+          const prevHist = cloneObj(state.weightHistory);
+          const base = state.profile.weightKg;
+          state.weightHistory = [];
+          const now = new Date();
+          for (let i = 29; i >= 0; i--) {
+            const d = new Date(now);
+            d.setDate(d.getDate() - i);
+            state.weightHistory.push({
+              date: todayKey(d),
+              kg: Number((base + i * 0.04 + Math.sin(i) * 0.25).toFixed(1))
+            });
+          }
+          save(); renderAll();
+          showToast('Loaded 30-day sample weight trend', () => {
+            state.weightHistory = prevHist;
+            save(); renderAll();
+          });
+        };
+        document.getElementById('proj-horizon').onchange = renderPlan;
+
+        // Power Tools
+        document.getElementById('adv-bf').oninput = (e) => { state.profile.bfPct = e.target.value; save(); renderAll(); };
+        document.getElementById('adv-bmr-eq').onchange = (e) => { state.profile.bmrEq = e.target.value; save(); renderAll(); };
+        ['sw-pre', 'sw-post', 'sw-dur', 'sw-fluid', 'sw-type'].forEach(id => {
+          document.getElementById(id).oninput = () => {
+            state.sweat = {
+              pre: Number(document.getElementById('sw-pre').value) || 76,
+              post: Number(document.getElementById('sw-post').value) || 75,
+              dur: Number(document.getElementById('sw-dur').value) || 60,
+              fluid: Number(document.getElementById('sw-fluid').value) || 0,
+              mmol: Number(document.getElementById('sw-type').value) || 42
+            };
+            save(); renderPlan();
+          };
+        });
+        document.getElementById('bhi-mode').onchange = (e) => { state.profile.bhiMode = e.target.value; save(); renderAll(); };
+
+        // Backup / Import / Erase (with ObjectURL revocation & input reset)
+        const download = (txt, name, type) => {
+          const url = URL.createObjectURL(new Blob([txt], { type }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+        document.getElementById('btn-export-json').onclick = () => download(JSON.stringify(state, null, 2), `steady-backup-${todayKey()}.json`, 'application/json');
+        document.getElementById('btn-export-csv').onclick = () => {
+          const rows = ['time,name,drink_ml,kcal,protein_g,fiber_g,sugar_g,sodium_mg']
+            .concat(state.logs.map(l => `${l.time},"${String(l.name || '').replace(/"/g, '""')}",${l.drinkMl || 0},${l.kcal || 0},${l.p || 0},${l.fib || 0},${l.sug || 0},${l.na || 0}`));
+          download(rows.join('\n'), `steady-log-${todayKey()}.csv`, 'text/csv');
+        };
+        document.getElementById('inp-import-json').onchange = (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              state = hydrateState(JSON.parse(String(r.result)));
+              save(); renderAll();
+              showToast('Backup restored');
+            } catch {
+              showToast('Invalid JSON backup');
+            }
+          };
+          r.readAsText(f);
+          e.target.value = '';
+        };
+        document.getElementById('inp-import-data').onchange = (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            const txt = String(r.result || '');
+            const el = document.getElementById('import-status');
+            if (f.name.toLowerCase().endsWith('.xml') || txt.includes('HKQuantityTypeIdentifier')) {
+              const weightByDate = {};
+              const wRe = /HKQuantityTypeIdentifierBodyMass[^>]*?unit="([^"]+)"[^>]*?startDate="(\d{4}-\d{2}-\d{2})[^>]*?value="([\d.]+)"/g;
+              let m;
+              while ((m = wRe.exec(txt)) !== null) {
+                const unit = m[1].toLowerCase();
+                const dt = m[2];
+                const raw = parseFloat(m[3]);
+                if (!Number.isFinite(raw)) continue;
+                const kg = unit.includes('lb') ? raw / 2.20462 : raw;
+                if (!weightByDate[dt]) weightByDate[dt] = [];
+                weightByDate[dt].push(kg);
+              }
+              let wDays = 0;
+              Object.entries(weightByDate).forEach(([dt, arr]) => {
+                const avgKg = arr.reduce((a, b) => a + b, 0) / arr.length;
+                if (upsertWeight(dt, avgKg)) wDays++;
+              });
+              if (wDays > 0 && state.weightHistory.length > 0) {
+                state.profile.weightKg = Math.round(state.weightHistory[state.weightHistory.length - 1].kg * 2) / 2;
+              }
+
+              // Import today's DietaryWater records from XML
+              const today = todayKey();
+              const dRe = /HKQuantityTypeIdentifierDietaryWater[^>]*?unit="([^"]+)"[^>]*?startDate="(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})[^>]*?value="([\d.]+)"/g;
+              let waterCount = 0;
+              while ((m = dRe.exec(txt)) !== null) {
+                if (m[2] !== today) continue;
+                const unit = m[1].toLowerCase();
+                const raw = parseFloat(m[4]);
+                if (!Number.isFinite(raw) || raw <= 0) continue;
+                const ml = unit === 'l' ? raw * 1000 : unit.includes('oz') ? raw * 29.5735 : raw;
+                state.logs.unshift({
+                  id: Date.now() + Math.random(),
+                  date: today,
+                  ts: Date.now(),
+                  time: m[3],
+                  kind: 'drink',
+                  name: `Apple Health Water (${fmtMl(ml)})`,
+                  drinkMl: Math.round(ml),
+                  foodWaterMl: 0,
+                  kcal: 0, p: 0, fib: 0, sug: 0, na: 0
+                });
+                waterCount++;
+              }
+              save(); renderAll();
+              el.textContent = `Imported Apple Health XML locally: ${wDays} weight day(s) and ${waterCount} water log(s) for today.`;
+              showToast(`Imported ${wDays} weight day(s)`);
+            } else {
+              const lines = txt.trim().split(/\r?\n/).filter(Boolean);
+              if (lines.length < 2) {
+                el.textContent = 'CSV needs a header row and at least one data row.';
+                return;
+              }
+              const hdr = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+              const idx = (pred) => hdr.findIndex(pred);
+              const iDate = idx(h => h.includes('date'));
+              const iWeight = idx(h => h === 'kg' || h.includes('weight') || h === 'lb');
+              const iName = idx(h => h.includes('name') || h.includes('item') || h.includes('food'));
+              const iTime = idx(h => h.includes('time'));
+              const iDrink = idx(h => h.includes('drink') || h.includes('water') || h.includes('ml'));
+              const iKcal = idx(h => h.includes('kcal') || h.includes('cal'));
+              const iProt = idx(h => h.includes('prot'));
+              const iFib = idx(h => h.includes('fib'));
+              const iSug = idx(h => h.includes('sug'));
+              const iNa = idx(h => h === 'na' || h.includes('sod'));
+
+              let importedW = 0, importedL = 0;
+              const isLb = iWeight >= 0 && hdr[iWeight].includes('lb');
+              const today = todayKey();
+
+              for (let i = 1; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i]);
+                if (iDate >= 0 && iWeight >= 0 && cols[iDate] && /^\d{4}-\d{2}-\d{2}$/.test(cols[iDate])) {
+                  const raw = parseFloat(cols[iWeight]);
+                  if (Number.isFinite(raw)) {
+                    const kg = isLb ? raw / 2.20462 : raw;
+                    if (upsertWeight(cols[iDate], kg)) importedW++;
+                  }
+                }
+                if (iName >= 0 && cols[iName]) {
+                  const drinkMl = iDrink >= 0 ? Math.max(0, Number(cols[iDrink]) || 0) : 0;
+                  const kcal = iKcal >= 0 ? Math.max(0, Number(cols[iKcal]) || 0) : 0;
+                  const p = iProt >= 0 ? Math.max(0, Number(cols[iProt]) || 0) : 0;
+                  const fib = iFib >= 0 ? Math.max(0, Number(cols[iFib]) || 0) : 0;
+                  const sug = iSug >= 0 ? Math.max(0, Number(cols[iSug]) || 0) : 0;
+                  const na = iNa >= 0 ? Math.max(0, Number(cols[iNa]) || 0) : 0;
+                  state.logs.unshift({
+                    id: Date.now() + Math.random(),
+                    date: today,
+                    ts: Date.now(),
+                    time: (iTime >= 0 && cols[iTime]) ? cols[iTime].slice(0, 5) : '12:00',
+                    kind: drinkMl > 0 && kcal === 0 ? 'drink' : 'food',
+                    name: cols[iName].slice(0, 120),
+                    drinkMl, foodWaterMl: 0, kcal, p, fib, sug, na
+                  });
+                  importedL++;
+                }
+              }
+              if (importedW > 0 && state.weightHistory.length > 0) {
+                state.profile.weightKg = Math.round(state.weightHistory[state.weightHistory.length - 1].kg * 2) / 2;
+              }
+              save(); renderAll();
+              el.textContent = `Imported CSV locally: ${importedW} weight row(s), ${importedL} log row(s).`;
+              showToast(`Imported ${importedW + importedL} CSV row(s)`);
+            }
+          };
+          r.readAsText(f);
+          e.target.value = '';
+        };
+
+        document.getElementById('btn-erase-all').onclick = () => {
+          const prevState = cloneObj(state);
+          try { localStorage.removeItem(KEY); } catch {}
+          state = getDefaultState();
+          cautionAckUntil = 0;
+          renderAll();
+          showToast('All local data erased', () => {
+            state = prevState;
+            save(); renderAll();
+          });
+        };
+
+        // Web Bluetooth HRM (supports 8-bit & 16-bit heart rate measurement flags)
+        document.getElementById('btn-ble-connect').onclick = async () => {
+          if (!navigator.bluetooth) { showToast('Web Bluetooth unavailable — try Simulator'); return; }
+          try {
+            const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [0x180D] }] });
+            dev.addEventListener('gattserverdisconnected', () => {
+              document.getElementById('ble-readout').textContent = '-- BPM';
+              showToast('BLE HRM disconnected');
+            });
+            const ch = await (await (await dev.gatt.connect()).getPrimaryService(0x180D)).getCharacteristic(0x2A37);
+            await ch.startNotifications();
+            ch.addEventListener('characteristicvaluechanged', ev => {
+              const dv = ev.target.value;
+              const flags = dv.getUint8(0);
+              const bpm = (flags & 1) ? dv.getUint16(1, true) : dv.getUint8(1);
+              document.getElementById('ble-readout').textContent = `${bpm} BPM`;
+            });
+            showToast(`Connected to ${dev.name || 'HRM'}`);
+          } catch { showToast('BLE cancelled'); }
+        };
+        document.getElementById('btn-ble-sim').onclick = () => {
+          if (bleTimer) { clearInterval(bleTimer); bleTimer = null; document.getElementById('ble-readout').textContent = '-- BPM'; }
+          else { bleTimer = setInterval(() => { document.getElementById('ble-readout').textContent = `${Math.round(128 + Math.sin(Date.now() / 1400) * 14)} BPM`; }, 1000); }
+        };
+
+        // Science Filters
+        document.getElementById('cite-search').oninput = renderCitations;
+        document.querySelectorAll('[data-cat]').forEach(btn => {
+          btn.onclick = () => {
+            document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.citeCat = btn.dataset.cat;
+            renderCitations();
+          };
+        });
+
+        // Global Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+          const tag = (document.activeElement?.tagName || '').toLowerCase();
+          if (['input', 'select', 'textarea'].includes(tag)) return;
+          const k = e.key.toLowerCase();
+          if (k === 'w') logDrink('water250');
+          else if (k === 'b') logDrink('water500');
+          else if (k === 'c') logDrink('coffee250');
+          else if (k === 'm') document.getElementById('milk-popover').classList.toggle('open');
+          else if (k === 'z' && state.logs.length > 0) {
+            const popped = state.logs.shift();
+            save(); renderAll();
+            showToast(`Undid ${popped.name}`);
+          } else if (k === 'escape') {
+            document.getElementById('food-drawer').classList.remove('open');
+            document.getElementById('milk-popover').classList.remove('open');
+          }
+        });
+
+        rolloverIfNeeded();
+        renderAll();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

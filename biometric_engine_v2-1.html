@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioEngine</title>
+<style>
+/* =====================================================================
+   WARM SWISS EDITORIAL DESIGN TOKENS (Dieter Rams / Things 3 inspired)
+   ===================================================================== */
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --surface-subtle: #F4F4F0;
+  --ink: #18181B;
+  --ink-secondary: #52525B;
+  --ink-muted: #71717A;
+  --border: #E4E4E7;
+  --border-strong: #D4D4D8;
+
+  /* Muted Status Tiers */
+  --green-bg: #ECF5EF;
+  --green-ink: #1F5B3A;
+  --green-accent: #2D7A50;
+
+  --amber-bg: #FCF4E7;
+  --amber-ink: #7A4B10;
+  --amber-accent: #B47218;
+
+  --red-bg: #FCEEEA;
+  --red-ink: #853220;
+  --red-accent: #B84A32;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --radius-pill: 999px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.08);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="dark"] {
+  --bg: #111315;
+  --surface: #181B1E;
+  --surface-subtle: #202428;
+  --ink: #F4F4F5;
+  --ink-secondary: #A1A1AA;
+  --ink-muted: #71717A;
+  --border: #27272A;
+  --border-strong: #3F3F46;
+
+  --green-bg: #14271D;
+  --green-ink: #86D4A6;
+  --green-accent: #44A870;
+
+  --amber-bg: #291F10;
+  --amber-ink: #F0C274;
+  --amber-accent: #D69530;
+
+  --red-bg: #2B1814;
+  --red-ink: #F2A391;
+  --red-accent: #DC6D53;
+
+  --shadow-drawer: -12px 0 48px rgba(0, 0, 0, 0.5);
+  --shadow-toast: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+button, input, select { font-family: inherit; color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Centered Single Column */
+.shell {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 20px 18px 72px;
+}
+
+/* =====================================================================
+   MINIMAL TOP BAR
+   ===================================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wordmark {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.sample-pill {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.sample-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+
+.goal-pills {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--surface-subtle);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+}
+.goal-pill {
+  border: none;
+  background: transparent;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.goal-pill:hover { color: var(--ink); }
+.goal-pill.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.icon-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+.icon-btn svg { width: 15px; height: 15px; }
+
+/* =====================================================================
+   ZONE 1 — VERDICT & 3 TODAY'S MOVES
+   ===================================================================== */
+.verdict-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px 26px 20px;
+  margin-bottom: 18px;
+}
+.verdict-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.status-dot { width: 7px; height: 7px; border-radius: 50%; }
+.tier-green { background: var(--green-bg); color: var(--green-ink); }
+.tier-green .status-dot { background: var(--green-accent); }
+.tier-amber { background: var(--amber-bg); color: var(--amber-ink); }
+.tier-amber .status-dot { background: var(--amber-accent); }
+.tier-terracotta { background: var(--red-bg); color: var(--red-ink); }
+.tier-terracotta .status-dot { background: var(--red-accent); }
+
+.metric-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+  cursor: help;
+  letter-spacing: 0.02em;
+}
+
+.verdict-headline {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.verdict-summary {
+  font-size: 15px;
+  color: var(--ink-secondary);
+  margin: 0 0 20px;
+  max-width: 620px;
+  line-height: 1.55;
+}
+
+.moves-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+.moves-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+.move-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+  transition: opacity 0.2s ease;
+}
+.move-row:last-child { border-bottom: none; padding-bottom: 4px; }
+.move-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.6px solid var(--border-strong);
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+  transition: all 0.15s ease;
+}
+.move-check:hover { border-color: var(--ink); }
+.move-row.done .move-check {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.move-row.done .move-text {
+  opacity: 0.48;
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-muted);
+}
+.move-body { flex: 1; min-width: 0; }
+.move-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+.move-text {
+  font-size: 14.5px;
+  color: var(--ink);
+  line-height: 1.45;
+  transition: opacity 0.2s ease;
+}
+
+.inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.inline-link:hover { border-color: var(--border-strong); color: var(--ink); }
+
+/* Inline 2-minute Breathing Guide */
+.breath-box {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  display: none;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.breath-box.open { display: flex; }
+.breath-ring-wrap {
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.breath-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--green-bg);
+  border: 2px solid var(--green-accent);
+  transition: transform 4s ease-in-out;
+}
+.breath-circle.inhale { transform: scale(1.62); transition-duration: 4s; }
+.breath-circle.exhale { transform: scale(0.95); transition-duration: 6s; }
+.breath-meta { flex: 1; min-width: 180px; }
+.breath-phase { font-size: 15px; font-weight: 600; color: var(--ink); }
+.breath-sub { font-size: 12.5px; color: var(--ink-secondary); margin: 2px 0 10px; }
+
+.whisper-note {
+  margin-top: 14px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+}
+.whisper-note.alert {
+  background: var(--red-bg);
+  color: var(--red-ink);
+}
+
+/* =====================================================================
+   ZONE 2 — YOUR 3 NUMBERS (LIVE INLINE EDIT)
+   ===================================================================== */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 640px) {
+  .metrics-grid { grid-template-columns: 1fr; }
+  .verdict-card { padding: 20px 18px 16px; }
+  .verdict-headline { font-size: 25px; }
+}
+
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px 15px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease;
+}
+.metric-card:focus-within { border-color: var(--border-strong); }
+.metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.step-group { display: flex; align-items: center; gap: 3px; }
+.step-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.step-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+
+.metric-value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.metric-unit {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.metric-delta {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  min-height: 17px;
+}
+.metric-slider {
+  width: 100%;
+  margin: 4px 0 2px;
+  accent-color: var(--ink);
+  cursor: pointer;
+  height: 4px;
+}
+.spark-svg {
+  width: 100%;
+  height: 36px;
+  display: block;
+  margin-top: 2px;
+  overflow: visible;
+}
+
+/* 1-tap Context Strip */
+.context-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  font-size: 12.5px;
+}
+.ctx-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ctx-label { color: var(--ink-muted); font-size: 12px; font-weight: 500; margin-right: 2px; }
+.ctx-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ctx-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+.ctx-pill.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.wake-input {
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  border-radius: 7px;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* =====================================================================
+   ZONE 3 — PROGRESSIVE DISCLOSURE (<details> accordions)
+   ===================================================================== */
+.accordions {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+details.acc {
+  border-bottom: 1px solid var(--border);
+}
+details.acc summary {
+  list-style: none;
+  padding: 15px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: color 0.14s ease;
+}
+details.acc summary::-webkit-details-marker { display: none; }
+details.acc summary:hover { color: var(--ink); }
+details.acc[open] summary { color: var(--ink); }
+.acc-chev {
+  font-size: 16px;
+  color: var(--ink-muted);
+  transition: transform 0.18s ease;
+}
+details.acc[open] .acc-chev { transform: rotate(45deg); }
+.acc-body {
+  padding: 0 4px 20px;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn-soft {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.btn-soft:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+.btn-danger-soft { color: var(--red-ink); border-color: var(--border); }
+.btn-danger-soft:hover { background: var(--red-bg); border-color: var(--red-accent); }
+
+/* History Table */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); background: var(--surface-subtle); }
+tr:last-child td { border-bottom: none; }
+td input, td select {
+  padding: 3px 5px;
+  font-size: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 5px;
+  width: 66px;
+}
+td input:focus, td select:focus, td input:hover, td select:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+  outline: none;
+}
+
+.science-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 600px) { .science-grid { grid-template-columns: 1fr; } }
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+}
+.stat-label { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 2px; }
+.stat-val { font-size: 16px; font-weight: 600; color: var(--ink); }
+.cite-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* =====================================================================
+   SLIDE-OVER DATA & DEVICE DRAWER
+   ===================================================================== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 60;
+}
+.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 94vw);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-drawer);
+  transform: translateX(100%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+}
+.drawer.open { transform: translateX(0); }
+.drawer-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.drawer-title { font-size: 16px; font-weight: 700; margin: 0; }
+.drawer-body {
+  padding: 18px 20px 32px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.drawer-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin: 0 0 8px;
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin-bottom: 4px;
+}
+.field input, .field select {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-size: 13px;
+}
+.dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  background: var(--surface-subtle);
+  transition: border-color 0.15s ease;
+}
+.dropzone:hover { border-color: var(--ink); color: var(--ink); }
+
+/* Global Drop Overlay */
+.global-drop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.72);
+  color: #fff;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  font-size: 18px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.global-drop.show { display: flex; }
+
+/* Tooltip & Undo Toast */
+.spark-tip {
+  position: fixed;
+  pointer-events: none;
+  z-index: 90;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: none;
+  white-space: nowrap;
+}
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 85;
+  box-shadow: var(--shadow-toast);
+}
+.toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+.toast button {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.35);
+  color: inherit;
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+[data-theme="dark"] .toast button { border-color: rgba(0,0,0,0.28); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- MINIMAL TOP BAR -->
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="wordmark">BioEngine</span>
+      <button class="sample-pill" id="samplePill" title="Switch sample preset or clear data">Sample data</button>
+    </div>
+
+    <nav class="goal-pills" aria-label="Primary goal">
+      <button class="goal-pill" data-goal="sleep">Sleep</button>
+      <button class="goal-pill" data-goal="recover">Recover</button>
+      <button class="goal-pill" data-goal="perform">Perform</button>
+      <button class="goal-pill" data-goal="calm">Calm</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme (T)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="icon-btn" id="openDrawerBtn" aria-expanded="false">Data</button>
+    </div>
+  </header>
+
+  <!-- ZONE 1: PLAIN-LANGUAGE VERDICT & 3 TODAY'S MOVES -->
+  <section class="verdict-card" id="verdictSection"></section>
+
+  <!-- ZONE 2: YOUR 3 NUMBERS (LIVE INLINE EDIT) -->
+  <section class="metrics-grid" id="metricsGrid"></section>
+
+  <!-- 1-TAP CONTEXT STRIP -->
+  <section class="context-strip" id="contextStrip"></section>
+
+  <!-- ZONE 3: PROGRESSIVE DISCLOSURE -->
+  <section class="accordions">
+    <details class="acc" id="accPresets">
+      <summary><span>Try a different day</span><span class="acc-chev">+</span></summary>
+      <div class="acc-body">
+        <div class="preset-row">
+          <button class="btn-soft" onclick="applyPreset('well')">Well-rested day</button>
+          <button class="btn-soft" onclick="applyPreset('short')">Short sleep / stressed</button>
+          <button class="btn-soft" onclick="applyPreset('drinks')">After 2+ drinks</button>
+          <button class="btn-soft" onclick="applyPreset('consistent')">Consistent week</button>
+          <button class="btn-soft btn-danger-soft" onclick="applyPreset('blank')">Start blank with my data</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="acc" id="accHistory">
+      <summary><span>Recent 14 days</span><span class="acc-chev">+</span></summary>
+      <div class="acc-body" id="historyBody"></div>
+    </details>
+
+    <details class="acc" id="accScience">
+      <summary><span>Why this advice? (Numbers &amp; Science)</span><span class="acc-chev">+</span></summary>
+      <div class="acc-body" id="scienceBody"></div>
+    </details>
+  </section>
+</div>
+
+<!-- SLIDE-OVER DATA & DEVICE DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Data and device settings">
+  <div class="drawer-head">
+    <h2 class="drawer-title">Data &amp; Device</h2>
+    <button class="icon-btn" id="closeDrawerBtn">Close</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- GLOBAL DRAG-AND-DROP OVERLAY -->
+<div class="global-drop" id="globalDrop">Drop Apple Health export.xml, CSV, or JSON backup</div>
+
+<!-- SPARKLINE HOVER TOOLTIP -->
+<div class="spark-tip" id="sparkTip"></div>
+
+<!-- DISCREET UNDO TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndoBtn">Undo</button></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   CONSTANTS & VERIFIED POPULATION REFERENCE (Natarajan et al. 2020)
+   ===================================================================== */
+const STORAGE_KEY = "bioengine_v2";
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const VALID_FEELINGS = new Set(["sharp", "okay", "tired", "unwell"]);
+
+// Exact published values from Natarajan et al. (2020), Lancet Digital Health (~8.2M wrist-tracker users, 6–7 am)
+const NATARAJAN_2020 = {
+  "20s": { label: "20–21", fMed: 56, fIQR: "37–85", mMed: 66, mIQR: "45–96" },
+  "30s": { label: "30–31", fMed: 45, fIQR: null,    mMed: 49, mIQR: null },
+  "40s": { label: "40–41", fMed: 37, fIQR: null,    mMed: 38, mIQR: null },
+  "50s": { label: "50–51", fMed: 31, fIQR: null,    mMed: 31, mIQR: null },
+  "60+": { label: "60–61", fMed: 28, fIQR: "21–38", mMed: 27, mIQR: "20–37" }
+};
+
+function esc(val) {
+  return String(val == null ? "" : val).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[ch]));
+}
+
+function todayISO(daysAgo = 0) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - daysAgo);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function isValidDateStr(str) {
+  if (typeof str !== "string" || !DATE_RE.test(str)) return false;
+  const [y, m, d] = str.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+
+function sanitizeRow(raw) {
+  if (!raw || !isValidDateStr(raw.date)) return null;
+  const numOrNull = (v, lo, hi, dec = 0) => {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    if (!Number.isFinite(n)) return null;
+    const c = clamp(n, lo, hi);
+    return dec > 0 ? Math.round(c * 10 ** dec) / 10 ** dec : Math.round(c);
+  };
+  return {
+    date: raw.date,
+    sleepH: numOrNull(raw.sleepH, 1, 14, 2),
+    hrv: numOrNull(raw.hrv, 10, 250, 0),
+    rhr: numOrNull(raw.rhr, 30, 140, 0),
+    bedtime: typeof raw.bedtime === "string" && TIME_RE.test(raw.bedtime) ? raw.bedtime : "",
+    feeling: VALID_FEELINGS.has(raw.feeling) ? raw.feeling : "okay",
+    drinks: clamp(Math.round(Number(raw.drinks) || 0), 0, 2)
+  };
+}
+
+function makeSampleHistory(mode = "rmssd", scenario = "steady") {
+  const isSDNN = mode === "sdnn";
+  const baseHRV = isSDNN ? 58 : 48;
+  const baseRHR = 56;
+  const rows = [];
+  const pattern = [
+    { sl: 7.5, dh: 1,  dr: 0,  f: "sharp", alc: 0, bt: "22:50" },
+    { sl: 7.2, dh: -2, dr: 1,  f: "okay",  alc: 0, bt: "23:05" },
+    { sl: 7.8, dh: 5,  dr: -1, f: "sharp", alc: 0, bt: "22:45" },
+    { sl: 7.4, dh: 2,  dr: 0,  f: "okay",  alc: 0, bt: "22:55" },
+    { sl: 6.9, dh: -4, dr: 2,  f: "okay",  alc: 1, bt: "23:25" },
+    { sl: 7.6, dh: 3,  dr: -1, f: "sharp", alc: 0, bt: "22:50" },
+    { sl: 7.3, dh: 0,  dr: 0,  f: "okay",  alc: 0, bt: "23:00" },
+    { sl: 7.5, dh: 2,  dr: -1, f: "sharp", alc: 0, bt: "22:50" },
+    { sl: 7.1, dh: -1, dr: 1,  f: "okay",  alc: 0, bt: "23:10" },
+    { sl: 7.7, dh: 4,  dr: -1, f: "sharp", alc: 0, bt: "22:45" },
+    { sl: 7.0, dh: -3, dr: 1,  f: "okay",  alc: 0, bt: "23:15" },
+    { sl: 7.4, dh: 1,  dr: 0,  f: "okay",  alc: 0, bt: "23:00" },
+    { sl: 7.2, dh: -1, dr: 1,  f: "okay",  alc: 0, bt: "23:10" },
+    { sl: 6.7, dh: -5, dr: 3,  f: "okay",  alc: 0, bt: "23:25" }
+  ];
+
+  pattern.forEach((p, idx) => {
+    const daysAgo = 13 - idx;
+    let sleepH = p.sl;
+    let hrv = baseHRV + p.dh;
+    let rhr = baseRHR + p.dr;
+    let feeling = p.f;
+    let drinks = p.alc;
+    let bedtime = p.bt;
+
+    if (scenario === "well") {
+      sleepH = idx === 13 ? 8.1 : Math.min(8.3, p.sl + 0.4);
+      hrv = baseHRV + (idx === 13 ? 7 : p.dh + 2);
+      rhr = baseRHR + (idx === 13 ? -2 : Math.min(0, p.dr));
+      feeling = idx === 13 ? "sharp" : p.f;
+      drinks = 0;
+      bedtime = "22:45";
+    } else if (scenario === "short" && idx >= 11) {
+      sleepH = idx === 13 ? 5.6 : 6.1;
+      hrv = baseHRV - (idx === 13 ? 11 : 6);
+      rhr = baseRHR + (idx === 13 ? 6 : 3);
+      feeling = idx === 13 ? "tired" : "okay";
+      drinks = 0;
+      bedtime = "00:35";
+    } else if (scenario === "drinks" && idx === 13) {
+      sleepH = 6.4;
+      hrv = baseHRV - 10;
+      rhr = baseRHR + 5;
+      feeling = "tired";
+      drinks = 2;
+      bedtime = "00:15";
+    } else if (scenario === "consistent") {
+      sleepH = 7.7;
+      hrv = baseHRV + (idx % 3 === 0 ? 3 : 1);
+      rhr = baseRHR - (idx % 2 === 0 ? 1 : 0);
+      feeling = "sharp";
+      drinks = 0;
+      bedtime = "22:50";
+    }
+
+    rows.push({
+      date: todayISO(daysAgo),
+      sleepH: Math.round(sleepH * 100) / 100,
+      hrv: Math.max(12, Math.round(hrv)),
+      rhr: Math.max(38, Math.round(rhr)),
+      bedtime,
+      feeling,
+      drinks
+    });
+  });
+  return rows;
+}
+
+function defaultState() {
+  return {
+    theme: "light",
+    activeGoal: "recover",
+    metricMode: "rmssd",
+    device: "Oura / WHOOP / Garmin / Polar / Fitbit",
+    ageBand: "30s",
+    sex: "F",
+    targetSleepH: 7.5,
+    wakeTime: "06:45",
+    isSample: true,
+    checkedActionsByDate: {},
+    histories: {
+      rmssd: makeSampleHistory("rmssd", "steady"),
+      sdnn: makeSampleHistory("sdnn", "steady")
+    }
+  };
+}
+
+function mergeImportedState(parsed) {
+  const base = defaultState();
+  const safeGoals = new Set(["sleep", "recover", "perform", "calm"]);
+  const safeModes = new Set(["rmssd", "sdnn"]);
+  const safeSex = new Set(["F", "M", "N"]);
+  const dedup = rows => {
+    const map = new Map();
+    if (Array.isArray(rows)) {
+      rows.forEach(r => {
+        const clean = sanitizeRow(r);
+        if (clean) map.set(clean.date, clean);
+      });
+    }
+    return [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+  };
+  const checked = {};
+  if (parsed && parsed.checkedActionsByDate && typeof parsed.checkedActionsByDate === "object") {
+    Object.entries(parsed.checkedActionsByDate).forEach(([dt, obj]) => {
+      if (isValidDateStr(dt) && obj && typeof obj === "object") {
+        checked[dt] = {
+          move: Boolean(obj.move),
+          timing: Boolean(obj.timing),
+          reset: Boolean(obj.reset)
+        };
+      }
+    });
+  }
+  const hasHist = parsed && parsed.histories && typeof parsed.histories === "object";
+  return {
+    ...base,
+    theme: parsed && parsed.theme === "dark" ? "dark" : "light",
+    activeGoal: parsed && safeGoals.has(parsed.activeGoal) ? parsed.activeGoal : base.activeGoal,
+    metricMode: parsed && safeModes.has(parsed.metricMode) ? parsed.metricMode : base.metricMode,
+    device: parsed && parsed.metricMode === "sdnn" ? "Apple Watch — Health App (SDNN)" : base.device,
+    ageBand: parsed && NATARAJAN_2020[parsed.ageBand] ? parsed.ageBand : base.ageBand,
+    sex: parsed && safeSex.has(parsed.sex) ? parsed.sex : base.sex,
+    targetSleepH: parsed && Number.isFinite(Number(parsed.targetSleepH))
+      ? clamp(Math.round(Number(parsed.targetSleepH) * 4) / 4, 4, 12)
+      : base.targetSleepH,
+    wakeTime: parsed && typeof parsed.wakeTime === "string" && TIME_RE.test(parsed.wakeTime)
+      ? parsed.wakeTime
+      : base.wakeTime,
+    isSample: Boolean(parsed && parsed.isSample),
+    checkedActionsByDate: checked,
+    histories: {
+      rmssd: hasHist && Array.isArray(parsed.histories.rmssd) ? dedup(parsed.histories.rmssd) : base.histories.rmssd,
+      sdnn: hasHist && Array.isArray(parsed.histories.sdnn) ? dedup(parsed.histories.sdnn) : base.histories.sdnn
+    }
+  };
+}
+
+let state = loadState();
+let undoSnapshot = null;
+let undoTimer = null;
+let breathOpen = false;
+let breathRunning = false;
+let breathInterval = null;
+let breathSec = 0;
+let confirmClear = false;
+let confirmClearTimer = null;
+let lastImportMsg = "";
+let lastImportIsError = false;
+let metricsMounted = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.histories && (Array.isArray(parsed.histories.rmssd) || Array.isArray(parsed.histories.sdnn))) {
+        return mergeImportedState(parsed);
+      }
+    }
+  } catch (e) {}
+  return defaultState();
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function saveUndo(label) {
+  undoSnapshot = JSON.stringify(state);
+  const t = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = label;
+  t.classList.add("show");
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => t.classList.remove("show"), 5500);
+}
+
+document.getElementById("toastUndoBtn").addEventListener("click", () => {
+  if (!undoSnapshot) return;
+  state = JSON.parse(undoSnapshot);
+  undoSnapshot = null;
+  document.getElementById("toast").classList.remove("show");
+  saveState();
+  renderAll();
+});
+
+/* =====================================================================
+   TIME & FORMATTING HELPERS
+   ===================================================================== */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+function stdDev(arr) {
+  if (arr.length < 2) return 0;
+  const m = avg(arr);
+  return Math.sqrt(arr.reduce((s, x) => s + (x - m) ** 2, 0) / (arr.length - 1));
+}
+function fmtHM(hours) {
+  if (hours == null || !Number.isFinite(hours)) return "—";
+  const totalMin = Math.round(Math.max(0, hours) * 60);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return `${h}h ${String(m).padStart(2, "0")}m`;
+}
+function parseTimeMin(hhmm) {
+  const [h, m] = (hhmm || "06:45").split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+function fmtClock12(totalMin) {
+  let m = ((Math.round(totalMin / 15) * 15) % 1440 + 1440) % 1440;
+  const h24 = Math.floor(m / 60);
+  const min = m % 60;
+  const ampm = h24 >= 12 ? "PM" : "AM";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${String(min).padStart(2, "0")} ${ampm}`;
+}
+function activeHistory() {
+  return state.histories[state.metricMode].sort((a, b) => a.date.localeCompare(b.date));
+}
+function getTodayEntry() {
+  const hist = activeHistory();
+  const t = todayISO(0);
+  const found = hist.find(r => r.date === t);
+  if (found) return found;
+  if (hist.length === 0) return null;
+  return hist[hist.length - 1];
+}
+function ensureTodayEntry() {
+  const hist = state.histories[state.metricMode];
+  const t = todayISO(0);
+  let row = hist.find(r => r.date === t);
+  if (!row) {
+    const sorted = activeHistory();
+    const last = sorted.length ? sorted[sorted.length - 1] : null;
+    row = {
+      date: t,
+      sleepH: last && last.sleepH != null ? last.sleepH : null,
+      hrv: last && last.hrv != null ? last.hrv : null,
+      rhr: last && last.rhr != null ? last.rhr : null,
+      bedtime: last && last.bedtime ? last.bedtime : "",
+      feeling: "okay",
+      drinks: 0
+    };
+    hist.push(row);
+  }
+  return row;
+}
+
+/* =====================================================================
+   BIOMETRIC ENGINE (PLAIN-LANGUAGE VERDICT + EXACT CLOCK TIMES)
+   ===================================================================== */
+function computeBriefing() {
+  const hist = activeHistory();
+  const today = getTodayEntry();
+  if (!today) return { empty: true };
+
+  // Previous 7 logged days excluding the active day
+  const prev = hist.filter(r => r.date !== today.date).slice(-7);
+
+  // Per-metric baselines (missing days never distort averages)
+  const prevHrvRows = prev.filter(r => r.hrv != null);
+  const hasHrvBaseline = prevHrvRows.length >= 3;
+  const lnPrev = prevHrvRows.map(r => Math.log(Math.max(1, r.hrv)));
+  const lnMean = hasHrvBaseline ? avg(lnPrev) : null;
+  const lnSD = hasHrvBaseline ? Math.max(0.04, stdDev(lnPrev)) : null;
+  const swc = hasHrvBaseline ? 0.5 * lnSD : null;
+  const lnToday = today.hrv != null ? Math.log(Math.max(1, today.hrv)) : null;
+  const hrvLow = hasHrvBaseline ? Math.exp(lnMean - swc) : null;
+  const hrvHigh = hasHrvBaseline ? Math.exp(lnMean + swc) : null;
+  const hrvUsual = hasHrvBaseline ? Math.exp(lnMean) : null;
+
+  const prevRhrRows = prev.filter(r => r.rhr != null);
+  const hasRhrBaseline = prevRhrRows.length >= 3;
+  const rhrMean = hasRhrBaseline ? avg(prevRhrRows.map(r => r.rhr)) : null;
+  const rhrSD = hasRhrBaseline ? Math.max(1.5, stdDev(prevRhrRows.map(r => r.rhr))) : null;
+
+  const hasBaseline = hasHrvBaseline || hasRhrBaseline;
+  const baselineDays = Math.max(prevHrvRows.length, prevRhrRows.length);
+
+  // Sleep debt over past 7 logged sleep nights
+  const last7 = hist.slice(-7);
+  const last7Sleep = last7.filter(r => r.sleepH != null);
+  const sleepDebtH = last7Sleep.length
+    ? last7Sleep.reduce((sum, r) => sum + Math.max(0, state.targetSleepH - r.sleepH), 0)
+    : null;
+  const sleepDiffMin = today.sleepH != null
+    ? Math.round((today.sleepH - state.targetSleepH) * 60)
+    : null;
+
+  // Simplified clock-time Sleep Consistency (0–100%, inspired by SRI, NOT epoch-level SRI)
+  const last7Beds = last7.filter(r => r.bedtime && TIME_RE.test(r.bedtime));
+  let consistency = null;
+  if (last7Beds.length >= 2) {
+    const mins = last7Beds.map(r => {
+      let m = parseTimeMin(r.bedtime);
+      if (m < 720) m += 1440;
+      return m;
+    });
+    const sdMin = stdDev(mins);
+    consistency = clamp(Math.round(100 - sdMin * 0.9), 20, 100);
+  }
+
+  // Score calculation -> calm 3-tier status
+  let score = 0;
+  const reasons = [];
+
+  if (sleepDiffMin != null) {
+    if (sleepDiffMin <= -75) { score -= 2.2; reasons.push(`you slept ${fmtHM(Math.abs(sleepDiffMin) / 60)} less than your target`); }
+    else if (sleepDiffMin <= -25) { score -= 1.0; reasons.push(`you slept ${Math.abs(sleepDiffMin)} min less than your target`); }
+    else if (sleepDiffMin >= 20) { score += 0.8; reasons.push(`you got ${sleepDiffMin} min above your sleep target`); }
+  }
+
+  if (sleepDebtH != null && sleepDebtH >= 2.0) score -= 0.9;
+
+  if (hasHrvBaseline && lnToday != null) {
+    const hrvZ = (lnToday - lnMean) / lnSD;
+    if (lnToday < lnMean - swc) {
+      score -= hrvZ < -1.4 ? 1.8 : 1.0;
+      reasons.push(`your ${state.metricMode.toUpperCase()} is ${Math.round(hrvUsual - today.hrv)} ms below usual`);
+    } else if (lnToday > lnMean + swc) {
+      score += 0.9;
+    }
+  }
+
+  if (hasRhrBaseline && today.rhr != null) {
+    const rhrDelta = today.rhr - rhrMean;
+    if (rhrDelta >= Math.max(3, rhrSD)) {
+      score -= rhrDelta >= 5 ? 1.8 : 1.0;
+      reasons.push(`your resting pulse sits ${Math.round(rhrDelta)} bpm above normal`);
+    } else if (rhrDelta <= -2) {
+      score += 0.5;
+    }
+  }
+
+  if (today.drinks === 1) score -= 0.8;
+  if (today.drinks >= 2) score -= 1.9;
+  if (today.feeling === "tired") score -= 0.9;
+  if (today.feeling === "sharp") score += 0.6;
+
+  let tier = "green";
+  if (today.feeling === "unwell" || score <= -2.2) tier = "terracotta";
+  else if (score <= -0.5) tier = "amber";
+
+  // Headline & one crisp plain-language sentence
+  const headlines = {
+    green: { sleep: "Good day to lock in your rhythm", recover: "Green light for a strong day", perform: "Go for your best effort today", calm: "Steady baseline — keep it simple" },
+    amber: { sleep: "Keep today steady, prioritize tonight", recover: "Keep today steady", perform: "Dial effort to moderate today", calm: "Keep pace calm and unhurried" },
+    terracotta: { sleep: "Protect your sleep tonight", recover: "Go easy today", perform: "Take a recovery day", calm: "Slow right down today" }
+  };
+  const headline = headlines[tier][state.activeGoal];
+
+  let summary = "";
+  if (today.feeling === "unwell") {
+    summary = "You marked yourself as unwell, which always overrides the numbers. Rest, hydrate, and scale everything back until you feel like yourself again.";
+  } else if (!hasBaseline) {
+    summary = `Early estimate — your personal range locks in after 3+ nights (${baselineDays} of 3 logged). `;
+    summary += reasons.length ? `Right now, ${reasons[0]}.` : "Focus on consistent sleep and wake times to build your baseline.";
+  } else if (reasons.length) {
+    const cap = reasons[0].charAt(0).toUpperCase() + reasons[0].slice(1);
+    summary = `${cap}${reasons[1] ? " and " + reasons[1] : ""}. ${
+      tier === "green" ? "Your body looks ready for normal or harder work today." :
+      tier === "amber" ? "Keep effort moderate today and turn in a bit earlier tonight." :
+      "Skip hard training today and give your body room to catch up."
+    }`;
+  } else {
+    summary = `Your sleep, ${state.metricMode.toUpperCase()}, and resting heart rate all sit comfortably in your usual range. Keep your steady rhythm going.`;
+  }
+
+  // Exact clock times anchored live to wake time & sleep target
+  const wakeMin = parseTimeMin(state.wakeTime);
+  const earlyShift = tier === "terracotta" ? 40 : (tier === "amber" || (sleepDebtH != null && sleepDebtH >= 1.5) ? 25 : 0);
+  const bedtimeMin = wakeMin - Math.round(state.targetSleepH * 60) - earlyShift;
+  const caffeineMin = bedtimeMin - Math.round(8.8 * 60); // Gardiner et al. 2023 (~8.8 h)
+  const showerMin = bedtimeMin - 90; // Haghayegh et al. 2019 (1–2 h before bed)
+  const lightMin = wakeMin + 20;
+
+  // Goal-adapted 3 Moves
+  const moveByTierGoal = {
+    green: {
+      sleep: "Get 20–30 min of brisk outdoor daylight walk — anchors tonight's sleep drive.",
+      recover: "35–45 min moderate workout or brisk walk; finish feeling refreshed, not drained.",
+      perform: "Great window for your key hard session or strength work today.",
+      calm: "30 min relaxed walk without headphones to keep stress low."
+    },
+    amber: {
+      sleep: "25 min easy walk in daylight — avoid heavy late-evening workouts.",
+      recover: "25 min easy walk or light mobility — save hard intervals for a greener day.",
+      perform: "Keep training to easy-moderate aerobic pace (Zone 2) or technique work.",
+      calm: "20 min gentle stroll or light stretching between tasks."
+    },
+    terracotta: {
+      sleep: "15–20 min unhurried daylight walk; skip strenuous exercise today.",
+      recover: "Rest day or 15 min easy walk and gentle stretching only.",
+      perform: "Swap hard training for a recovery walk or complete rest — bank the rebound.",
+      calm: "Short easy stretch or quiet walk outside; no performance pressure."
+    }
+  };
+
+  const timingText = `Last coffee by ${fmtClock12(caffeineMin)} · Warm shower around ${fmtClock12(showerMin)} · Lights out ${fmtClock12(bedtimeMin)}${earlyShift ? ` (${earlyShift}m earlier)` : ""}. Morning light by ${fmtClock12(lightMin)}.`;
+  const resetText = tier === "terracotta"
+    ? "Try 5 min of slow breathing (~6 breaths/min) this afternoon and again before bed."
+    : state.activeGoal === "calm"
+    ? "Take two 2-min slow breathing pauses (~6 breaths/min) to settle your nervous system."
+    : "Try 5 min of slow breathing (~6 breaths/min) this evening to wind down smoothly.";
+
+  // Whisper warnings (only when relevant)
+  const whispers = [];
+  if (today.feeling === "unwell") {
+    whispers.push({ alert: true, text: "If you feel persistently unwell, feverish, or notice sustained resting pulse spikes, check in with a clinician." });
+  } else if (today.drinks >= 1) {
+    const pct = today.drinks === 1 ? "9%–24%" : "24%–39%";
+    whispers.push({ alert: false, text: `Alcohol logged last night typically lowers overnight HRV recovery by ~${pct} in the first hours of sleep (Pietilä et al., 2018).` });
+  } else if (hasHrvBaseline && hasRhrBaseline && lnToday != null && today.rhr != null && lnToday < lnMean - swc && today.rhr >= rhrMean + 3) {
+    whispers.push({ alert: false, text: "Both HRV is down and resting pulse is elevated — common early signs of fatigue, travel, or fighting something off." });
+  }
+
+  return {
+    empty: false, hist, today, prev,
+    hasBaseline, hasHrvBaseline, hasRhrBaseline,
+    lnMean, lnSD, swc, lnToday, hrvUsual, hrvLow, hrvHigh,
+    rhrMean, rhrSD, sleepDebtH, sleepDiffMin, consistency,
+    tier, headline, summary,
+    moves: [
+      { id: "move", label: "Move", text: moveByTierGoal[tier][state.activeGoal] },
+      { id: "timing", label: "Timing & wind-down", text: timingText },
+      { id: "reset", label: "Reset", text: resetText, breath: true }
+    ],
+    whispers
+  };
+}
+
+/* =====================================================================
+   INLINE SVG SPARKLINES (14-day with shaded usual band & safe tooltips)
+   ===================================================================== */
+function buildSparkline(rawValues, dates, unit, lowBand, highBand, accentColor, isSleepTarget = false) {
+  const points = [];
+  for (let i = 0; i < rawValues.length; i++) {
+    const v = rawValues[i];
+    if (v != null && Number.isFinite(v)) {
+      points.push({ v, date: dates[i] || "" });
+    }
+  }
+  if (points.length < 2) return `<svg class="spark-svg" viewBox="0 0 200 36"></svg>`;
+
+  const W = 200, H = 36, pad = 4;
+  const all = points.map(p => p.v);
+  if (lowBand != null) all.push(lowBand);
+  if (highBand != null) all.push(highBand);
+  const min = Math.min(...all) * 0.96;
+  const max = Math.max(...all) * 1.04;
+  const span = max - min || 1;
+  const x = i => pad + (i / (points.length - 1)) * (W - pad * 2);
+  const y = v => pad + (1 - (v - min) / span) * (H - pad * 2);
+
+  let band = "";
+  if (isSleepTarget && highBand != null) {
+    const ty = y(highBand);
+    band = `<line x1="${pad}" y1="${ty.toFixed(1)}" x2="${W - pad}" y2="${ty.toFixed(1)}" stroke="var(--border-strong)" stroke-dasharray="3 3" stroke-width="1"/>`;
+  } else if (lowBand != null && highBand != null) {
+    const yt = clamp(y(highBand), 0, H);
+    const yb = clamp(y(lowBand), 0, H);
+    band = `<rect x="${pad}" y="${yt.toFixed(1)}" width="${W - pad * 2}" height="${Math.max(2, yb - yt).toFixed(1)}" fill="var(--surface-subtle)" rx="2"/>`;
+  }
+
+  const pts = points.map((p, i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  const lastX = x(points.length - 1).toFixed(1);
+  const lastY = y(points[points.length - 1].v).toFixed(1);
+
+  const hits = points.map((p, i) => {
+    const disp = unit === "h" ? fmtHM(p.v) : `${p.v} ${unit}`;
+    return `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="7" fill="transparent" data-spark-tip="${esc(`${p.date}: ${disp}`)}"/>`;
+  }).join("");
+
+  return `<svg class="spark-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    ${band}
+    <polyline fill="none" stroke="var(--border-strong)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>
+    <circle cx="${lastX}" cy="${lastY}" r="3.4" fill="${accentColor}"/>
+    ${hits}
+  </svg>`;
+}
+
+const sparkTipEl = document.getElementById("sparkTip");
+document.getElementById("metricsGrid").addEventListener("mousemove", e => {
+  const target = e.target.closest("[data-spark-tip]");
+  if (!target) {
+    sparkTipEl.style.display = "none";
+    return;
+  }
+  sparkTipEl.textContent = target.dataset.sparkTip;
+  sparkTipEl.style.display = "block";
+  sparkTipEl.style.left = Math.min(window.innerWidth - 160, e.clientX + 10) + "px";
+  sparkTipEl.style.top = Math.max(8, e.clientY - 28) + "px";
+});
+document.getElementById("metricsGrid").addEventListener("mouseleave", () => {
+  sparkTipEl.style.display = "none";
+});
+
+/* =====================================================================
+   RENDERERS
+   ===================================================================== */
+function renderAll(options = {}) {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  const sp = document.getElementById("samplePill");
+  sp.textContent = state.isSample ? "Sample data" : `${activeHistory().length}d logged`;
+
+  document.querySelectorAll(".goal-pill").forEach(btn => {
+    const isActive = btn.dataset.goal === state.activeGoal;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+
+  const b = computeBriefing();
+  renderVerdict(b);
+  renderMetrics(b);
+  renderContext(b);
+  if (!options.liveSlide) {
+    renderHistory();
+    renderScience(b);
+    renderDrawer();
+  }
+}
+
+function renderVerdict(b) {
+  const el = document.getElementById("verdictSection");
+  if (b.empty) {
+    el.innerHTML = `
+      <div class="verdict-chips">
+        <span class="status-chip tier-amber"><span class="status-dot"></span>No data yet</span>
+        <span class="metric-chip">${esc(state.metricMode.toUpperCase())}</span>
+      </div>
+      <h1 class="verdict-headline">Ready for your first day</h1>
+      <p class="verdict-summary">Tap + below to log last night's sleep, HRV, and resting heart rate — or load a quick sample day to see BioEngine adapt instantly.</p>
+      <div class="preset-row">
+        <button class="btn-soft" onclick="applyPreset('well')">Load well-rested sample</button>
+        <button class="btn-soft" onclick="document.getElementById('openDrawerBtn').click()">Import Apple Health / CSV / JSON</button>
+      </div>`;
+    return;
+  }
+
+  const tierLabel = { green: "Good to go", amber: "Keep it steady", terracotta: "Take it easy" }[b.tier];
+  const checked = state.checkedActionsByDate[b.today.date] || {};
+  const doneCount = b.moves.filter(m => checked[m.id]).length;
+  const metricTip = state.metricMode === "rmssd"
+    ? "RMSSD: Oura, WHOOP, Garmin, Polar, Fitbit, Health Connect. Stored separately from Apple Watch SDNN."
+    : "SDNN: Apple Watch Health app. Never mixed with RMSSD histories.";
+  const isLatestHistorical = b.today.date !== todayISO(0);
+
+  el.innerHTML = `
+    <div class="verdict-chips">
+      <span class="status-chip tier-${b.tier}"><span class="status-dot"></span>${tierLabel}</span>
+      <span class="metric-chip" title="${esc(metricTip)}">${esc(state.metricMode.toUpperCase())}</span>
+      ${isLatestHistorical ? `<span class="metric-chip" title="Showing most recent logged day">Latest · ${esc(b.today.date)}</span>` : ""}
+    </div>
+    <h1 class="verdict-headline">${esc(b.headline)}</h1>
+    <p class="verdict-summary">${esc(b.summary)}</p>
+    <div class="moves-header">
+      <span>Today's 3 moves</span>
+      <span class="tabular">${doneCount} of 3 done</span>
+    </div>
+    <div class="moves-list">
+      ${b.moves.map(m => {
+        const isDone = Boolean(checked[m.id]);
+        return `
+          <div class="move-row ${isDone ? "done" : ""}">
+            <button class="move-check" onclick="toggleMove('${m.id}', '${esc(b.today.date)}')" aria-label="Mark ${esc(m.label)} done" aria-pressed="${isDone}">
+              ${isDone ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+            </button>
+            <div class="move-body">
+              <div class="move-label">${esc(m.label)}</div>
+              <div class="move-text">${esc(m.text)}</div>
+              ${m.breath ? `
+                <button class="inline-link" onclick="toggleBreathBox()" aria-expanded="${breathOpen}">${breathOpen ? "Hide breathing guide" : "Start 2-min guide"}</button>
+                <div class="breath-box ${breathOpen ? "open" : ""}" id="breathBox">
+                  <div class="breath-ring-wrap"><div class="breath-circle" id="breathCircle"></div></div>
+                  <div class="breath-meta">
+                    <div class="breath-phase" id="breathPhase">${breathRunning ? "Follow the ring" : "6 breaths / min"}</div>
+                    <div class="breath-sub" id="breathSub">Inhale 4s · Exhale 6s — gently engages vagal recovery.</div>
+                    <div style="display:flex;gap:6px;">
+                      <button class="btn-soft" onclick="startStopBreath()" id="breathStartBtn">${breathRunning ? "Pause" : "Start"}</button>
+                      <button class="btn-soft" onclick="closeBreath()">Done</button>
+                    </div>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </div>`;
+      }).join("")}
+    </div>
+    ${b.whispers.map(w => `<div class="whisper-note ${w.alert ? "alert" : ""}">${esc(w.text)}</div>`).join("")}
+  `;
+
+  if (breathOpen && breathRunning) syncBreathVisuals();
+}
+
+function mountMetricsSkeleton() {
+  const el = document.getElementById("metricsGrid");
+  el.innerHTML = `
+    <div class="metric-card">
+      <div class="metric-top">
+        <span>Sleep</span>
+        <div class="step-group">
+          <button class="step-btn" onclick="nudge('sleepH', -0.25)" aria-label="Decrease sleep">−</button>
+          <button class="step-btn" onclick="nudge('sleepH', 0.25)" aria-label="Increase sleep">+</button>
+        </div>
+      </div>
+      <div class="metric-value tabular" id="sleepVal">—</div>
+      <div class="metric-delta" id="sleepDelta"></div>
+      <input class="metric-slider" id="sleepSlider" type="range" min="3" max="11" step="0.25" value="7.5" aria-label="Sleep hours" oninput="slideTodayVal('sleepH', this.value)" onchange="commitSlide()">
+      <div id="sleepSpark"></div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-top">
+        <span id="hrvLabel">HRV · RMSSD</span>
+        <div class="step-group">
+          <button class="step-btn" onclick="nudge('hrv', -1)" aria-label="Decrease HRV">−</button>
+          <button class="step-btn" onclick="nudge('hrv', 1)" aria-label="Increase HRV">+</button>
+        </div>
+      </div>
+      <div class="metric-value tabular" id="hrvVal">—</div>
+      <div class="metric-delta" id="hrvDelta"></div>
+      <input class="metric-slider" id="hrvSlider" type="range" min="15" max="130" step="1" value="46" aria-label="HRV milliseconds" oninput="slideTodayVal('hrv', this.value)" onchange="commitSlide()">
+      <div id="hrvSpark"></div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-top">
+        <span>Resting HR</span>
+        <div class="step-group">
+          <button class="step-btn" onclick="nudge('rhr', -1)" aria-label="Decrease Resting HR">−</button>
+          <button class="step-btn" onclick="nudge('rhr', 1)" aria-label="Increase Resting HR">+</button>
+        </div>
+      </div>
+      <div class="metric-value tabular" id="rhrVal">—</div>
+      <div class="metric-delta" id="rhrDelta"></div>
+      <input class="metric-slider" id="rhrSlider" type="range" min="38" max="100" step="1" value="58" aria-label="Resting heart rate bpm" oninput="slideTodayVal('rhr', this.value)" onchange="commitSlide()">
+      <div id="rhrSpark"></div>
+    </div>
+  `;
+  metricsMounted = true;
+}
+
+function renderMetrics(b) {
+  if (!metricsMounted) mountMetricsSkeleton();
+
+  const today = b.empty ? { sleepH: null, hrv: null, rhr: null } : b.today;
+  const hist = b.empty ? [] : b.hist.slice(-14);
+  const dates = hist.map(r => r.date.slice(5));
+  const accent = b.empty ? "var(--ink)" : (b.tier === "green" ? "var(--green-accent)" : b.tier === "amber" ? "var(--amber-accent)" : "var(--red-accent)");
+
+  const sleepDelta = b.empty || today.sleepH == null
+    ? "Target " + fmtHM(state.targetSleepH)
+    : (b.sleepDiffMin < -10 ? `${Math.abs(b.sleepDiffMin)} min short`
+      : b.sleepDiffMin > 10 ? `+${b.sleepDiffMin} min vs target`
+      : "Right on target");
+
+  const hrvDelta = (!b.empty && b.hasHrvBaseline && today.hrv != null)
+    ? (today.hrv < b.hrvLow ? `${Math.round(b.hrvUsual - today.hrv)} ms below usual`
+      : today.hrv > b.hrvHigh ? `${Math.round(today.hrv - b.hrvUsual)} ms above usual`
+      : "Within your usual")
+    : (today.hrv == null ? "Not logged" : "Building baseline");
+
+  const rhrDelta = (!b.empty && b.hasRhrBaseline && today.rhr != null)
+    ? (today.rhr - b.rhrMean >= 2 ? `+${Math.round(today.rhr - b.rhrMean)} bpm higher`
+      : b.rhrMean - today.rhr >= 2 ? `${Math.round(b.rhrMean - today.rhr)} bpm lower`
+      : "Within your usual")
+    : (today.rhr == null ? "Not logged" : "Building baseline");
+
+  document.getElementById("sleepVal").textContent = today.sleepH != null ? fmtHM(today.sleepH) : "—";
+  document.getElementById("sleepDelta").textContent = sleepDelta;
+  const sleepSlider = document.getElementById("sleepSlider");
+  if (document.activeElement !== sleepSlider) {
+    sleepSlider.value = String(clamp(today.sleepH != null ? today.sleepH : state.targetSleepH, 3, 11));
+  }
+  document.getElementById("sleepSpark").innerHTML = buildSparkline(hist.map(r => r.sleepH), dates, "h", null, state.targetSleepH, accent, true);
+
+  document.getElementById("hrvLabel").textContent = `HRV · ${state.metricMode.toUpperCase()}`;
+  document.getElementById("hrvVal").innerHTML = today.hrv != null
+    ? `${today.hrv} <span class="metric-unit">ms</span>`
+    : "—";
+  document.getElementById("hrvDelta").textContent = hrvDelta;
+  const hrvSlider = document.getElementById("hrvSlider");
+  if (document.activeElement !== hrvSlider) {
+    hrvSlider.value = String(clamp(today.hrv != null ? today.hrv : (state.metricMode === "sdnn" ? 55 : 46), 15, 130));
+  }
+  document.getElementById("hrvSpark").innerHTML = buildSparkline(hist.map(r => r.hrv), dates, "ms", b.hrvLow, b.hrvHigh, accent);
+
+  document.getElementById("rhrVal").innerHTML = today.rhr != null
+    ? `${today.rhr} <span class="metric-unit">bpm</span>`
+    : "—";
+  document.getElementById("rhrDelta").textContent = rhrDelta;
+  const rhrSlider = document.getElementById("rhrSlider");
+  if (document.activeElement !== rhrSlider) {
+    rhrSlider.value = String(clamp(today.rhr != null ? today.rhr : 58, 38, 100));
+  }
+  document.getElementById("rhrSpark").innerHTML = buildSparkline(hist.map(r => r.rhr), dates, "bpm", b.rhrMean ? b.rhrMean - b.rhrSD : null, b.rhrMean ? b.rhrMean + b.rhrSD : null, accent);
+}
+
+function renderContext(b) {
+  const el = document.getElementById("contextStrip");
+  const f = b.empty ? "okay" : b.today.feeling;
+  const d = b.empty ? 0 : (b.today.drinks || 0);
+
+  el.innerHTML = `
+    <div class="ctx-group">
+      <span class="ctx-label">Feeling</span>
+      ${[["sharp","Sharp"],["okay","Okay"],["tired","Tired"],["unwell","Unwell"]].map(([k, lbl]) =>
+        `<button class="ctx-pill ${f===k?'active':''}" onclick="setTodayVal('feeling','${k}')" aria-pressed="${f===k}">${lbl}</button>`
+      ).join("")}
+    </div>
+    <div class="ctx-group">
+      <span class="ctx-label">Drinks</span>
+      ${[[0,"None"],[1,"1–2"],[2,"3+"]].map(([k, lbl]) =>
+        `<button class="ctx-pill ${d===k?'active':''}" onclick="setTodayVal('drinks',${k})" aria-pressed="${d===k}">${lbl}</button>`
+      ).join("")}
+    </div>
+    <div class="ctx-group">
+      <span class="ctx-label">Target wake</span>
+      <input type="time" class="wake-input tabular" value="${esc(state.wakeTime)}" onchange="setWake(this.value)" aria-label="Target wake time">
+    </div>
+  `;
+}
+
+function renderHistory() {
+  const el = document.getElementById("historyBody");
+  const hist = [...activeHistory()].reverse().slice(0, 14);
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <button class="btn-soft" onclick="addNewDay()">+ Add / Update today</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-soft" onclick="exportCSV()">Export CSV</button>
+        <button class="btn-soft" onclick="exportJSON()">Export JSON</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Sleep (h)</th><th>${esc(state.metricMode.toUpperCase())}</th><th>RHR</th><th>Feeling</th><th>Drinks</th></tr></thead>
+        <tbody class="tabular" id="historyTbody">
+          ${hist.map(r => `<tr>
+            <td>${esc(r.date)}</td>
+            <td><input type="number" step="0.1" min="1" max="14" placeholder="—" value="${r.sleepH != null ? esc(r.sleepH) : ""}" data-row-date="${esc(r.date)}" data-row-key="sleepH"></td>
+            <td><input type="number" step="1" min="10" max="250" placeholder="—" value="${r.hrv != null ? esc(r.hrv) : ""}" data-row-date="${esc(r.date)}" data-row-key="hrv"></td>
+            <td><input type="number" step="1" min="30" max="140" placeholder="—" value="${r.rhr != null ? esc(r.rhr) : ""}" data-row-date="${esc(r.date)}" data-row-key="rhr"></td>
+            <td>
+              <select style="width:74px" data-row-date="${esc(r.date)}" data-row-key="feeling">
+                ${["sharp","okay","tired","unwell"].map(f => `<option value="${f}" ${r.feeling===f?'selected':''}>${f}</option>`).join("")}
+              </select>
+            </td>
+            <td>
+              <select style="width:62px" data-row-date="${esc(r.date)}" data-row-key="drinks">
+                <option value="0" ${r.drinks===0?'selected':''}>0</option>
+                <option value="1" ${r.drinks===1?'selected':''}>1–2</option>
+                <option value="2" ${r.drinks>=2?'selected':''}>3+</option>
+              </select>
+            </td>
+          </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:16px;">No entries yet.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+document.getElementById("historyBody").addEventListener("change", e => {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.rowDate || !el.dataset.rowKey) return;
+  editRow(el.dataset.rowDate, el.dataset.rowKey, el.value);
+});
+
+function renderScience(b) {
+  const el = document.getElementById("scienceBody");
+  const pop = NATARAJAN_2020[state.ageBand] || NATARAJAN_2020["30s"];
+  let popStr = "";
+  if (state.sex === "M") {
+    popStr = `M ${pop.mMed} ms${pop.mIQR ? ` [IQR ${pop.mIQR}]` : ""}`;
+  } else if (state.sex === "F") {
+    popStr = `F ${pop.fMed} ms${pop.fIQR ? ` [IQR ${pop.fIQR}]` : ""}`;
+  } else {
+    popStr = `F ${pop.fMed} ms${pop.fIQR ? ` [IQR ${pop.fIQR}]` : ""} · M ${pop.mMed} ms${pop.mIQR ? ` [IQR ${pop.mIQR}]` : ""}`;
+  }
+
+  el.innerHTML = `
+    <div class="science-grid tabular">
+      <div class="stat-box">
+        <div class="stat-label">Personal 7d ${esc(state.metricMode.toUpperCase())} &amp; SWC (±0.5 SD)</div>
+        <div class="stat-val">${!b.empty && b.hasHrvBaseline ? `${b.hrvUsual.toFixed(0)} ms (${b.hrvLow.toFixed(0)}–${b.hrvHigh.toFixed(0)})` : "Building (3+ days)"}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Personal 7d Resting HR</div>
+        <div class="stat-val">${!b.empty && b.hasRhrBaseline ? `${b.rhrMean.toFixed(1)} bpm` : "Building (3+ days)"}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">7-Day Sleep Debt</div>
+        <div class="stat-val">${!b.empty && b.sleepDebtH != null ? `${fmtHM(b.sleepDebtH)} behind` : "—"}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Sleep Consistency (simplified clock-time estimate)</div>
+        <div class="stat-val">${!b.empty && b.consistency != null ? `${b.consistency}%` : "—"}</div>
+      </div>
+    </div>
+
+    <p style="margin:0 0 8px;font-size:12.5px;">
+      <strong>Population Context (personal baseline beats population averages):</strong>
+      Natarajan et al. (2020, ~8.2M wrist-tracker users, 6–7 am RMSSD) for age ${esc(pop.label)}: <strong>${esc(popStr)}</strong>.
+      <em>Device Note:</em> Oura, WHOOP, Garmin, Polar, Fitbit, and Health Connect report RMSSD; Apple Watch Health traditionally stores SDNN. BioEngine separates them strictly. Dial et al. (2025, 13 participants, 536 nights vs ECG): Oura Gen 4 ~5.96% error, Gen 3 ~7.15%, WHOOP 4.0 comparable; Garmin Fenix 6 ~10.5%, Polar Grit X Pro ~16.3%.
+    </p>
+
+    <ul class="cite-list">
+      <li><strong>Watson et al. (2015)</strong>, AASM &amp; SRS Consensus: Adults need 7+ hours regularly.</li>
+      <li><strong>Windred et al. (2024)</strong>, UK Biobank (n=60,977, median SRI 81.0): Higher sleep regularity linked to 20%–48% lower all-cause mortality vs least regular quintile. (Our % above is a simplified clock-time estimate, not accelerometer epoch SRI.)</li>
+      <li><strong>Shaffer &amp; Ginsberg (2017) &amp; Nunan et al. (2010)</strong>: Short-term review (44 studies, 21,438 adults) mean RMSSD 42 ms (SD 15, range 19–75), mean SDNN 50 ms (SD 16, range 32–93).</li>
+      <li><strong>Plews et al. (2013)</strong>, Sports Med 43:773–781 &amp; <strong>Kiviniemi et al. (2007)</strong>: 7-day rolling lnRMSSD with ±0.5 SD SWC separates meaningful trends from single-day noise; HRV-guided training improved maximal running velocity.</li>
+      <li><strong>Zhang et al. (2016)</strong>, CMAJ 188:E53–E63: Higher RHR (60–80 bpm RR 1.12; &gt;80 bpm RR 1.45) linked to higher mortality risk.</li>
+      <li><strong>Gardiner et al. (2023)</strong>, 24-study meta-analysis: Caffeine cut TST by ~45.3 min and deep sleep by ~11.4 min; typical coffee (~107 mg) cutoff ~8.8 h before bed. (Crossover trial PMC11985402: 400 mg within 12 h disrupted sleep; 100 mg up to 4 h before bed showed no significant objective disruption.)</li>
+      <li><strong>Pietilä et al. (2018)</strong>, JMIR Ment Health 5:e23: Alcohol lowered early-night HRV recovery by 9.3% (low), 24.0% (moderate), and 39.2% (high).</li>
+      <li><strong>Haghayegh et al. (2019)</strong>, Sleep Med Rev 46:124–135: Warm shower/bath (40–42.5 °C) 1–2 h before bed shortened sleep onset latency (~10+ min).</li>
+      <li><strong>Laborde et al. (2022)</strong>, Neurosci Biobehav Rev 138:104711: Slow-paced breathing elevates vagally mediated HRV (RMSSD).</li>
+    </ul>
+  `;
+}
+
+function renderDrawer() {
+  const el = document.getElementById("drawerBody");
+  const msgColor = lastImportIsError ? "var(--red-ink)" : "var(--green-ink)";
+  el.innerHTML = `
+    <div>
+      <div class="drawer-section-title">Device &amp; Metric Bucket</div>
+      <div class="field">
+        <select onchange="switchMetricMode(this.value)">
+          <option value="rmssd" ${state.metricMode==='rmssd'?'selected':''}>Oura / WHOOP / Garmin / Polar / Fitbit / Health Connect (RMSSD)</option>
+          <option value="sdnn" ${state.metricMode==='sdnn'?'selected':''}>Apple Watch — Health App (SDNN)</option>
+        </select>
+      </div>
+      <p style="font-size:12px;color:var(--ink-muted);margin:6px 0 0;">
+        RMSSD and SDNN are stored in completely separate histories so switching never mixes incompatible numbers.
+      </p>
+    </div>
+
+    <div>
+      <div class="drawer-section-title">Profile (Optional)</div>
+      <div class="field-grid">
+        <div class="field"><label>Age group</label>
+          <select onchange="setProfile('ageBand',this.value)">
+            ${Object.keys(NATARAJAN_2020).map(k => `<option value="${k}" ${state.ageBand===k?'selected':''}>${k}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>Sex</label>
+          <select onchange="setProfile('sex',this.value)">
+            <option value="F" ${state.sex==='F'?'selected':''}>Female</option>
+            <option value="M" ${state.sex==='M'?'selected':''}>Male</option>
+            <option value="N" ${state.sex==='N'?'selected':''}>Prefer not to say</option>
+          </select>
+        </div>
+        <div class="field"><label>Target sleep (h)</label>
+          <input type="number" step="0.25" min="4" max="12" value="${esc(state.targetSleepH)}" onchange="setProfile('targetSleepH',this.value)">
+        </div>
+        <div class="field"><label>Target wake time</label>
+          <input type="time" value="${esc(state.wakeTime)}" onchange="setWake(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-section-title">Import Local Data</div>
+      <label class="dropzone" style="display:block;">
+        <strong>Drop or pick Apple Health export.xml, CSV, or JSON backup</strong><br>
+        <span style="font-size:11.5px;color:var(--ink-muted);">Processed 100% locally in your browser — nothing leaves your device.</span>
+        <input type="file" id="drawerFileInput" accept=".xml,.csv,.json,application/json,text/csv,text/xml,application/xml" style="display:none" onchange="handleFileImport(this.files[0], this)">
+      </label>
+      <div id="importMsg" style="font-size:12px;color:${msgColor};margin-top:6px;">${esc(lastImportMsg)}</div>
+    </div>
+
+    <div>
+      <div class="drawer-section-title">Export &amp; Reset</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn-soft" onclick="exportCSV()">Download CSV</button>
+        <button class="btn-soft" onclick="exportJSON()">Download JSON</button>
+        <button class="btn-soft" onclick="applyPreset('steady')">Restore sample data</button>
+        <button class="btn-soft btn-danger-soft" onclick="clearMyData()" id="clearBtn">${confirmClear ? "Tap again to confirm" : "Clear all data"}</button>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--ink-muted);line-height:1.5;">
+      BioEngine provides educational wellness guidance — not medical diagnosis or treatment. Check with a clinician if you feel persistently unwell, notice sustained resting heart rate spikes, or have a heart/sleep condition.
+    </div>
+  `;
+}
+
+/* =====================================================================
+   INTERACTIVE HANDLERS (ZERO SUBMIT BUTTONS, INSTANT RECALCULATION)
+   ===================================================================== */
+window.nudge = (key, delta) => {
+  const row = ensureTodayEntry();
+  if (key === "sleepH") {
+    const base = row.sleepH != null ? row.sleepH : state.targetSleepH;
+    row.sleepH = clamp(Math.round((base + delta) * 100) / 100, 3, 12);
+  }
+  if (key === "hrv") {
+    const base = row.hrv != null ? row.hrv : (state.metricMode === "sdnn" ? 55 : 46);
+    row.hrv = clamp(Math.round(base + delta), 10, 250);
+  }
+  if (key === "rhr") {
+    const base = row.rhr != null ? row.rhr : 58;
+    row.rhr = clamp(Math.round(base + delta), 30, 140);
+  }
+  state.isSample = false;
+  saveState();
+  renderAll();
+};
+
+window.slideTodayVal = (key, val) => {
+  const row = ensureTodayEntry();
+  row[key] = Number(val);
+  state.isSample = false;
+  saveState();
+  renderAll({ liveSlide: true });
+};
+
+window.commitSlide = () => {
+  saveState();
+  renderAll();
+};
+
+window.setTodayVal = (key, val) => {
+  const row = ensureTodayEntry();
+  row[key] = (key === "feeling") ? (VALID_FEELINGS.has(val) ? val : "okay") : Number(val);
+  state.isSample = false;
+  saveState();
+  renderAll();
+};
+
+window.setWake = (val) => {
+  state.wakeTime = TIME_RE.test(val) ? val : "06:45";
+  saveState();
+  renderAll();
+};
+
+window.setProfile = (key, val) => {
+  if (key === "targetSleepH") {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return;
+    state.targetSleepH = clamp(Math.round(n * 4) / 4, 4, 12);
+  } else {
+    state[key] = val;
+  }
+  saveState();
+  renderAll();
+};
+
+window.switchMetricMode = (mode) => {
+  state.metricMode = mode === "sdnn" ? "sdnn" : "rmssd";
+  state.device = state.metricMode === "sdnn"
+    ? "Apple Watch — Health App (SDNN)"
+    : "Oura / WHOOP / Garmin / Polar / Fitbit";
+  saveState();
+  renderAll();
+};
+
+window.toggleMove = (id, dateStr) => {
+  const targetDate = dateStr && isValidDateStr(dateStr) ? dateStr : (getTodayEntry() ? getTodayEntry().date : null);
+  if (!targetDate) return;
+  if (!state.checkedActionsByDate[targetDate]) state.checkedActionsByDate[targetDate] = {};
+  state.checkedActionsByDate[targetDate][id] = !state.checkedActionsByDate[targetDate][id];
+  saveState();
+  renderAll();
+};
+
+window.applyPreset = (name) => {
+  saveUndo("Preset changed");
+  lastImportMsg = "";
+  lastImportIsError = false;
+  if (name === "blank") {
+    state.histories[state.metricMode] = [];
+    state.isSample = false;
+  } else {
+    state.histories[state.metricMode] = makeSampleHistory(state.metricMode, name);
+    state.isSample = true;
+  }
+  saveState();
+  renderAll();
+};
+
+window.addNewDay = () => {
+  const row = ensureTodayEntry();
+  if (row.sleepH == null) row.sleepH = state.targetSleepH;
+  if (row.hrv == null) row.hrv = state.metricMode === "sdnn" ? 55 : 46;
+  if (row.rhr == null) row.rhr = 58;
+  state.isSample = false;
+  saveState();
+  renderAll();
+};
+
+window.editRow = (date, key, val) => {
+  const row = state.histories[state.metricMode].find(r => r.date === date);
+  if (!row) return;
+  saveUndo(`Edited ${date}`);
+  if (key === "feeling") {
+    row.feeling = VALID_FEELINGS.has(val) ? val : "okay";
+  } else if (key === "drinks") {
+    row.drinks = clamp(Math.round(Number(val) || 0), 0, 2);
+  } else if (val === "" || val === null) {
+    row[key] = null;
+  } else {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return;
+    if (key === "sleepH") row.sleepH = clamp(Math.round(n * 100) / 100, 1, 14);
+    else if (key === "hrv") row.hrv = clamp(Math.round(n), 10, 250);
+    else if (key === "rhr") row.rhr = clamp(Math.round(n), 30, 140);
+  }
+  state.isSample = false;
+  saveState();
+  renderAll();
+};
+
+window.clearMyData = () => {
+  if (!confirmClear) {
+    confirmClear = true;
+    clearTimeout(confirmClearTimer);
+    confirmClearTimer = setTimeout(() => {
+      confirmClear = false;
+      renderDrawer();
+    }, 4000);
+    renderDrawer();
+    return;
+  }
+  clearTimeout(confirmClearTimer);
+  confirmClear = false;
+  saveUndo("All data cleared");
+  state.histories.rmssd = [];
+  state.histories.sdnn = [];
+  state.checkedActionsByDate = {};
+  state.isSample = false;
+  lastImportMsg = "";
+  lastImportIsError = false;
+  saveState();
+  renderAll();
+};
+
+/* Inline 2-minute Breathing Guide */
+window.toggleBreathBox = () => {
+  breathOpen = !breathOpen;
+  if (!breathOpen) stopBreathTimer();
+  renderAll();
+};
+window.closeBreath = () => {
+  breathOpen = false;
+  stopBreathTimer();
+  renderAll();
+};
+function stopBreathTimer() {
+  clearInterval(breathInterval);
+  breathInterval = null;
+  breathRunning = false;
+  breathSec = 0;
+}
+function syncBreathVisuals() {
+  const c = document.getElementById("breathCircle");
+  const p = document.getElementById("breathPhase");
+  const s = document.getElementById("breathSub");
+  const btn = document.getElementById("breathStartBtn");
+  if (!c || !p) return;
+  if (btn) btn.textContent = breathRunning ? "Pause" : "Start";
+  const cycle = breathSec % 10;
+  if (cycle < 4) {
+    c.className = "breath-circle inhale";
+    p.textContent = "Inhale slowly…";
+    s.textContent = "4 seconds in through your nose";
+  } else {
+    c.className = "breath-circle exhale";
+    p.textContent = "Exhale slowly…";
+    s.textContent = "6 seconds out, soften your shoulders";
+  }
+}
+window.startStopBreath = () => {
+  if (breathRunning) { stopBreathTimer(); renderAll(); return; }
+  breathRunning = true;
+  breathSec = 0;
+  const step = () => {
+    const c = document.getElementById("breathCircle");
+    const p = document.getElementById("breathPhase");
+    const s = document.getElementById("breathSub");
+    const btn = document.getElementById("breathStartBtn");
+    if (!c || !p) return;
+    if (btn) btn.textContent = "Pause";
+    const cycle = breathSec % 10;
+    if (cycle === 0) {
+      c.className = "breath-circle inhale";
+      p.textContent = "Inhale slowly…";
+      s.textContent = "4 seconds in through your nose";
+    } else if (cycle === 4) {
+      c.className = "breath-circle exhale";
+      p.textContent = "Exhale slowly…";
+      s.textContent = "6 seconds out, soften your shoulders";
+    }
+    breathSec++;
+    if (breathSec >= 120) {
+      stopBreathTimer();
+      p.textContent = "Nice — 2 minutes complete";
+      s.textContent = "Your nervous system appreciates the reset.";
+      if (btn) btn.textContent = "Restart";
+    }
+  };
+  step();
+  breathInterval = setInterval(step, 1000);
+};
+
+/* =====================================================================
+   APPLE HEALTH XML, CSV & JSON IMPORT / EXPORT
+   ===================================================================== */
+function parseAppleDate(str) {
+  // Format: "2026-12-29 23:15:00 +0100"
+  const m = String(str || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\s*([+-]\d{2}):?(\d{2}))?/);
+  if (!m) return null;
+  const [, y, mo, d, h, mi, s = "00", tzH, tzM] = m;
+  const iso = tzH ? `${y}-${mo}-${d}T${h}:${mi}:${s}${tzH}:${tzM}` : `${y}-${mo}-${d}T${h}:${mi}:${s}`;
+  const ts = Date.parse(iso);
+  return Number.isFinite(ts) ? { ts, date: `${y}-${mo}-${d}`, hhmm: `${h}:${mi}`, hour: Number(h) } : null;
+}
+
+function mergeIntervals(intervals) {
+  if (!intervals.length) return [];
+  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);
+  const merged = [sorted[0].slice()];
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = merged[merged.length - 1];
+    if (sorted[i][0] <= prev[1]) {
+      prev[1] = Math.max(prev[1], sorted[i][1]);
+    } else {
+      merged.push(sorted[i].slice());
+    }
+  }
+  return merged;
+}
+
+function parseAppleHealthXML(txt) {
+  const byDate = {};
+  const ensure = date => {
+    if (!byDate[date]) {
+      byDate[date] = { hrvAll: [], hrvMorning: [], rhrAll: [], sleepIntervals: [], earliestBedTs: null, bedtime: "" };
+    }
+    return byDate[date];
+  };
+  const getAttr = (tag, name) => {
+    const re = new RegExp(`\\b${name}="([^"]*)"`);
+    const m = tag.match(re);
+    return m ? m[1] : "";
+  };
+
+  const recordRe = /<Record\b[^>]*>/g;
+  let match;
+  while ((match = recordRe.exec(txt)) !== null) {
+    const tag = match[0];
+    const type = getAttr(tag, "type");
+    if (type === "HKQuantityTypeIdentifierHeartRateVariabilitySDNN") {
+      const sd = parseAppleDate(getAttr(tag, "startDate"));
+      const val = parseFloat(getAttr(tag, "value"));
+      if (sd && Number.isFinite(val) && val >= 5 && val <= 300) {
+        const b = ensure(sd.date);
+        b.hrvAll.push(val);
+        if (sd.hour >= 22 || sd.hour <= 10) b.hrvMorning.push(val);
+      }
+    } else if (type === "HKQuantityTypeIdentifierRestingHeartRate") {
+      const sd = parseAppleDate(getAttr(tag, "startDate"));
+      const val = parseFloat(getAttr(tag, "value"));
+      if (sd && Number.isFinite(val) && val >= 30 && val <= 150) {
+        ensure(sd.date).rhrAll.push(val);
+      }
+    } else if (type === "HKCategoryTypeIdentifierSleepAnalysis") {
+      const val = getAttr(tag, "value");
+      // Count only actual asleep intervals (exclude InBed and Awake)
+      if (!/Asleep/i.test(val)) continue;
+      const sd = parseAppleDate(getAttr(tag, "startDate"));
+      const ed = parseAppleDate(getAttr(tag, "endDate"));
+      if (sd && ed && ed.ts > sd.ts && (ed.ts - sd.ts) <= 18 * 3600000) {
+        const wakeDate = ed.date;
+        const b = ensure(wakeDate);
+        b.sleepIntervals.push([sd.ts, ed.ts]);
+        if (b.earliestBedTs === null || sd.ts < b.earliestBedTs) {
+          b.earliestBedTs = sd.ts;
+          b.bedtime = sd.hhmm;
+        }
+      }
+    }
+  }
+
+  const out = [];
+  Object.keys(byDate).sort().forEach(date => {
+    if (!isValidDateStr(date)) return;
+    const b = byDate[date];
+    const hrvSrc = b.hrvMorning.length ? b.hrvMorning : b.hrvAll;
+    const hrv = hrvSrc.length ? Math.round(avg(hrvSrc)) : null;
+    const rhr = b.rhrAll.length ? Math.round(avg(b.rhrAll)) : null;
+    let sleepH = null;
+    if (b.sleepIntervals.length) {
+      const merged = mergeIntervals(b.sleepIntervals);
+      const totalMs = merged.reduce((sum, [s, e]) => sum + (e - s), 0);
+      const hrs = totalMs / 3600000;
+      if (hrs >= 0.5 && hrs <= 16) sleepH = Math.round(hrs * 100) / 100;
+    }
+    if (hrv != null || rhr != null || sleepH != null) {
+      out.push({
+        date,
+        sleepH,
+        hrv,
+        rhr,
+        bedtime: sleepH != null ? b.bedtime : "",
+        feeling: "okay",
+        drinks: 0
+      });
+    }
+  });
+  return out.slice(-90);
+}
+
+function splitCsvLine(line) {
+  const cols = [];
+  let cur = "", inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === "," && !inQuotes) {
+      cols.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  cols.push(cur.trim());
+  return cols;
+}
+
+window.exportCSV = () => {
+  const rows = activeHistory();
+  const hdr = ["date", "sleep_hours", "hrv", "rhr", "bedtime", "feeling", "drinks"];
+  const body = rows.map(r => [
+    r.date,
+    r.sleepH != null ? r.sleepH : "",
+    r.hrv != null ? r.hrv : "",
+    r.rhr != null ? r.rhr : "",
+    r.bedtime || "",
+    r.feeling,
+    r.drinks
+  ].join(","));
+  downloadBlob([hdr.join(","), ...body].join("\n"), `bioengine_${state.metricMode}_${todayISO(0)}.csv`, "text/csv");
+};
+
+window.exportJSON = () => {
+  downloadBlob(JSON.stringify(state, null, 2), `bioengine_backup_${todayISO(0)}.json`, "application/json");
+};
+
+function downloadBlob(content, name, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+window.handleFileImport = (file, inputEl) => {
+  if (!file) return;
+  const resetInput = () => { if (inputEl) inputEl.value = ""; };
+  const reader = new FileReader();
+  reader.onload = () => {
+    const txt = String(reader.result || "");
+    const fname = file.name.toLowerCase();
+    try {
+      if (fname.endsWith(".json") || txt.trim().startsWith("{")) {
+        const parsed = JSON.parse(txt);
+        if (!parsed || !parsed.histories || (!Array.isArray(parsed.histories.rmssd) && !Array.isArray(parsed.histories.sdnn))) {
+          throw new Error("File is not a valid BioEngine JSON backup.");
+        }
+        saveUndo("Imported JSON backup");
+        state = mergeImportedState(parsed);
+        lastImportMsg = `Restored backup (${state.histories.rmssd.length} RMSSD / ${state.histories.sdnn.length} SDNN days).`;
+        lastImportIsError = false;
+        saveState();
+        renderAll();
+      } else if (fname.endsWith(".xml") || txt.includes("HKQuantityTypeIdentifier") || txt.includes("HKCategoryTypeIdentifierSleepAnalysis")) {
+        const imported = parseAppleHealthXML(txt);
+        if (imported.length) {
+          saveUndo("Imported Apple Health XML");
+          state.metricMode = "sdnn";
+          state.device = "Apple Watch — Health App (SDNN)";
+          state.histories.sdnn = imported;
+          state.isSample = false;
+          const sleepDays = imported.filter(r => r.sleepH != null).length;
+          lastImportMsg = `Imported ${imported.length} day(s) into SDNN (${sleepDays} with sleep).`;
+          lastImportIsError = false;
+          saveState();
+          renderAll();
+        } else {
+          lastImportMsg = "No valid HRV, RHR, or sleep records found in XML.";
+          lastImportIsError = true;
+          renderDrawer();
+        }
+      } else {
+        const lines = txt.trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) throw new Error("CSV needs a header row and at least one data row.");
+        const hdr = splitCsvLine(lines[0]).map(s => s.toLowerCase());
+        const col = name => hdr.findIndex(h => h.includes(name));
+        const iDate = col("date"), iSleep = col("sleep"), iHrv = col("hrv"), iRhr = col("rhr"), iFeel = col("feel"), iDrink = col("drink"), iBed = col("bed");
+        if (iDate < 0) throw new Error("CSV must include a date column (YYYY-MM-DD).");
+        const byDate = new Map();
+        for (let i = 1; i < lines.length; i++) {
+          const c = splitCsvLine(lines[i]);
+          const dateVal = c[iDate];
+          if (!isValidDateStr(dateVal)) continue;
+          const clean = sanitizeRow({
+            date: dateVal,
+            sleepH: iSleep >= 0 ? c[iSleep] : null,
+            hrv: iHrv >= 0 ? c[iHrv] : null,
+            rhr: iRhr >= 0 ? c[iRhr] : null,
+            bedtime: iBed >= 0 ? c[iBed] : "",
+            feeling: iFeel >= 0 ? c[iFeel] : "okay",
+            drinks: iDrink >= 0 ? c[iDrink] : 0
+          });
+          if (clean) byDate.set(clean.date, clean);
+        }
+        const out = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+        if (out.length) {
+          saveUndo("Imported CSV");
+          state.histories[state.metricMode] = out;
+          state.isSample = false;
+          lastImportMsg = `Imported ${out.length} valid day(s) from CSV.`;
+          lastImportIsError = false;
+          saveState();
+          renderAll();
+        } else {
+          lastImportMsg = "No valid YYYY-MM-DD rows found in CSV.";
+          lastImportIsError = true;
+          renderDrawer();
+        }
+      }
+    } catch (err) {
+      lastImportMsg = err && err.message ? err.message : "Could not parse imported file.";
+      lastImportIsError = true;
+      renderDrawer();
+    }
+    resetInput();
+  };
+  reader.onerror = () => {
+    lastImportMsg = "Failed to read file.";
+    lastImportIsError = true;
+    renderDrawer();
+    resetInput();
+  };
+  reader.readAsText(file);
+};
+
+/* Drawer & Global Drag-and-Drop */
+const drawer = document.getElementById("drawer");
+const backdrop = document.getElementById("drawerBackdrop");
+const openDrawerBtn = document.getElementById("openDrawerBtn");
+const openDrawer = () => {
+  drawer.classList.add("open");
+  backdrop.classList.add("open");
+  openDrawerBtn.setAttribute("aria-expanded", "true");
+};
+const closeDrawer = () => {
+  drawer.classList.remove("open");
+  backdrop.classList.remove("open");
+  openDrawerBtn.setAttribute("aria-expanded", "false");
+  clearTimeout(confirmClearTimer);
+  if (confirmClear) {
+    confirmClear = false;
+    renderDrawer();
+  }
+};
+openDrawerBtn.addEventListener("click", openDrawer);
+document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+backdrop.addEventListener("click", closeDrawer);
+
+document.getElementById("samplePill").addEventListener("click", () => {
+  const acc = document.getElementById("accPresets");
+  acc.open = true;
+  acc.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+document.querySelectorAll(".goal-pill").forEach(btn => {
+  btn.addEventListener("click", () => { state.activeGoal = btn.dataset.goal; saveState(); renderAll(); });
+});
+
+document.getElementById("themeBtn").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState(); renderAll();
+});
+
+const gDrop = document.getElementById("globalDrop");
+window.addEventListener("dragover", e => { e.preventDefault(); gDrop.classList.add("show"); });
+window.addEventListener("dragleave", e => { if (e.relatedTarget === null) gDrop.classList.remove("show"); });
+window.addEventListener("drop", e => {
+  e.preventDefault();
+  gDrop.classList.remove("show");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    openDrawer();
+    handleFileImport(e.dataTransfer.files[0]);
+  }
+});
+
+/* Keyboard Shortcuts: 1-4 goals, T theme, L focus sleep, Esc close drawer */
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape" && drawer.classList.contains("open")) {
+    closeDrawer();
+    return;
+  }
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "1") { state.activeGoal = "sleep"; saveState(); renderAll(); }
+  else if (k === "2") { state.activeGoal = "recover"; saveState(); renderAll(); }
+  else if (k === "3") { state.activeGoal = "perform"; saveState(); renderAll(); }
+  else if (k === "4") { state.activeGoal = "calm"; saveState(); renderAll(); }
+  else if (k === "t") { state.theme = state.theme === "dark" ? "light" : "dark"; saveState(); renderAll(); }
+  else if (k === "l") {
+    const sl = document.getElementById("sleepSlider");
+    if (sl) sl.focus();
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>

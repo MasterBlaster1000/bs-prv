@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetix — Adaptive Mobility</title>
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM — Calm, Editorial, Ultra-Minimal
+       Zero external fonts, CDNs, or images. 100% offline-capable.
+       ===================================================================== */
+    :root {
+      --bg: #F6F7F3;
+      --surface: #FFFFFF;
+      --surface-tint: #EBF2F0;
+      --border: #E4E6E0;
+      --border-strong: #D0D4CB;
+      --ink: #1B211E;
+      --muted: #5C6560;
+      --primary: #1D5C53;
+      --primary-hover: #164841;
+      --primary-ink: #FFFFFF;
+      --accent: #C76D3B;
+      --accent-soft: rgba(199, 109, 59, 0.14);
+      --shadow-sm: 0 1px 2px rgba(27, 33, 30, 0.04);
+      --shadow-md: 0 10px 30px rgba(27, 33, 30, 0.06);
+      --shadow-lg: 0 20px 50px rgba(27, 33, 30, 0.14);
+      --radius-sm: 10px;
+      --radius: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #121514;
+      --surface: #1A1F1D;
+      --surface-tint: #1F2B28;
+      --border: #28302C;
+      --border-strong: #37423D;
+      --ink: #EDF1EE;
+      --muted: #9AA49F;
+      --primary: #4CA898;
+      --primary-hover: #5BB8A8;
+      --primary-ink: #0E1513;
+      --accent: #E08857;
+      --accent-soft: rgba(224, 136, 87, 0.18);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* =====================================================================
+       1. ULTRA-MINIMAL TOP BAR (56px, sticky, backdrop blur)
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(246, 247, 243, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar {
+      background: rgba(18, 21, 20, 0.86);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+      user-select: none;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--primary-ink);
+      display: grid;
+      place-items: center;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .top-pill:hover { background: var(--surface-tint); border-color: var(--border-strong); }
+
+    .top-dot {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface-tint);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .top-ghost {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .top-ghost:hover { color: var(--ink); background: var(--surface-tint); }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--surface-tint); color: var(--ink); }
+
+    /* =====================================================================
+       2. PRIMARY MINUTE-1 HOME VIEW (max-width 620px centered)
+       ===================================================================== */
+    .home {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 26px 16px 48px;
+    }
+
+    .hero-h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 4.2vw, 2.05rem);
+      font-weight: 720;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .why-toggle {
+      appearance: none;
+      border: 0;
+      background: none;
+      padding: 0;
+      margin-left: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .why-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--surface-tint);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      color: var(--ink);
+      line-height: 1.48;
+    }
+    .why-panel.open { display: block; animation: fadeUp 0.18s ease; }
+
+    .mini-gap-bar {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .mini-gap-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .bar-track {
+      height: 5px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* One-tap pill strips */
+    .strip-group {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 560;
+      padding: 0 14px;
+      min-height: 36px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--ink); }
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Single Elevated Session Card */
+    .session-card {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .card-summary {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-badge {
+      font-size: 0.72rem;
+      font-weight: 650;
+      color: var(--primary);
+      background: var(--surface-tint);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 650;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Move list */
+    .move-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .move-row {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s ease;
+    }
+    .move-row:last-child { border-bottom: 0; }
+    .move-main {
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      cursor: pointer;
+      min-height: 64px;
+    }
+    .move-main:hover { background: var(--surface-tint); }
+
+    .pose-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .move-title {
+      font-size: 0.94rem;
+      font-weight: 650;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .move-why {
+      font-size: 0.81rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .move-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .move-dur {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .swap-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .swap-btn:hover { background: var(--bg); color: var(--ink); border-color: var(--border); }
+
+    .move-peek {
+      display: none;
+      padding: 0 16px 12px 68px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .move-peek.open { display: flex; flex-wrap: wrap; }
+
+    /* Primary CTA inside card */
+    .card-cta-wrap {
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .cta-primary {
+      appearance: none;
+      border: 0;
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius);
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 1rem;
+      font-weight: 680;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+    .cta-primary:hover { background: var(--primary-hover); }
+    .cta-primary:active { transform: scale(0.99); }
+
+    /* Quiet Utility Strip */
+    .utility-strip {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .util-link {
+      appearance: none;
+      border: 0;
+      background: none;
+      padding: 4px 6px;
+      font-size: 0.8rem;
+      font-weight: 560;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .util-link:hover { color: var(--ink); background: var(--surface-tint); }
+    .util-link.active { color: var(--primary); font-weight: 650; }
+
+    /* =====================================================================
+       3. ZEN FULL-SCREEN GUIDED PLAYER
+       ===================================================================== */
+    .zen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .zen-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+
+    .zen-progress-track {
+      height: 4px;
+      background: var(--border);
+      width: 100%;
+    }
+    .zen-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.35s linear;
+    }
+
+    .zen-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+    }
+    .zen-count {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .zen-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      text-align: center;
+      max-width: 560px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .zen-ring-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+    .zen-ring-wrap svg {
+      position: absolute;
+      inset: 0;
+    }
+    .zen-timer {
+      font-size: 3.1rem;
+      font-weight: 720;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .zen-breath-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-top: 6px;
+    }
+
+    .side-pill {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .zen-title {
+      font-size: clamp(1.3rem, 3.5vw, 1.7rem);
+      font-weight: 720;
+      letter-spacing: -0.02em;
+      margin: 4px 0 6px;
+    }
+    .zen-cue {
+      font-size: 0.98rem;
+      color: var(--muted);
+      max-width: 440px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .zen-hr-pill {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 650;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .zen-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px 20px 30px;
+    }
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      height: 48px;
+      min-width: 48px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .ctrl-btn:hover { background: var(--surface-tint); border-color: var(--border-strong); }
+    .ctrl-play {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--primary);
+      color: var(--primary-ink);
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.14s ease, transform 0.08s ease;
+    }
+    .ctrl-play:hover { background: var(--primary-hover); }
+    .ctrl-play:active { transform: scale(0.95); }
+
+    /* =====================================================================
+       4. 2-SECOND POST-SESSION CHECK-IN
+       ===================================================================== */
+    .done-stage {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      text-align: center;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .done-stage.open { display: flex; animation: fadeUp 0.25s ease; }
+
+    .feel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin: 22px 0 16px;
+    }
+    .feel-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      min-height: 54px;
+      padding: 10px 8px;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .feel-btn:hover {
+      background: var(--surface-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* =====================================================================
+       5. SLIDE-OVER DRAWERS (Progress & Science)
+       ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(18, 21, 20, 0.42);
+      display: none;
+      justify-content: flex-end;
+      backdrop-filter: blur(2px);
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(460px, 100vw);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      animation: slideIn 0.22s ease;
+    }
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .d-section-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .sweet-bar-row {
+      margin-bottom: 10px;
+    }
+    .sweet-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.25rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); }
+
+    /* iOS-style toggles */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .toggle-row:last-child { border-bottom: 0; }
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 99px;
+      transition: 0.18s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.18s ease;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+
+    /* Science Q&A cards */
+    .qa-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .qa-q {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .qa-a {
+      font-size: 0.86rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .qa-cite {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .history-item:last-child { border-bottom: 0; }
+
+    .btn-outline {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-outline:hover { background: var(--surface-tint); border-color: var(--primary); }
+
+    /* Safety Popover */
+    .popover-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(18, 21, 20, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .popover-backdrop.open { display: flex; }
+    .popover-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+    .toast.show { display: block; animation: fadeUp 0.18s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .home { padding: 18px 12px 40px; }
+      .move-peek { padding-left: 16px; }
+      .feel-grid { grid-template-columns: 1fr; }
+      .mini-gap-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================= 1. ULTRA-MINIMAL TOP BAR ========================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8.5" opacity="0.35"/>
+          <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <span>Kinetix</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="top-pill" id="openProgressBtn" aria-label="Open Progress and Preferences">
+        <span>Progress</span>
+        <span class="top-dot tabular" id="topWeekMins">0m</span>
+      </button>
+      <button class="top-ghost" id="openScienceBtn" aria-label="Open Science">Science</button>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle Light/Dark Mode" title="Toggle theme">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================= 2. PRIMARY MINUTE-1 HOME VIEW ========================= -->
+  <main class="home">
+    <h1 class="hero-h1" id="heroH1">Wake up tight joints in 5 minutes</h1>
+    <p class="hero-sub">
+      <span id="heroSub">Gentle moves to loosen up without pushing hard.</span>
+      <button class="why-toggle" id="whyToggleBtn" type="button">Why this?</button>
+    </p>
+    <div class="why-panel" id="whyPanel">
+      <div id="whyText"></div>
+      <div class="mini-gap-bar" id="miniGapBar"></div>
+    </div>
+
+    <!-- One-tap Area & Goal strips -->
+    <div class="strip-group">
+      <div class="pill-row" id="areaRow" role="tablist" aria-label="Body area"></div>
+      <div class="pill-row" id="goalRow" role="tablist" aria-label="Goal or feel"></div>
+    </div>
+
+    <!-- Single Elevated Session Card -->
+    <section class="session-card" aria-label="Today's mobility session">
+      <div class="card-top">
+        <div class="card-summary" id="cardSummary">4 moves · Stretch &amp; breath</div>
+        <div class="seg-control" id="durControl" role="group" aria-label="Session duration">
+          <button class="seg-btn" data-dur="3">3 min</button>
+          <button class="seg-btn active" data-dur="5">5 min</button>
+          <button class="seg-btn" data-dur="10">10 min</button>
+        </div>
+      </div>
+
+      <div class="move-list" id="moveList"></div>
+
+      <div class="card-cta-wrap">
+        <button class="cta-primary" id="startBtn">
+          <span id="startBtnText">Start 5 min session →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Quiet Utility Strip -->
+    <div class="utility-strip">
+      <button class="util-link" id="quickSeatedBtn" type="button">Seated only</button>
+      <span>·</span>
+      <button class="util-link" id="reshuffleBtn" type="button">↻ Reshuffle</button>
+      <span>·</span>
+      <button class="util-link" id="safetyOpenBtn" type="button">Sharp pain? Stop &amp; read</button>
+    </div>
+  </main>
+
+  <!-- ========================= 3. ZEN FULL-SCREEN PLAYER ========================= -->
+  <div class="zen-overlay" id="zenOverlay" role="dialog" aria-modal="true" aria-label="Guided Mobility Session">
+    <div class="zen-progress-track"><div class="zen-progress-fill" id="zenProgressFill"></div></div>
+
+    <div class="zen-top">
+      <span class="zen-count tabular" id="zenCount">Move 1 of 4</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="icon-btn" id="zenMuteBtn" aria-label="Mute/Unmute Audio" title="Mute (M)">
+          <svg id="zenMuteIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button class="top-ghost" id="zenExitBtn">Exit</button>
+      </div>
+    </div>
+
+    <!-- Active Move Stage -->
+    <div class="zen-center" id="zenActiveStage">
+      <div class="zen-ring-wrap">
+        <svg viewBox="0 0 220 220" width="220" height="220" aria-hidden="true">
+          <circle cx="110" cy="110" r="96" fill="none" stroke="var(--border)" stroke-width="6"/>
+          <circle id="zenBreathCircle" cx="110" cy="110" r="72" fill="var(--surface-tint)" stroke="var(--primary)" stroke-width="2" style="transition: r 0.9s ease-in-out;"/>
+          <circle id="zenTimerArc" cx="110" cy="110" r="96" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="0" transform="rotate(-90 110 110)"/>
+        </svg>
+        <div style="position:relative; z-index:2; text-align:center;">
+          <div class="zen-timer tabular" id="zenTimer">0:45</div>
+          <div class="zen-breath-label" id="zenBreathLabel">Ready</div>
+        </div>
+      </div>
+
+      <span class="side-pill" id="zenSidePill" style="display:none;">LEFT SIDE</span>
+      <div id="zenPoseSvg" style="margin:4px 0;"></div>
+      <h2 class="zen-title" id="zenTitle">Exercise Name</h2>
+      <p class="zen-cue" id="zenCue">Plain cue goes here.</p>
+      <div class="zen-hr-pill tabular" id="zenHrPill" style="display:none;">♥ -- bpm</div>
+      <div id="zenHrNote" style="font-size:0.8rem; color:var(--accent); margin-top:4px; display:none;">Heart rate slightly high—take two longer exhales.</div>
+    </div>
+
+    <!-- 2-Second Post-Session Check-In -->
+    <div class="done-stage" id="zenDoneStage">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style="margin-bottom:14px;">
+        <circle cx="32" cy="32" r="30" fill="var(--surface-tint)" stroke="var(--primary)" stroke-width="3"/>
+        <path d="M20 33l8 8 16-18" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h2 style="font-size:1.6rem; margin-bottom:6px;" id="doneHeadline">Done — 5 minutes logged.</h2>
+      <p style="color:var(--muted); margin:0;">How does your body feel?</p>
+      <div class="feel-grid">
+        <button class="feel-btn" data-feel="looser">Feels looser</button>
+        <button class="feel-btn" data-feel="right">Just right</button>
+        <button class="feel-btn" data-feel="tight">Still tight</button>
+      </div>
+      <button class="util-link" id="toggleNoteBtn" type="button">+ Add quick note / ROM check</button>
+      <div id="noteWrap" style="display:none; width:100%; margin-top:10px;">
+        <input type="text" id="doneNoteInput" placeholder="e.g. closer to toes today" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface);" />
+      </div>
+    </div>
+
+    <div class="zen-controls" id="zenControls">
+      <button class="ctrl-btn" id="zenPrevBtn" aria-label="Previous move">←</button>
+      <button class="ctrl-play" id="zenPlayBtn" aria-label="Pause or resume">
+        <svg id="zenPlayIcon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <button class="ctrl-btn tabular" id="zenPlus30Btn">+30s</button>
+      <button class="ctrl-btn" id="zenNextBtn" aria-label="Next move">→</button>
+    </div>
+  </div>
+
+  <!-- ========================= 5. PROGRESS & PREFERENCES DRAWER ========================= -->
+  <div class="drawer-backdrop" id="progressBackdrop">
+    <aside class="drawer" aria-label="Progress and Preferences">
+      <div class="drawer-header">
+        <h2 style="font-size:1.1rem; margin:0;">Progress &amp; Preferences</h2>
+        <button class="icon-btn" id="closeProgressBtn" aria-label="Close drawer">✕</button>
+      </div>
+      <div class="drawer-body">
+        <!-- Section A: Weekly Sweet Spot -->
+        <section>
+          <div class="d-section-title">Weekly Sweet Spot (10 min / area)</div>
+          <p style="font-size:0.8rem; color:var(--muted); margin:0 0 12px;">After ~10 min/week per muscle, extra stretching adds little extra flexibility (Ingram et al., 2025).</p>
+          <div id="sweetBars"></div>
+          <div class="stat-trio">
+            <div class="stat-box"><div class="stat-num" id="statStreak">0</div><div class="stat-lbl">Day streak</div></div>
+            <div class="stat-box"><div class="stat-num" id="statSessions">0</div><div class="stat-lbl">This week</div></div>
+            <div class="stat-box"><div class="stat-num" id="statMinutes">0</div><div class="stat-lbl">Total min</div></div>
+          </div>
+        </section>
+
+        <!-- Section B: Quick Personalization -->
+        <section>
+          <div class="d-section-title">How are you feeling today?</div>
+          <div class="pill-row" style="flex-wrap:wrap;" id="checkInPills"></div>
+        </section>
+
+        <section>
+          <div class="d-section-title">Preferences &amp; Comfort</div>
+          <div id="prefToggles"></div>
+        </section>
+
+        <!-- Section C: History -->
+        <section>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="d-section-title" style="margin:0;">Recent Sessions</span>
+            <button class="util-link" id="loadSampleBtn" type="button" style="color:var(--primary);">Load sample week</button>
+          </div>
+          <div id="historyList"></div>
+        </section>
+
+        <!-- Section D: Devices, Sync & Backup -->
+        <section>
+          <div class="d-section-title">Devices, Sync &amp; Data Backup</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn-outline" id="bleBtn">Connect Heart-Rate Monitor (BLE)</button>
+            <div id="bleStatus" style="font-size:0.78rem; color:var(--muted);"></div>
+            <label class="btn-outline" style="cursor:pointer; justify-content:center;">
+              Import wearable / backup (CSV or JSON)
+              <input type="file" id="importInput" accept=".csv,.json" style="display:none;" />
+            </label>
+            <div id="importStatus" style="font-size:0.78rem; color:var(--primary);"></div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-outline" id="exportJsonBtn" style="flex:1; justify-content:center;">Export JSON</button>
+              <button class="btn-outline" id="exportCsvBtn" style="flex:1; justify-content:center;">Export CSV</button>
+            </div>
+            <button class="btn-outline" id="resetBtn" style="justify-content:center; color:var(--accent);">Reset all data</button>
+            <div id="deviceCaps" style="font-size:0.74rem; color:var(--muted); margin-top:4px;"></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================= 6. PLAIN-LANGUAGE SCIENCE DRAWER ========================= -->
+  <div class="drawer-backdrop" id="scienceBackdrop">
+    <aside class="drawer" aria-label="Plain-Language Science">
+      <div class="drawer-header">
+        <h2 style="font-size:1.1rem; margin:0;">Plain-Language Science</h2>
+        <button class="icon-btn" id="closeScienceBtn" aria-label="Close drawer">✕</button>
+      </div>
+      <div class="drawer-body" style="gap:16px;">
+        <div class="qa-card">
+          <div class="qa-q">How much stretching do I actually need?</div>
+          <div class="qa-a">About <strong>4 minutes per session</strong> and <strong>10 minutes per muscle per week</strong>. More than that adds little extra flexibility, and beginners or stiffer folks see the biggest gains.</div>
+          <!-- Diminishing returns curve SVG -->
+          <svg viewBox="0 0 360 110" width="100%" style="margin-top:10px; display:block;" aria-label="Diminishing returns curve">
+            <line x1="28" y1="88" x2="340" y2="88" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <line x1="28" y1="16" x2="28" y2="88" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <path d="M 28 88 Q 110 24, 184 22 T 340 18" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="184" y1="22" x2="184" y2="88" stroke="var(--accent)" stroke-dasharray="4,3" stroke-width="1.5"/>
+            <circle cx="184" cy="22" r="4.5" fill="var(--accent)"/>
+            <text x="184" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--accent)">10 min sweet spot</text>
+            <text x="28" y="102" font-size="9" fill="var(--muted)">0m</text>
+            <text x="90" y="102" font-size="9" fill="var(--muted)">4m</text>
+            <text x="176" y="102" font-size="9" font-weight="700" fill="var(--ink)">10m</text>
+            <text x="318" y="102" font-size="9" fill="var(--muted)">20m/wk</text>
+          </svg>
+          <div class="qa-cite">Ingram et al. (2025), <em>Sports Medicine</em> 55(3):597–617 (189 studies, n=6,654; acute g = 0.63 [0.52–0.75], chronic g = 0.96 [0.84–1.09]).</div>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">Does stretching prevent injuries, fix posture, or speed up soreness recovery?</div>
+          <div class="qa-a">Honestly, <strong>no</strong> as a standalone fix. A 2025 expert panel concluded stretching reliably boosts flexibility and lowers muscle stiffness (which isn't always desirable), and may help blood-vessel health—but doesn't fix posture, prevent all injuries, or meaningfully speed post-workout recovery.</div>
+          <div class="qa-cite">Warneke et al. (2025), <em>J Sport Health Sci</em> 14:101067 (Delphi consensus, 20 experts, ≥80% agreement).</div>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">Should I stretch before lifting or running?</div>
+          <div class="qa-a">Keep static holds <strong>under 60 seconds per muscle</strong>, or stick to active dynamic moves. Longer pre-workout static holds can temporarily dip max strength and power.</div>
+          <div class="qa-cite">Kay &amp; Blazevich (2012), <em>Med Sci Sports Exerc</em> 44(1):154–164 &amp; Warneke et al. (2025).</div>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">What works best for a stiff or aching lower back?</div>
+          <div class="qa-a"><strong>Pilates and yoga</strong> consistently beat passive stretching alone. In a massive comparison of 118 trials, Pilates ranked #1 for lowering chronic back pain (93% probability) and disability (98%).</div>
+          <div class="qa-cite">Fernández-Rodríguez et al. (2022), <em>JOSPT</em> 52(8):505–521 (118 RCTs, n=9,710) &amp; Wieland et al. (2022), <em>Cochrane</em> CD010671.pub3 (21 RCTs, n=2,223).</div>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">Can strength training improve flexibility too?</div>
+          <div class="qa-a"><strong>Yes—just about as well as stretching</strong> when moved through a full controlled range, plus it builds strength at the same time.</div>
+          <div class="qa-cite">Afonso et al. (2021), <em>Healthcare</em> 9(4):427 (11 studies, n=452; ES = −0.22, p = 0.206).</div>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">Why does Kinetix cue long slow exhales?</div>
+          <div class="qa-a"><strong>5 minutes of cyclic sighing</strong> (double inhale, long slow exhale) lowers anxiety and improves mood, with benefits building day after day.</div>
+          <div class="qa-cite">Balban et al. (2023), <em>Cell Reports Medicine</em> 4(1):100895.</div>
+        </div>
+
+        <!-- Global Context -->
+        <div class="stat-trio" style="margin-top:0;">
+          <div class="stat-box"><div class="stat-num">619M</div><div class="stat-lbl">LBP 2020 (843M 2050)</div></div>
+          <div class="stat-box"><div class="stat-num">31%</div><div class="stat-lbl">Inactive adults (~1.8B)</div></div>
+          <div class="stat-box"><div class="stat-num">150–300</div><div class="stat-lbl">WHO mod. min/wk</div></div>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">ACSM 2026 Top Trends</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <span class="mode-badge">#1 Wearables</span>
+            <span class="mode-badge">#2 Older Adults</span>
+            <span class="mode-badge">#4 Mobile Apps</span>
+            <span class="mode-badge">#5 Balance/Flow/Core</span>
+            <span class="mode-badge">#6 Mental Health</span>
+            <span class="mode-badge">#8 Data-Driven Tech</span>
+            <span class="mode-badge">#10 Functional Fitness</span>
+          </div>
+          <div class="qa-a" style="font-style:italic; font-size:0.82rem; color:var(--muted);">"The key is translating complex numbers into clear, actionable guidance." — Cayla R. McAvoy, PhD</div>
+        </div>
+
+        <details style="font-size:0.8rem; color:var(--muted);">
+          <summary style="cursor:pointer; font-weight:650; color:var(--ink);">Verified Reference List (10 sources)</summary>
+          <ol style="padding-left:18px; margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+            <li>Ingram LA et al. (2025). <em>Sports Med</em> 55(3):597–617. 10 min/wk plateau.</li>
+            <li>Warneke K et al. (2025). <em>J Sport Health Sci</em> 14:101067. Delphi consensus.</li>
+            <li>Kay AD &amp; Blazevich AJ (2012). <em>Med Sci Sports Exerc</em> 44(1):154–164. &lt;60s pre-workout.</li>
+            <li>Fernández-Rodríguez R et al. (2022). <em>JOSPT</em> 52(8):505–521. Pilates #1 LBP.</li>
+            <li>Wieland LS et al. (2022). <em>Cochrane</em> CD010671.pub3. Yoga for LBP.</li>
+            <li>Afonso J et al. (2021). <em>Healthcare</em> 9(4):427. Strength-ROM ≈ stretching.</li>
+            <li>Balban MY et al. (2023). <em>Cell Rep Med</em> 4(1):100895. Cyclic sighing.</li>
+            <li>GBD 2021 LBP Collaborators (2023). <em>Lancet Rheumatol</em>. 619M → 843M.</li>
+            <li>Strain T et al. (2024). <em>Lancet Glob Health</em>. 31% inactive (~1.8B).</li>
+            <li>WHO (2020) Guidelines &amp; ACSM (2025/2026) Worldwide Fitness Trends.</li>
+          </ol>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Safety Popover -->
+  <div class="popover-backdrop" id="safetyBackdrop">
+    <div class="popover-card">
+      <h3 style="margin:0 0 8px;">Listen to your body</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin:0 0 16px; line-height:1.5;">
+        Stop immediately if you feel sharp, pinching, shooting, or radiating pain, numbness, tingling, or swelling. A productive stretch feels like a steady <strong>6/10 pull</strong>—never pain. Consult a doctor or physiotherapist after an acute injury.
+      </p>
+      <button class="cta-primary" id="safetyCloseBtn" style="min-height:42px; font-size:0.9rem;">Got it</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================= VANILLA JS ENGINE ========================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORE_KEY = 'kinetix_v2_state';
+
+      function escHtml(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, ch => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[ch]));
+      }
+
+      /* -------------------------------------------------------------------
+         1. EXERCISE LIBRARY (32 practical moves, all regions & modalities)
+         ------------------------------------------------------------------- */
+      const LIBRARY = [
+        // Neck & Shoulders (8)
+        { id: 'nk_chin', name: 'Chin Tuck Glide', region: 'neck', modality: 'Dynamic', bilateral: false, seated: true, floor: false, defaultSec: 45, contexts: ['desk', 'stiff', 'pre'], why: 'Eases forward-head neck tension', cue: 'Slide chin straight back like making a double chin, hold 2 seconds.', pose: 'neck' },
+        { id: 'nk_chest', name: 'Seated Chest Opener', region: 'neck', modality: 'Stretch', bilateral: false, seated: true, floor: false, defaultSec: 45, contexts: ['desk', 'stiff', 'wind'], why: 'Opens tight front shoulders', cue: 'Clasp hands behind you and lift your chest while breathing calmly.', pose: 'shoulder' },
+        { id: 'nk_needle', name: 'Thread the Needle', region: 'neck', modality: 'Yoga', bilateral: true, seated: false, floor: true, defaultSec: 40, contexts: ['stiff', 'wind', 'core'], why: 'Unwinds upper back and shoulders', cue: 'Slide one arm under your chest and rest your cheek softly down.', pose: 'twist' },
+        { id: 'nk_eagle', name: 'Seated Eagle Arms', region: 'neck', modality: 'Yoga', bilateral: true, seated: true, floor: false, defaultSec: 35, contexts: ['desk', 'wind', 'stiff'], why: 'Releases between shoulder blades', cue: 'Cross elbows in front and gently lift fingertips while relaxing your jaw.', pose: 'shoulder' },
+        { id: 'nk_levator', name: 'Side Neck Tilt', region: 'neck', modality: 'Stretch', bilateral: true, seated: true, floor: false, defaultSec: 30, contexts: ['desk', 'wind', 'stiff'], why: 'Softens upper trap tightness', cue: 'Drop one ear toward your shoulder—no pulling with the hand.', pose: 'neck' },
+        { id: 'nk_slides', name: 'Air Scapular Slides', region: 'neck', modality: 'Strength-ROM', bilateral: false, seated: true, floor: false, defaultSec: 45, contexts: ['pre', 'desk', 'core'], why: 'Wakes up upper-back support', cue: 'Slide bent elbows slowly up and down beside you, keeping ribs tucked.', pose: 'shoulder' },
+        { id: 'nk_roll', name: 'Half-Circle Neck Rolls', region: 'neck', modality: 'Dynamic', bilateral: false, seated: true, floor: false, defaultSec: 45, contexts: ['desk', 'stiff', 'pre'], why: 'Lubricates stiff neck joints', cue: 'Trace a slow semicircle from shoulder to shoulder across your chest.', pose: 'neck' },
+        { id: 'nk_cross', name: 'Cross-Body Shoulder Hold', region: 'neck', modality: 'Stretch', bilateral: true, seated: true, floor: false, defaultSec: 30, contexts: ['desk', 'stiff', 'wind'], why: 'Eases back-of-shoulder tightness', cue: 'Draw one straight arm softly across your chest below your chin.', pose: 'shoulder' },
+
+        // Back & Spine (8)
+        { id: 'bk_catcow', name: 'Cat-Cow Roll', region: 'back', modality: 'Dynamic', bilateral: false, seated: true, floor: false, defaultSec: 50, contexts: ['stiff', 'pre', 'core', 'desk'], why: 'Mobilizes every spine segment', cue: 'Inhale to lift your chest, exhale to gently round your upper back.', pose: 'spine' },
+        { id: 'bk_twist', name: 'Seated Spinal Twist', region: 'back', modality: 'Yoga', bilateral: true, seated: true, floor: false, defaultSec: 35, contexts: ['desk', 'wind', 'stiff', 'core'], why: 'Unwinds mid-back stiffness', cue: 'Sit tall and turn your ribs gently toward the back of the chair.', pose: 'twist' },
+        { id: 'bk_openbook', name: 'Open Book Rotation', region: 'back', modality: 'Dynamic', bilateral: true, seated: false, floor: true, defaultSec: 40, contexts: ['stiff', 'pre', 'core'], why: 'Opens chest and mid-back', cue: 'Lie on your side, knees stacked, and sweep your top arm open.', pose: 'twist' },
+        { id: 'bk_deadbug', name: 'Dead Bug', region: 'back', modality: 'Pilates', bilateral: false, seated: false, floor: true, defaultSec: 60, contexts: ['core', 'pre', 'stiff'], why: 'Builds calm lower-back support', cue: 'Press low back gently down and slowly extend opposite arm and leg.', pose: 'core' },
+        { id: 'bk_birddog', name: 'Bird-Dog Reach', region: 'back', modality: 'Pilates', bilateral: true, seated: false, floor: true, defaultSec: 35, contexts: ['core', 'pre'], why: 'Steadies spine and glutes', cue: 'Reach heel back and fingertips forward without arching your low back.', pose: 'core' },
+        { id: 'bk_child', name: "Child's Pose Side Reach", region: 'back', modality: 'Yoga', bilateral: true, seated: false, floor: true, defaultSec: 40, contexts: ['wind', 'stiff'], why: 'Lengthens side ribs and back', cue: 'Walk hands gently to one side and breathe into your outer ribs.', pose: 'spine' },
+        { id: 'bk_sphinx', name: 'Gentle Sphinx Lift', region: 'back', modality: 'Yoga', bilateral: false, seated: false, floor: true, defaultSec: 50, contexts: ['stiff', 'desk', 'wind'], why: 'Counteracts hours of sitting', cue: 'Rest on forearms and lift your heart gently forward without pinching.', pose: 'spine' },
+        { id: 'bk_thext', name: 'Seated Back Extension', region: 'back', modality: 'Dynamic', bilateral: false, seated: true, floor: false, defaultSec: 45, contexts: ['desk', 'stiff', 'pre'], why: 'Resets rounded desk posture', cue: 'Hands behind head, lift your breastbone slightly toward the ceiling.', pose: 'spine' },
+
+        // Hips (8)
+        { id: 'hp_9090', name: '90/90 Hip Switch', region: 'hips', modality: 'Dynamic', bilateral: false, seated: false, floor: true, defaultSec: 60, contexts: ['stiff', 'pre', 'core'], why: 'Opens inner and outer hips', cue: 'Sit tall with knees bent and gently rock both knees side to side.', pose: 'hip' },
+        { id: 'hp_kneel', name: 'Half-Kneeling Hip Flexor', region: 'hips', modality: 'Stretch', bilateral: true, seated: false, floor: true, defaultSec: 40, contexts: ['stiff', 'desk', 'wind'], why: 'Opens tight front hips', cue: 'Step gently forward and tuck your tailbone. Aim for a 6/10 stretch.', pose: 'hip' },
+        { id: 'hp_fig4', name: 'Seated Figure-4 Glute', region: 'hips', modality: 'Stretch', bilateral: true, seated: true, floor: false, defaultSec: 40, contexts: ['desk', 'stiff', 'wind'], why: 'Releases deep glute tension', cue: 'Cross ankle over opposite knee and lean forward with a tall spine.', pose: 'hip' },
+        { id: 'hp_cossack', name: 'Side-Shift Lunge', region: 'hips', modality: 'Strength-ROM', bilateral: false, seated: false, floor: false, defaultSec: 55, contexts: ['pre', 'stiff', 'core'], why: 'Strength through wide hips', cue: 'Take a wide stance and shift smoothly left to right, heels down.', pose: 'hip' },
+        { id: 'hp_bridge', name: 'Glute Bridge Hold', region: 'hips', modality: 'Pilates', bilateral: false, seated: false, floor: false, defaultSec: 55, contexts: ['core', 'pre', 'stiff'], why: 'Wakes glutes, protects back', cue: 'Squeeze glutes to lift hips slowly and pause smoothly at the top.', pose: 'core' },
+        { id: 'hp_squat', name: 'Supported Deep Squat', region: 'hips', modality: 'Strength-ROM', bilateral: false, seated: false, floor: false, defaultSec: 50, contexts: ['stiff', 'pre'], why: 'Restores natural hip depth', cue: 'Hold a doorway or chair, sink comfortably low, and rock softly.', pose: 'hip' },
+        { id: 'hp_march', name: 'Seated Hip March & Open', region: 'hips', modality: 'Dynamic', bilateral: true, seated: true, floor: false, defaultSec: 35, contexts: ['desk', 'pre', 'stiff'], why: 'Wakes stiff desk hips', cue: 'Lift one knee, circle it gently outward, and set down smoothly.', pose: 'hip' },
+        { id: 'hp_bfly', name: 'Supine Butterfly Rest', region: 'hips', modality: 'Yoga', bilateral: false, seated: false, floor: true, defaultSec: 60, contexts: ['wind', 'stiff'], why: 'Relaxes inner thighs gently', cue: 'Soles together on your back, let knees soften wide with long exhales.', pose: 'hip' },
+
+        // Legs & Ankles (6)
+        { id: 'lg_ankle', name: 'Ankle Knee-to-Wall Rock', region: 'legs', modality: 'Dynamic', bilateral: true, seated: true, floor: false, defaultSec: 35, contexts: ['pre', 'stiff', 'desk'], why: 'Frees stiff ankles quickly', cue: 'Drive knee gently forward over your toes while keeping heel planted.', pose: 'leg' },
+        { id: 'lg_ham', name: 'Seated Hamstring Hinge', region: 'legs', modality: 'Stretch', bilateral: true, seated: true, floor: false, defaultSec: 40, contexts: ['desk', 'stiff', 'wind'], why: 'Lengthens tight back thighs', cue: 'Extend one heel forward and hinge chest gently with a flat back.', pose: 'leg' },
+        { id: 'lg_quad', name: 'Standing Quad Reach', region: 'legs', modality: 'Stretch', bilateral: true, seated: false, floor: false, defaultSec: 35, contexts: ['stiff', 'pre'], why: 'Eases tight front thighs', cue: 'Hold a wall, draw heel toward glute, and keep knees side by side.', pose: 'leg' },
+        { id: 'lg_calf', name: 'Split-Stance Calf Stretch', region: 'legs', modality: 'Stretch', bilateral: true, seated: false, floor: false, defaultSec: 35, contexts: ['stiff', 'wind'], why: 'Releases tight lower calves', cue: 'Press back heel firmly into the floor with toes facing forward.', pose: 'leg' },
+        { id: 'lg_ecc', name: 'Slow Eccentric Heel Lower', region: 'legs', modality: 'Strength-ROM', bilateral: false, seated: false, floor: false, defaultSec: 50, contexts: ['pre', 'core', 'stiff'], why: 'Builds strong flexible ankles', cue: 'Rise onto toes and take 3 slow seconds lowering heels to the floor.', pose: 'leg' },
+        { id: 'lg_ddog', name: 'Downward Dog Pedal', region: 'legs', modality: 'Yoga', bilateral: false, seated: false, floor: true, defaultSec: 50, contexts: ['stiff', 'pre', 'wind'], why: 'Warms calves and hamstrings', cue: 'Press palms away and softly pedal one heel down at a time.', pose: 'leg' },
+
+        // Breathwork (2)
+        { id: 'br_cyclic', name: 'Cyclic Sighing Reset', region: 'breath', modality: 'Breath', bilateral: false, seated: true, floor: false, defaultSec: 60, contexts: ['wind', 'desk', 'stiff'], why: 'Calms nervous system fast', cue: 'Double inhale through nose, then one long, slow sigh out.', pose: 'breath' },
+        { id: 'br_coh', name: 'Coherent Slow Breathing', region: 'breath', modality: 'Breath', bilateral: false, seated: true, floor: false, defaultSec: 60, contexts: ['wind', 'core', 'stiff', 'desk'], why: 'Steadies heart rate & focus', cue: 'Breathe in gently for 4 seconds, exhale effortlessly for 6 seconds.', pose: 'breath' }
+      ];
+
+      const AREAS = [
+        { id: 'all', label: 'All over' },
+        { id: 'neck', label: 'Neck & shoulders' },
+        { id: 'back', label: 'Back' },
+        { id: 'hips', label: 'Hips & legs' },
+        { id: 'desk', label: 'Desk break' }
+      ];
+
+      const GOALS = [
+        { id: 'stiff', label: 'Loosen up' },
+        { id: 'pre', label: 'Pre-workout' },
+        { id: 'core', label: 'Core & back' },
+        { id: 'wind', label: 'Wind down' }
+      ];
+
+      const CHECKIN_FLAGS = [
+        { id: 'sleptPoorly', label: 'Slept poorly' },
+        { id: 'highStress', label: 'High stress' },
+        { id: 'sore', label: 'Sore from training' },
+        { id: 'lowEnergy', label: 'Low energy' }
+      ];
+
+      const PREF_DEFS = [
+        { key: 'seatedOnly', label: 'Seated / desk only' },
+        { key: 'noFloor', label: 'Avoid floor & kneeling' },
+        { key: 'includePilates', label: 'Include Pilates & core' },
+        { key: 'includeYoga', label: 'Include Yoga flows' },
+        { key: 'includeStrengthROM', label: 'Include strength-through-ROM' },
+        { key: 'voiceCues', label: 'Voice cues' },
+        { key: 'softChimes', label: 'Soft chimes' },
+        { key: 'warmupBreath', label: 'Include gentle warm-up breath' }
+      ];
+
+      /* -------------------------------------------------------------------
+         2. STATE & PERSISTENCE
+         ------------------------------------------------------------------- */
+      function defaultGoalForTime() {
+        const h = new Date().getHours();
+        if (h >= 19 || h < 5) return 'wind';
+        return 'stiff';
+      }
+
+      function defaultAreaForTime() {
+        const h = new Date().getHours();
+        if (h >= 11 && h < 17) return 'desk';
+        return 'all';
+      }
+
+      function defaultState() {
+        return {
+          theme: 'light',
+          area: defaultAreaForTime(),
+          goal: defaultGoalForTime(),
+          duration: 5,
+          prefs: {
+            seatedOnly: false,
+            noFloor: false,
+            includePilates: true,
+            includeYoga: true,
+            includeStrengthROM: true,
+            voiceCues: true,
+            softChimes: true,
+            warmupBreath: true
+          },
+          flags: {
+            sleptPoorly: false,
+            highStress: false,
+            sore: false,
+            lowEnergy: false
+          },
+          wearable: { hrv: null, rhr: null, sleep: null },
+          history: []
+        };
+      }
+
+      function mergeState(parsed) {
+        const base = defaultState();
+        if (!parsed || typeof parsed !== 'object') return base;
+        const cleanHistory = Array.isArray(parsed.history)
+          ? parsed.history.filter(h => h && typeof h === 'object' && typeof h.date === 'string')
+          : base.history;
+        return Object.assign(base, parsed, {
+          prefs: Object.assign(base.prefs, parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : {}),
+          flags: Object.assign(base.flags, parsed.flags && typeof parsed.flags === 'object' ? parsed.flags : {}),
+          wearable: Object.assign(base.wearable, parsed.wearable && typeof parsed.wearable === 'object' ? parsed.wearable : {}),
+          history: cleanHistory
+        });
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) return mergeState(JSON.parse(raw));
+        } catch (e) {}
+        return defaultState();
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      let state = loadState();
+      let currentPlan = [];
+      let skippedIds = new Set();
+      let shuffleSalt = 0;
+      let audioMuted = false;
+      let resetArmed = false;
+      let resetTimer = null;
+      let toastTimer = null;
+      let liveBpm = null;
+      let bleDevice = null;
+
+      // Player state
+      const P = {
+        idx: 0,
+        side: 'B', // 'B' | 'L' | 'T' | 'R'
+        rem: 45,
+        tot: 45,
+        running: false,
+        timer: null,
+        tick: 0,
+        elapsedSec: 0,
+        elapsedRegionSec: {},
+        wakeLock: null,
+        audioCtx: null
+      };
+
+      /* -------------------------------------------------------------------
+         3. SVG POSTURE THUMBNAILS (Clean minimalist line art + amber dot)
+         ------------------------------------------------------------------- */
+      function poseSvg(pose, size = 32) {
+        const s = 'var(--ink)';
+        const a = 'var(--accent)';
+        const map = {
+          neck: `<circle cx="16" cy="9" r="3.5" stroke="${s}" stroke-width="1.8" fill="none"/><path d="M16 13v10M10 17h12" stroke="${s}" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="13.5" r="2.6" fill="${a}"/>`,
+          shoulder: `<circle cx="16" cy="8" r="3" stroke="${s}" stroke-width="1.8" fill="none"/><path d="M16 11v12M8 16c2.5-3 5.5-3 8-3s5.5 0 8 3" stroke="${s}" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="21" cy="14" r="2.6" fill="${a}"/>`,
+          spine: `<circle cx="8" cy="14" r="2.6" stroke="${s}" stroke-width="1.8" fill="none"/><path d="M10 15c4-4 8-4 12 0M10 22v-6M22 22v-6" stroke="${s}" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="12" r="2.6" fill="${a}"/>`,
+          twist: `<circle cx="16" cy="8" r="3" stroke="${s}" stroke-width="1.8" fill="none"/><path d="M16 11v9M10 14l12 2M12 24l4-4 4 4" stroke="${s}" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="15" r="2.6" fill="${a}"/>`,
+          core: `<circle cx="7" cy="19" r="2.5" stroke="${s}" stroke-width="1.8" fill="none"/><path d="M10 19h10l5-5M14 19l-2-6" stroke="${s}" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="15" cy="19" r="2.6" fill="${a}"/>`,
+          hip: `<circle cx="14" cy="7" r="2.8" stroke="${s}" stroke-width="1.8" fill="none"/><path d="M14 10v7l-5 7M14 17l7 1 2 6" stroke="${s}" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="14" cy="17" r="2.7" fill="${a}"/>`,
+          leg: `<circle cx="12" cy="7" r="2.6" stroke="${s}" stroke-width="1.8" fill="none"/><path d="M12 10v7l7 3-2 5M12 17l-4 7" stroke="${s}" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="18" cy="21" r="2.6" fill="${a}"/>`,
+          breath: `<circle cx="16" cy="16" r="8" stroke="${s}" stroke-width="1.6" fill="none" opacity="0.45"/><circle cx="16" cy="16" r="4" fill="${a}" opacity="0.85"/>`
+        };
+        return `<svg viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">${map[pose] || map.spine}</svg>`;
+      }
+
+      /* -------------------------------------------------------------------
+         4. ADAPTIVE ENGINE (<10ms deterministic scoring)
+         ------------------------------------------------------------------- */
+      function isoDate(daysAgo = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function isWithinLast7Days(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string') return false;
+        return dateStr >= isoDate(6) && dateStr <= isoDate(0);
+      }
+
+      function isCalmContext() {
+        const lowHrv = typeof state.wearable.hrv === 'number' && state.wearable.hrv > 0 && state.wearable.hrv < 45;
+        return state.goal === 'wind' || state.flags.sleptPoorly || state.flags.highStress || lowHrv;
+      }
+
+      function moveCostSec(m, secOverride) {
+        const sec = secOverride != null ? secOverride : m.sec;
+        return sec * (m.bilateral ? 2 : 1) + (m.bilateral ? 5 : 0);
+      }
+
+      function moveAllowedByPrefs(m) {
+        if (state.prefs.seatedOnly && !m.seated) return false;
+        if (state.prefs.noFloor && m.floor) return false;
+        if (!state.prefs.includePilates && m.modality === 'Pilates') return false;
+        if (!state.prefs.includeYoga && m.modality === 'Yoga') return false;
+        if (!state.prefs.includeStrengthROM && m.modality === 'Strength-ROM') return false;
+        return true;
+      }
+
+      function computeWeeklyMinutes() {
+        const mins = { neck: 0, back: 0, hips: 0, legs: 0 };
+        state.history.forEach(h => {
+          if (isWithinLast7Days(h.date) && h.regionMins) {
+            Object.keys(mins).forEach(r => { mins[r] += (Number(h.regionMins[r]) || 0); });
+          }
+        });
+        return mins;
+      }
+
+      function computeFeedbackBias() {
+        const bias = { neck: 0, back: 0, hips: 0, legs: 0 };
+        const dayAgo = Date.now() - 86400000;
+        state.history.slice(-6).forEach(h => {
+          if (!h.regionMins) return;
+          Object.keys(h.regionMins).forEach(r => {
+            if (bias[r] === undefined) return;
+            if (h.feeling === 'tight') bias[r] += 3;
+            else if (h.feeling === 'looser' && (h.ts || 0) >= dayAgo) bias[r] -= 1.5;
+          });
+        });
+        return bias;
+      }
+
+      function buildPlan() {
+        const targetSec = state.duration * 60;
+        const minMoves = state.duration <= 3 ? 2 : 3;
+        const maxMoves = state.duration >= 10 ? 12 : state.duration >= 5 ? 6 : 4;
+        const wk = computeWeeklyMinutes();
+        const fb = computeFeedbackBias();
+        const isCalm = isCalmContext();
+        const isPre = state.goal === 'pre';
+
+        // Filter candidates strictly by user constraints
+        const pool = LIBRARY.filter(m => !skippedIds.has(m.id) && moveAllowedByPrefs(m));
+
+        // Score every move
+        const scored = pool.map(m => {
+          let score = 0;
+          // Area boost
+          if (state.area === 'desk' && m.seated) score += 20;
+          else if (state.area === 'hips' && (m.region === 'hips' || m.region === 'legs')) score += 24;
+          else if (state.area !== 'all' && m.region === state.area) score += 26;
+
+          // Context boost
+          if (m.contexts.includes(state.goal)) score += 18;
+          if (state.area === 'desk' && m.contexts.includes('desk')) score += 12;
+
+          // Weekly deficit boost (Ingram 2025 10 min plateau)
+          if (wk[m.region] !== undefined) {
+            score += Math.max(0, 10 - wk[m.region]) * 1.4;
+          }
+          // Feedback memory
+          if (fb[m.region] !== undefined) score += fb[m.region];
+
+          // Check-in / wearable modulation
+          if (isCalm && (m.modality === 'Breath' || m.modality === 'Yoga')) score += 14;
+          if (state.flags.sore && m.modality === 'Strength-ROM') score -= 12;
+          if (state.flags.sore && m.modality === 'Dynamic') score += 8;
+
+          // Pre-workout safety rule
+          if (isPre && m.modality === 'Dynamic') score += 16;
+          if (isPre && m.modality === 'Stretch') score -= 6;
+
+          // Deterministic reshuffle tie-breaker
+          score += ((m.id.charCodeAt(1) * 7 + shuffleSalt * 13) % 9) * 0.45;
+          return { m, score };
+        }).sort((a, b) => b.score - a.score);
+
+        // Assemble session to fit target duration cleanly
+        const chosen = [];
+        const used = new Set();
+        let total = 0;
+
+        function addMove(m) {
+          if (!m || used.has(m.id)) return;
+          used.add(m.id);
+          // Pre-workout static holds strictly capped <= 30s
+          let sec = m.defaultSec;
+          if (isPre && m.modality === 'Stretch') sec = Math.min(30, sec);
+          chosen.push({ ...m, sec });
+          total += moveCostSec(m, sec);
+        }
+
+        // Optional calming breath anchor if Wind-down / High stress / warm-up breath ON
+        if (isCalm) {
+          addMove(LIBRARY.find(m => m.id === 'br_cyclic'));
+        } else if (state.prefs.warmupBreath && state.duration >= 5 && !isPre) {
+          addMove(LIBRARY.find(m => m.id === 'br_coh'));
+        }
+
+        for (const item of scored) {
+          if (total >= targetSec && chosen.length >= minMoves) break;
+          if (chosen.length >= maxMoves) break;
+          if (item.m.region === 'breath' && chosen.some(c => c.region === 'breath')) continue;
+          addMove(item.m);
+        }
+
+        // Ensure non-empty fallback
+        if (chosen.length === 0) addMove(LIBRARY.find(m => m.id === 'br_coh'));
+
+        // Gently extend holds if restrictive filters prevented reaching target duration (never exceeding pre-workout 30s static cap)
+        if (total < targetSec - 30) {
+          let progressed = true;
+          while (total < targetSec - 15 && progressed) {
+            progressed = false;
+            for (const m of chosen) {
+              if (total >= targetSec - 15) break;
+              const cap = (isPre && m.modality === 'Stretch') ? 30 : (m.modality === 'Stretch' ? 60 : 90);
+              if (m.sec < cap) {
+                const add = Math.min(15, cap - m.sec);
+                m.sec += add;
+                total += add * (m.bilateral ? 2 : 1);
+                progressed = true;
+              }
+            }
+          }
+        }
+
+        // Keep Breathwork at end for calm wind-down
+        if (isCalm) {
+          chosen.sort((a, b) => (a.region === 'breath' ? 1 : b.region === 'breath' ? -1 : 0));
+        }
+
+        currentPlan = chosen;
+        renderHome(wk, isPre, isCalm);
+      }
+
+      /* -------------------------------------------------------------------
+         5. RENDER HOME (Plain-language, zero clutter)
+         ------------------------------------------------------------------- */
+      function renderStrips() {
+        document.getElementById('areaRow').innerHTML = AREAS.map(a =>
+          `<button class="chip ${state.area === a.id ? 'active' : ''}" data-area="${a.id}">${escHtml(a.label)}</button>`
+        ).join('');
+        document.querySelectorAll('[data-area]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.area = btn.dataset.area;
+            saveState(); renderStrips(); buildPlan();
+          });
+        });
+
+        document.getElementById('goalRow').innerHTML = GOALS.map(g =>
+          `<button class="chip ${state.goal === g.id ? 'active' : ''}" data-goal="${g.id}">${escHtml(g.label)}</button>`
+        ).join('');
+        document.querySelectorAll('[data-goal]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.goal = btn.dataset.goal;
+            saveState(); renderStrips(); buildPlan();
+          });
+        });
+
+        document.querySelectorAll('#durControl .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.dur) === state.duration);
+        });
+        document.getElementById('quickSeatedBtn').classList.toggle('active', state.prefs.seatedOnly);
+      }
+
+      function renderHome(wk, isPre, isCalm) {
+        const d = state.duration;
+        const h1Map = {
+          wind: `Unwind and breathe in ${d} minutes`,
+          pre: `Warm up strong in ${d} minutes`,
+          core: `Steady your back & core in ${d} minutes`,
+          stiff: state.area === 'desk' ? `Undo desk stiffness in ${d} minutes` : `Wake up tight joints in ${d} minutes`
+        };
+        document.getElementById('heroH1').textContent = h1Map[state.goal] || `Move easily in ${d} minutes`;
+
+        // Plain-English explanation
+        let sub = '';
+        if (isPre) {
+          sub = 'Kept static holds under 60s so you stay strong and snappy.';
+        } else if (isCalm) {
+          sub = 'Gentle moves plus slow exhales to help your body settle down.';
+        } else {
+          const lowAreas = Object.entries(wk).filter(([, m]) => m < 10).sort((a, b) => a[1] - b[1]).map(([k]) => k);
+          if (lowAreas.length >= 2) {
+            sub = `You haven't moved your ${lowAreas[0]} or ${lowAreas[1]} much this week—short daily sessions cover most of the benefit.`;
+          } else {
+            sub = 'Balanced flow tailored to what your body needs right now.';
+          }
+        }
+        document.getElementById('heroSub').textContent = sub;
+
+        // Inline "Why this?" text + mini gap bar
+        document.getElementById('whyText').textContent = isPre
+          ? 'Active dynamic moves warm joints without temporarily reducing max strength (Kay & Blazevich, 2012).'
+          : 'Research shows ~10 minutes per muscle group each week delivers most of your flexibility gains—beyond that, extra stretching adds very little (Ingram et al., 2025).';
+        const labels = { neck: 'Neck', back: 'Back', hips: 'Hips', legs: 'Legs' };
+        document.getElementById('miniGapBar').innerHTML = Object.keys(labels).map(k => {
+          const val = Math.min(10, Math.round((wk[k] || 0) * 10) / 10);
+          return `<div class="mini-gap-item">
+            <div style="display:flex; justify-content:space-between;"><span>${labels[k]}</span><span class="tabular">${val}/10m</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(val / 10) * 100}%"></div></div>
+          </div>`;
+        }).join('');
+
+        // Top bar week total (local calendar 7-day window)
+        const wkTotal = Math.round(
+          state.history
+            .filter(h => isWithinLast7Days(h.date))
+            .reduce((s, h) => s + (Number(h.duration) || 0), 0)
+        );
+        document.getElementById('topWeekMins').textContent = `${wkTotal}m`;
+
+        // Card header summary
+        const mods = [...new Set(currentPlan.map(m => m.modality))];
+        const plannedMin = Math.max(1, Math.round(currentPlan.reduce((s, m) => s + moveCostSec(m), 0) / 60));
+        const badge = state.prefs.seatedOnly ? '<span class="mode-badge">Seated only</span>' : state.prefs.noFloor ? '<span class="mode-badge">No floor</span>' : '';
+        document.getElementById('cardSummary').innerHTML = `${currentPlan.length} moves · ~${plannedMin} min · ${escHtml(mods.slice(0, 3).join(', '))} ${badge}`;
+        document.getElementById('startBtnText').textContent = `Start ${plannedMin} min session →`;
+
+        // Move list
+        document.getElementById('moveList').innerHTML = currentPlan.map((m, i) => `
+          <div class="move-row">
+            <div class="move-main" onclick="togglePeek(${i})">
+              <div class="pose-thumb">${poseSvg(m.pose, 28)}</div>
+              <div>
+                <div class="move-title">${escHtml(m.name)}</div>
+                <div class="move-why">${escHtml(m.why)}</div>
+              </div>
+              <div class="move-right">
+                <span class="move-dur">${m.sec}s${m.bilateral ? ' ea' : ''}</span>
+                <button class="swap-btn" title="Swap move" aria-label="Swap ${escHtml(m.name)}" onclick="event.stopPropagation(); swapMove(${i})">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="move-peek" id="peek-${i}">
+              <span>${escHtml(m.cue)}</span>
+              <button class="util-link" style="color:var(--accent);" onclick="skipToday('${escHtml(m.id)}')">Skip today</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.togglePeek = function (idx) {
+        const el = document.getElementById('peek-' + idx);
+        if (el) el.classList.toggle('open');
+      };
+
+      window.skipToday = function (id) {
+        skippedIds.add(id);
+        buildPlan();
+        toast('Skipped for today.');
+      };
+
+      window.swapMove = function (idx) {
+        const orig = currentPlan[idx];
+        if (!orig) return;
+        const usedIds = new Set(currentPlan.map(m => m.id));
+        const alts = LIBRARY.filter(m =>
+          !usedIds.has(m.id) &&
+          !skippedIds.has(m.id) &&
+          moveAllowedByPrefs(m) &&
+          (m.region === orig.region || m.modality === orig.modality)
+        );
+        if (!alts.length) { toast('No other matching move available.'); return; }
+        const pick = alts[shuffleSalt % alts.length];
+        shuffleSalt++;
+        currentPlan[idx] = { ...pick, sec: state.goal === 'pre' && pick.modality === 'Stretch' ? Math.min(30, pick.defaultSec) : pick.defaultSec };
+        renderHome(computeWeeklyMinutes(), state.goal === 'pre', isCalmContext());
+        toast(`Swapped to ${pick.name}`);
+      };
+
+      /* -------------------------------------------------------------------
+         6. ZEN PLAYER (Audio, Voice, WakeLock, Haptics, Breath Pacer)
+         ------------------------------------------------------------------- */
+      function playChime(freq = 396) {
+        if (audioMuted || !state.prefs.softChimes) return;
+        try {
+          if (!P.audioCtx) P.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (P.audioCtx.state === 'suspended') P.audioCtx.resume();
+          const now = P.audioCtx.currentTime;
+          const osc = P.audioCtx.createOscillator();
+          const osc2 = P.audioCtx.createOscillator();
+          const gain = P.audioCtx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+          osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq * 1.5, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+          osc.connect(gain); osc2.connect(gain); gain.connect(P.audioCtx.destination);
+          osc.start(now); osc2.start(now);
+          osc.stop(now + 1.9); osc2.stop(now + 1.9);
+        } catch (e) {}
+      }
+
+      function speak(text) {
+        if (audioMuted || !state.prefs.voiceCues || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = 0.94;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function cancelSpeech() {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function vibrate() {
+        if (navigator.vibrate) try { navigator.vibrate([30]); } catch (e) {}
+      }
+
+      async function wakeLock(on) {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          if (on && !P.wakeLock) P.wakeLock = await navigator.wakeLock.request('screen');
+          else if (!on && P.wakeLock) { await P.wakeLock.release(); P.wakeLock = null; }
+        } catch (e) {}
+      }
+
+      function fmtTime(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      }
+
+      function loadMove(idx, sideOverride) {
+        if (!currentPlan.length) return;
+        P.idx = Math.max(0, Math.min(currentPlan.length - 1, idx));
+        const m = currentPlan[P.idx];
+        P.side = sideOverride || (m.bilateral ? 'L' : 'B');
+        P.tot = P.side === 'T' ? 5 : m.sec;
+        P.rem = P.tot;
+        P.tick = 0;
+        updateBreath();
+        renderZen();
+      }
+
+      function updateBreath() {
+        const isWind = isCalmContext();
+        const isPre = state.goal === 'pre';
+        const circle = document.getElementById('zenBreathCircle');
+        const label = document.getElementById('zenBreathLabel');
+        if (P.side === 'T') {
+          label.textContent = 'Switch sides';
+          circle.setAttribute('r', '66');
+          return;
+        }
+        if (isPre) {
+          label.textContent = 'Natural breath';
+          circle.setAttribute('r', (P.tick % 4 < 2) ? '76' : '64');
+        } else if (isWind) {
+          // Cyclic sighing
+          const c = P.tick % 10;
+          if (c < 3) { label.textContent = 'Breathe in'; circle.setAttribute('r', '76'); }
+          else if (c < 4) { label.textContent = 'Top up'; circle.setAttribute('r', '86'); }
+          else { label.textContent = 'Long slow exhale'; circle.setAttribute('r', '56'); }
+        } else {
+          // Coherent 4s / 6s
+          const c = P.tick % 10;
+          if (c < 4) { label.textContent = 'Inhale 4s'; circle.setAttribute('r', '82'); }
+          else { label.textContent = 'Exhale 6s'; circle.setAttribute('r', '56'); }
+        }
+      }
+
+      function renderZen() {
+        const m = currentPlan[P.idx];
+        if (!m) return;
+        document.getElementById('zenCount').textContent = `Move ${P.idx + 1} of ${currentPlan.length}`;
+        document.getElementById('zenProgressFill').style.width = `${(P.idx / currentPlan.length) * 100}%`;
+        document.getElementById('zenTimer').textContent = fmtTime(P.rem);
+        document.getElementById('zenTimerArc').style.strokeDashoffset = String(603 * (1 - (P.tot ? P.rem / P.tot : 0)));
+        document.getElementById('zenTitle').textContent = P.side === 'T' ? 'Switch sides' : m.name;
+        document.getElementById('zenCue').textContent = P.side === 'T' ? 'Ease slowly into the other side.' : m.cue;
+        document.getElementById('zenPoseSvg').innerHTML = poseSvg(m.pose, 92);
+
+        const pill = document.getElementById('zenSidePill');
+        if (P.side === 'L') { pill.style.display = 'inline-block'; pill.textContent = 'LEFT SIDE'; }
+        else if (P.side === 'R') { pill.style.display = 'inline-block'; pill.textContent = 'RIGHT SIDE'; }
+        else pill.style.display = 'none';
+
+        document.getElementById('zenPlayIcon').innerHTML = P.running
+          ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+          : '<polygon points="6 4 20 12 6 20 6 4"/>';
+      }
+
+      function startZen() {
+        if (!currentPlan.length) buildPlan();
+        P.elapsedSec = 0;
+        P.elapsedRegionSec = {};
+        document.getElementById('noteWrap').style.display = 'none';
+        document.getElementById('doneNoteInput').value = '';
+        document.getElementById('zenActiveStage').style.display = 'flex';
+        document.getElementById('zenControls').style.display = 'flex';
+        document.getElementById('zenDoneStage').classList.remove('open');
+        document.getElementById('zenOverlay').classList.add('open');
+        loadMove(0);
+        playZen();
+      }
+
+      function playZen() {
+        if (P.running) return;
+        P.running = true;
+        wakeLock(true);
+        playChime(396);
+        const m = currentPlan[P.idx];
+        if (m && P.rem === P.tot && P.side !== 'T') speak(m.name);
+        P.timer = setInterval(() => {
+          const activeMove = currentPlan[P.idx];
+          if (activeMove && P.side !== 'T') {
+            P.elapsedSec += 1;
+            if (activeMove.region !== 'breath') {
+              P.elapsedRegionSec[activeMove.region] = (P.elapsedRegionSec[activeMove.region] || 0) + 1;
+            }
+          }
+          P.rem -= 1;
+          P.tick += 1;
+          updateBreath();
+          if (P.rem <= 0) {
+            playChime(528);
+            vibrate();
+            if (P.side === 'L') {
+              loadMove(P.idx, 'T');
+              speak('Switch sides');
+            } else if (P.side === 'T') {
+              loadMove(P.idx, 'R');
+            } else if (P.idx < currentPlan.length - 1) {
+              loadMove(P.idx + 1);
+              speak(currentPlan[P.idx].name);
+            } else {
+              pauseZen();
+              showDone();
+              speak('Done.');
+            }
+          }
+          renderZen();
+        }, 1000);
+        renderZen();
+      }
+
+      function pauseZen() {
+        P.running = false;
+        if (P.timer) { clearInterval(P.timer); P.timer = null; }
+        wakeLock(false);
+        renderZen();
+      }
+
+      function exitZen() {
+        pauseZen();
+        cancelSpeech();
+        document.getElementById('zenOverlay').classList.remove('open');
+        document.getElementById('zenDoneStage').classList.remove('open');
+      }
+
+      function showDone() {
+        document.getElementById('zenProgressFill').style.width = '100%';
+        document.getElementById('zenActiveStage').style.display = 'none';
+        document.getElementById('zenControls').style.display = 'none';
+        const actualMins = Math.round((P.elapsedSec / 60) * 10) / 10;
+        const doneLabel = P.elapsedSec < 60
+          ? `${P.elapsedSec} second${P.elapsedSec === 1 ? '' : 's'}`
+          : `${Number.isInteger(actualMins) ? actualMins : actualMins.toFixed(1)} min`;
+        document.getElementById('doneHeadline').textContent = `Done — ${doneLabel} logged.`;
+        document.getElementById('zenDoneStage').classList.add('open');
+      }
+
+      function logCompletedSession(feeling) {
+        const regionMins = {};
+        Object.keys(P.elapsedRegionSec).forEach(r => {
+          regionMins[r] = Math.round((P.elapsedRegionSec[r] / 60) * 100) / 100;
+        });
+        const loggedDuration = Math.round((P.elapsedSec / 60) * 10) / 10;
+        state.history.push({
+          id: 's_' + Date.now(),
+          ts: Date.now(),
+          date: isoDate(0),
+          duration: loggedDuration,
+          area: state.area,
+          goal: state.goal,
+          feeling,
+          note: (document.getElementById('doneNoteInput').value || '').trim(),
+          regionMins
+        });
+        document.getElementById('doneNoteInput').value = '';
+        saveState();
+        exitZen();
+        buildPlan();
+        toast(feeling === 'tight' ? 'Logged. We’ll prioritize those tight areas next time.' : 'Session logged — nice work.');
+      }
+
+      /* -------------------------------------------------------------------
+         7. PROGRESS DRAWER (Bars, Check-in Pills, Prefs, BLE, CSV/JSON)
+         ------------------------------------------------------------------- */
+      function computeStreak() {
+        const dates = new Set(state.history.map(h => h.date));
+        let streak = 0;
+        for (let i = 0; i < 60; i++) {
+          if (dates.has(isoDate(i))) streak++;
+          else if (i > 0) break;
+        }
+        return streak;
+      }
+
+      function renderProgressDrawer() {
+        const wk = computeWeeklyMinutes();
+        const names = { neck: 'Neck & Shoulders', back: 'Back & Spine', hips: 'Hips', legs: 'Legs & Ankles' };
+        document.getElementById('sweetBars').innerHTML = Object.keys(names).map(k => {
+          const v = Math.round((wk[k] || 0) * 10) / 10;
+          return `<div class="sweet-bar-row">
+            <div class="sweet-bar-top"><span>${names[k]}</span><span class="tabular" style="color:var(--muted);">${v} / 10 min</span></div>
+            <div class="bar-track" style="height:8px;"><div class="bar-fill" style="width:${Math.min(100, (v / 10) * 100)}%;"></div></div>
+          </div>`;
+        }).join('');
+
+        const wkSessions = state.history.filter(h => isWithinLast7Days(h.date));
+        const totalMin = state.history.reduce((s, h) => s + (Number(h.duration) || 0), 0);
+        document.getElementById('statStreak').textContent = computeStreak();
+        document.getElementById('statSessions').textContent = wkSessions.length;
+        document.getElementById('statMinutes').textContent = Math.round(totalMin);
+
+        // Check-in pills
+        document.getElementById('checkInPills').innerHTML = CHECKIN_FLAGS.map(f =>
+          `<button class="chip ${state.flags[f.id] ? 'active' : ''}" data-flag="${f.id}">${escHtml(f.label)}</button>`
+        ).join('');
+        document.querySelectorAll('[data-flag]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.flags[btn.dataset.flag] = !state.flags[btn.dataset.flag];
+            saveState(); renderProgressDrawer(); buildPlan();
+          });
+        });
+
+        // Prefs toggles
+        document.getElementById('prefToggles').innerHTML = PREF_DEFS.map(p => `
+          <label class="toggle-row">
+            <span>${escHtml(p.label)}</span>
+            <span class="switch">
+              <input type="checkbox" data-pref="${p.key}" ${state.prefs[p.key] ? 'checked' : ''} />
+              <span class="slider"></span>
+            </span>
+          </label>
+        `).join('');
+        document.querySelectorAll('[data-pref]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            state.prefs[inp.dataset.pref] = inp.checked;
+            saveState(); renderStrips(); buildPlan();
+          });
+        });
+
+        // History (HTML-escaped to prevent stored XSS)
+        const hList = state.history.slice().reverse().slice(0, 10);
+        const feelLabel = { looser: 'Feels looser', right: 'Just right', tight: 'Still tight' };
+        document.getElementById('historyList').innerHTML = hList.length
+          ? hList.map(h => {
+            const durVal = Number(h.duration) || 0;
+            const durText = Number.isInteger(durVal) ? String(durVal) : durVal.toFixed(1);
+            return `
+            <div class="history-item">
+              <div><strong>${escHtml(h.date)}</strong> · <span class="tabular">${escHtml(durText)} min</span>${h.note ? `<div style="font-size:0.75rem; color:var(--muted);">${escHtml(h.note)}</div>` : ''}</div>
+              <span class="mode-badge">${escHtml(feelLabel[h.feeling] || 'Done')}</span>
+            </div>`;
+          }).join('')
+          : '<p style="font-size:0.84rem; color:var(--muted); margin:0;">No sessions yet—take your first 3-minute reset today.</p>';
+
+        // Device capabilities
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'Reduced' : 'Standard';
+        const wl = 'wakeLock' in navigator ? 'Ready' : 'Unavailable';
+        const bt = 'bluetooth' in navigator ? 'Ready' : 'Not supported';
+        document.getElementById('deviceCaps').textContent = `Motion: ${reduced} · Wake Lock: ${wl} · Bluetooth: ${bt}`;
+      }
+
+      async function connectBle() {
+        const el = document.getElementById('bleStatus');
+        if (!('bluetooth' in navigator)) {
+          el.textContent = 'Web Bluetooth is not supported in this browser (try Chrome/Edge on HTTPS or localhost).';
+          return;
+        }
+        try {
+          el.textContent = 'Searching for Heart-Rate Monitor…';
+          const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+          bleDevice = dev;
+          dev.addEventListener('gattserverdisconnected', () => {
+            liveBpm = null;
+            document.getElementById('zenHrPill').style.display = 'none';
+            document.getElementById('zenHrNote').style.display = 'none';
+            el.textContent = 'Heart-rate monitor disconnected.';
+          });
+          const srv = await dev.gatt.connect();
+          const svc = await srv.getPrimaryService('heart_rate');
+          const ch = await svc.getCharacteristic('heart_rate_measurement');
+          await ch.startNotifications();
+          ch.addEventListener('characteristicvaluechanged', e => {
+            const v = e.target.value;
+            const flags = v.getUint8(0);
+            liveBpm = (flags & 1) ? v.getUint16(1, true) : v.getUint8(1);
+            const pill = document.getElementById('zenHrPill');
+            pill.style.display = 'inline-flex';
+            pill.textContent = `♥ ${liveBpm} bpm`;
+            const note = document.getElementById('zenHrNote');
+            note.style.display = (isCalmContext() && liveBpm > 115) ? 'block' : 'none';
+          });
+          el.textContent = `Connected to ${dev.name || 'HRM'}.`;
+          toast('Heart-rate monitor connected.');
+        } catch (err) {
+          el.textContent = 'Connection cancelled or unavailable.';
+        }
+      }
+
+      function toast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      function updateMuteIcon() {
+        const btn = document.getElementById('zenMuteBtn');
+        const icon = document.getElementById('zenMuteIcon');
+        btn.style.opacity = audioMuted ? '0.55' : '1';
+        btn.setAttribute('aria-pressed', String(audioMuted));
+        icon.innerHTML = audioMuted
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+      }
+
+      function applyTheme(t) {
+        const theme = t === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        state.theme = theme;
+        const icon = document.getElementById('themeIcon');
+        if (icon) {
+          icon.innerHTML = theme === 'dark'
+            ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+        saveState();
+      }
+
+      /* -------------------------------------------------------------------
+         8. EVENT WIRING
+         ------------------------------------------------------------------- */
+      function init() {
+        // Theme
+        applyTheme(state.theme || 'light');
+        document.getElementById('themeBtn').addEventListener('click', () => {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        });
+
+        // Why toggle
+        document.getElementById('whyToggleBtn').addEventListener('click', () => {
+          document.getElementById('whyPanel').classList.toggle('open');
+        });
+
+        // Duration segmented control
+        document.querySelectorAll('#durControl .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.duration = Number(btn.dataset.dur);
+            saveState(); renderStrips(); buildPlan();
+          });
+        });
+
+        // Quick utility strip
+        document.getElementById('quickSeatedBtn').addEventListener('click', () => {
+          state.prefs.seatedOnly = !state.prefs.seatedOnly;
+          saveState(); renderStrips(); buildPlan();
+        });
+        document.getElementById('reshuffleBtn').addEventListener('click', () => {
+          shuffleSalt++; buildPlan();
+        });
+        document.getElementById('safetyOpenBtn').addEventListener('click', () => document.getElementById('safetyBackdrop').classList.add('open'));
+        document.getElementById('safetyCloseBtn').addEventListener('click', () => document.getElementById('safetyBackdrop').classList.remove('open'));
+        document.getElementById('safetyBackdrop').addEventListener('click', e => {
+          if (e.target.id === 'safetyBackdrop') e.target.classList.remove('open');
+        });
+
+        // Start button
+        document.getElementById('startBtn').addEventListener('click', startZen);
+
+        // Player controls
+        document.getElementById('zenExitBtn').addEventListener('click', exitZen);
+        document.getElementById('zenMuteBtn').addEventListener('click', () => {
+          audioMuted = !audioMuted;
+          if (audioMuted) cancelSpeech();
+          updateMuteIcon();
+          toast(audioMuted ? 'Audio muted' : 'Audio on');
+        });
+        document.getElementById('zenPlayBtn').addEventListener('click', () => P.running ? pauseZen() : playZen());
+        document.getElementById('zenPrevBtn').addEventListener('click', () => {
+          loadMove(P.idx - 1);
+          if (P.running && currentPlan[P.idx]) speak(currentPlan[P.idx].name);
+        });
+        document.getElementById('zenNextBtn').addEventListener('click', () => {
+          if (P.idx < currentPlan.length - 1) {
+            loadMove(P.idx + 1);
+            if (P.running && currentPlan[P.idx]) speak(currentPlan[P.idx].name);
+          } else {
+            pauseZen();
+            showDone();
+          }
+        });
+        document.getElementById('zenPlus30Btn').addEventListener('click', () => { P.rem += 30; P.tot += 30; renderZen(); });
+
+        // Done stage
+        document.querySelectorAll('.feel-btn').forEach(btn => {
+          btn.addEventListener('click', () => logCompletedSession(btn.dataset.feel));
+        });
+        document.getElementById('toggleNoteBtn').addEventListener('click', () => {
+          const w = document.getElementById('noteWrap');
+          w.style.display = w.style.display === 'none' ? 'block' : 'none';
+        });
+
+        // Drawers
+        document.getElementById('openProgressBtn').addEventListener('click', () => {
+          renderProgressDrawer();
+          document.getElementById('progressBackdrop').classList.add('open');
+        });
+        document.getElementById('closeProgressBtn').addEventListener('click', () => document.getElementById('progressBackdrop').classList.remove('open'));
+        document.getElementById('progressBackdrop').addEventListener('click', e => {
+          if (e.target.id === 'progressBackdrop') e.target.classList.remove('open');
+        });
+
+        document.getElementById('openScienceBtn').addEventListener('click', () => document.getElementById('scienceBackdrop').classList.add('open'));
+        document.getElementById('closeScienceBtn').addEventListener('click', () => document.getElementById('scienceBackdrop').classList.remove('open'));
+        document.getElementById('scienceBackdrop').addEventListener('click', e => {
+          if (e.target.id === 'scienceBackdrop') e.target.classList.remove('open');
+        });
+
+        // Load sample week
+        document.getElementById('loadSampleBtn').addEventListener('click', () => {
+          state.history = [
+            { id: 'd1', ts: Date.now() - 5 * 86400000, date: isoDate(5), duration: 5, area: 'hips', goal: 'stiff', feeling: 'looser', regionMins: { hips: 3, legs: 2 } },
+            { id: 'd2', ts: Date.now() - 3 * 86400000, date: isoDate(3), duration: 10, area: 'back', goal: 'core', feeling: 'tight', regionMins: { back: 6, hips: 2, neck: 2 } },
+            { id: 'd3', ts: Date.now() - 1 * 86400000, date: isoDate(1), duration: 5, area: 'desk', goal: 'wind', feeling: 'right', regionMins: { neck: 3, back: 2 } }
+          ];
+          saveState(); renderProgressDrawer(); buildPlan();
+          toast('Sample week loaded.');
+        });
+
+        // BLE, Import, Export, Reset
+        document.getElementById('bleBtn').addEventListener('click', connectBle);
+        document.getElementById('importInput').addEventListener('change', e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = ev => {
+            const text = String(ev.target.result || '');
+            try {
+              if (f.name.toLowerCase().endsWith('.json')) {
+                const p = JSON.parse(text);
+                state = mergeState(p);
+                applyTheme(state.theme);
+              } else {
+                const lines = text.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+                if (lines.length < 2) throw new Error('Empty CSV');
+                const hdr = lines[0].toLowerCase().split(',');
+                const last = lines[lines.length - 1].split(',');
+                const row = {};
+                hdr.forEach((h, i) => {
+                  const num = Number(last[i]);
+                  if (Number.isFinite(num)) row[h.trim()] = num;
+                });
+                if (row.hrv || row.rmssd) state.wearable.hrv = row.hrv || row.rmssd;
+                if (row.sleep) state.wearable.sleep = row.sleep;
+                if (row.rhr) state.wearable.rhr = row.rhr;
+              }
+              saveState(); renderStrips(); renderProgressDrawer(); buildPlan();
+              document.getElementById('importStatus').textContent = `Imported ${f.name} — plan updated.`;
+            } catch (err) {
+              document.getElementById('importStatus').textContent = 'Could not read that file.';
+            }
+            e.target.value = '';
+          };
+          r.readAsText(f);
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `kinetix_backup_${isoDate(0)}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const rows = ['date,duration,area,goal,feeling,note'];
+          state.history.forEach(h => rows.push(`${h.date},${h.duration},${h.area},${h.goal},${h.feeling},"${String(h.note || '').replace(/"/g, '""')}"`));
+          const url = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `kinetix_history_${isoDate(0)}.csv`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', function () {
+          if (!resetArmed) {
+            resetArmed = true;
+            this.textContent = 'Click again to confirm reset';
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => { resetArmed = false; this.textContent = 'Reset all data'; }, 3500);
+          } else {
+            clearTimeout(resetTimer);
+            try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+            state = defaultState();
+            skippedIds.clear();
+            shuffleSalt = 0;
+            resetArmed = false;
+            this.textContent = 'Reset all data';
+            applyTheme(state.theme);
+            renderStrips(); renderProgressDrawer(); buildPlan();
+            toast('All data cleared.');
+          }
+        });
+
+        // Keyboard shortcuts inside Zen Player & global Escape for drawers/popovers
+        document.addEventListener('keydown', e => {
+          const zenOpen = document.getElementById('zenOverlay').classList.contains('open');
+          if (!zenOpen) {
+            if (e.key === 'Escape') {
+              document.getElementById('progressBackdrop').classList.remove('open');
+              document.getElementById('scienceBackdrop').classList.remove('open');
+              document.getElementById('safetyBackdrop').classList.remove('open');
+            }
+            return;
+          }
+          if (e.target.tagName === 'INPUT') return;
+          if (e.key === 'Escape') { exitZen(); return; }
+          if (document.getElementById('zenDoneStage').classList.contains('open')) return;
+          if (e.code === 'Space') { e.preventDefault(); P.running ? pauseZen() : playZen(); }
+          else if (e.code === 'ArrowRight') {
+            if (P.idx < currentPlan.length - 1) {
+              loadMove(P.idx + 1);
+              if (P.running && currentPlan[P.idx]) speak(currentPlan[P.idx].name);
+            } else {
+              pauseZen(); showDone();
+            }
+          }
+          else if (e.code === 'ArrowLeft') {
+            loadMove(P.idx - 1);
+            if (P.running && currentPlan[P.idx]) speak(currentPlan[P.idx].name);
+          }
+          else if (e.key === 'm' || e.key === 'M') { document.getElementById('zenMuteBtn').click(); }
+        });
+
+        renderStrips();
+        buildPlan();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

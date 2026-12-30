@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PsycheCore</title>
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Warm-stone light theme */
+    --bg: #F6F5F1;
+    --card: #FFFFFF;
+    --surface: #EFEDE7;
+    --text: #1A1D21;
+    --muted: #5A6270;
+    --subtle: #8A92A0;
+    --border: rgba(26, 29, 33, 0.09);
+    --border-strong: rgba(26, 29, 33, 0.16);
+    --shadow: 0 8px 30px rgba(26, 29, 33, 0.05);
+    --shadow-sm: 0 2px 8px rgba(26, 29, 33, 0.04);
+
+    /* Accent defaults (shift dynamically with mood quadrant) */
+    --accent: #2D7D6F;
+    --accent-soft: rgba(45, 125, 111, 0.11);
+    --glow: rgba(45, 125, 111, 0.16);
+    --danger: #C2410C;
+    --danger-soft: rgba(194, 65, 12, 0.1);
+    --toast-action: #5EEAD4;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1115;
+      --card: #161B22;
+      --surface: #1E242D;
+      --text: #F1F3F5;
+      --muted: #9AA3B2;
+      --subtle: #6E7785;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+      --accent: #4ECDC4;
+      --accent-soft: rgba(78, 205, 196, 0.14);
+      --glow: rgba(78, 205, 196, 0.15);
+      --toast-action: #0F766E;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0E1115;
+    --card: #161B22;
+    --surface: #1E242D;
+    --text: #F1F3F5;
+    --muted: #9AA3B2;
+    --subtle: #6E7785;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+    --accent: #4ECDC4;
+    --accent-soft: rgba(78, 205, 196, 0.14);
+    --glow: rgba(78, 205, 196, 0.15);
+    --toast-action: #0F766E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background 300ms ease, color 300ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+
+  /* Ambient mood glow */
+  .ambient-glow {
+    position: fixed;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(820px, 120vw);
+    height: 520px;
+    background: radial-gradient(ellipse at center, var(--glow) 0%, transparent 68%);
+    pointer-events: none;
+    z-index: 0;
+    transition: background 600ms ease;
+  }
+
+  .studio {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 16px 56px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px 18px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    transition: background 400ms ease, box-shadow 400ms ease;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: var(--shadow-sm);
+    transition: transform 140ms ease, background 160ms ease, border-color 160ms ease;
+  }
+  .pill-btn:hover { background: var(--surface); }
+  .pill-btn:active { transform: scale(0.97); }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .step-title {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+  .micro-context {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .section-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 18px 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* 2D Mood × Energy Pad */
+  .pad-wrap {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    touch-action: none;
+    cursor: crosshair;
+    user-select: none;
+  }
+  .pad-wrap:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .pad-quadrant {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    pointer-events: none;
+  }
+  .pq-tl { top: 0; left: 0; background: radial-gradient(circle at 20% 20%, rgba(234, 136, 72, 0.14), transparent 72%); }
+  .pq-tr { top: 0; right: 0; background: radial-gradient(circle at 80% 20%, rgba(74, 184, 128, 0.14), transparent 72%); }
+  .pq-bl { bottom: 0; left: 0; background: radial-gradient(circle at 20% 80%, rgba(108, 129, 173, 0.16), transparent 72%); }
+  .pq-br { bottom: 0; right: 0; background: radial-gradient(circle at 80% 80%, rgba(45, 145, 132, 0.14), transparent 72%); }
+
+  .pad-line-x, .pad-line-y {
+    position: absolute;
+    background: var(--border-strong);
+    pointer-events: none;
+  }
+  .pad-line-x { left: 14px; right: 14px; top: 50%; height: 1px; }
+  .pad-line-y { top: 14px; bottom: 14px; left: 50%; width: 1px; }
+
+  .pad-label {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+  .lbl-top { top: 8px; left: 50%; transform: translateX(-50%); }
+  .lbl-bottom { bottom: 8px; left: 50%; transform: translateX(-50%); }
+  .lbl-left { left: 10px; top: 50%; transform: translateY(-50%); }
+  .lbl-right { right: 10px; top: 50%; transform: translateY(-50%); }
+
+  .pad-thumb {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+    margin-top: -14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--card);
+    box-shadow: 0 0 0 6px var(--accent-soft), 0 4px 12px rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+    transition: background 240ms ease, box-shadow 240ms ease;
+  }
+
+  /* Quick-zone & Choice Chips */
+  .chip-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .chip {
+    padding: 9px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    transition: all 150ms ease;
+    line-height: 1.25;
+  }
+  .chip:hover { border-color: var(--border-strong); }
+  .chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Segmented Control (Head Load) */
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    gap: 4px;
+  }
+  .seg-btn {
+    padding: 8px 6px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 550;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+  .seg-btn.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Optional Pinpoint Feeling Row */
+  .expand-link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 0;
+    margin-top: 10px;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .expand-link:hover { color: var(--text); }
+  .feeling-row {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .feeling-row.open { display: flex; }
+  .feeling-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 140ms ease;
+  }
+  .feeling-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Action Hero Card */
+  .action-card {
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+  }
+  .action-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .kicker-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .tag-pill {
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .action-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.22;
+    margin-bottom: 8px;
+  }
+  .action-why {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .source-toggle {
+    background: none;
+    border: none;
+    color: var(--subtle);
+    font-size: 11.5px;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    margin-left: 4px;
+  }
+  .source-line {
+    display: none;
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .source-line.open { display: block; }
+  .personal-badge {
+    display: none;
+    margin-top: 10px;
+    font-size: 11.5px;
+    font-weight: 550;
+    color: var(--accent);
+  }
+  .personal-badge.show { display: block; }
+
+  .cta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    padding: 11px 20px;
+    border-radius: 14px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 650;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 140ms ease, opacity 140ms ease;
+  }
+  [data-theme="dark"] .btn-primary { color: #0E1115; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-primary { color: #0E1115; } }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    padding: 10px 15px;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 550;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 140ms ease;
+  }
+  .btn-secondary:hover { background: var(--surface); }
+
+  /* Inline Micro-Tool Stage */
+  .tool-stage {
+    display: none;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .tool-stage.open { display: block; }
+  .breath-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+  .orb-svg { width: 148px; height: 148px; }
+  .breath-cue { font-size: 16px; font-weight: 650; color: var(--text); }
+  .breath-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .tool-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+
+  .timer-display {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .unload-area {
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    resize: vertical;
+  }
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 4px;
+    font-size: 13.5px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  .checklist-item.done span { text-decoration: line-through; color: var(--muted); }
+
+  /* Feedback Footer */
+  .feedback-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .fb-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fb-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 140ms ease;
+  }
+  .fb-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
+  .fb-btn.helped:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+  .nudge-banner {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 12.5px;
+  }
+  .nudge-banner.show { display: block; }
+
+  /* Slide-over Insights Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 12, 16, 0.45);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: min(440px, 100vw);
+    background: var(--card);
+    border-left: 1px solid var(--border);
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.18);
+    z-index: 60;
+    transform: translateX(100%);
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-title { font-size: 16px; font-weight: 700; }
+  .drawer-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 10px 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .d-tab {
+    padding: 8px 12px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .d-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 36px;
+  }
+  .d-panel { display: none; }
+  .d-panel.active { display: block; }
+
+  .insight-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .insight-box h4 { font-size: 13px; font-weight: 650; margin-bottom: 6px; }
+  .insight-box p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  .spark-svg { width: 100%; height: 112px; display: block; }
+  .log-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .log-row:last-child { border-bottom: none; }
+
+  /* Scale Cards */
+  .scale-q { margin-bottom: 12px; }
+  .scale-q-text { font-size: 12.5px; font-weight: 500; margin-bottom: 6px; }
+  .scale-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sc-pill {
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .sc-pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Benchmarks */
+  .bench-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .bench-row:last-child { border-bottom: none; }
+  .bench-val { font-family: var(--mono); font-weight: 650; color: var(--accent); white-space: nowrap; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--text);
+    color: var(--card);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 200ms ease;
+    z-index: 100;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast button {
+    background: none;
+    border: none;
+    color: var(--toast-action);
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .muted-small { font-size: 11.5px; color: var(--muted); }
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  @media (max-width: 480px) {
+    .chip-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { padding: 16px; border-radius: 18px; }
+    .action-title { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient-glow" id="ambientGlow"></div>
+
+<div class="studio">
+  <!-- Minimal Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>PsycheCore</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="pill-btn" id="openInsightsBtn" aria-label="Open Insights Drawer">Insights</button>
+      <button class="pill-btn icon-btn" id="themeBtn" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <!-- Main Minute-1 Check-in Card -->
+  <main>
+    <section class="card" aria-label="Quick Check-in">
+      <div class="card-head">
+        <h1 class="step-title">How are you right now?</h1>
+      </div>
+      <div class="micro-context" id="microContext">Loading local context…</div>
+
+      <!-- 2D Energy x Mood Pad -->
+      <span id="padStatus" class="sr-only" aria-live="polite">Steady and calm</span>
+      <div class="pad-wrap" id="moodPad" tabindex="0" role="group" aria-roledescription="2D mood and energy pad" aria-label="Energy and Mood pad. Use arrow keys or drag to set how you feel." aria-describedby="padStatus">
+        <div class="pad-quadrant pq-tl"></div>
+        <div class="pad-quadrant pq-tr"></div>
+        <div class="pad-quadrant pq-bl"></div>
+        <div class="pad-quadrant pq-br"></div>
+        <div class="pad-line-x"></div>
+        <div class="pad-line-y"></div>
+        <span class="pad-label lbl-top">Energized</span>
+        <span class="pad-label lbl-bottom">Drained</span>
+        <span class="pad-label lbl-left">Low</span>
+        <span class="pad-label lbl-right">Good</span>
+        <div class="pad-thumb" id="padThumb" style="left:65%; top:62%;"></div>
+      </div>
+
+      <!-- 4 Quick-Zone Chips -->
+      <div class="chip-grid-4" id="zoneChips">
+        <button class="chip" data-zone="wired">Wired &amp; stressed</button>
+        <button class="chip" data-zone="heavy">Heavy / down</button>
+        <button class="chip active" data-zone="steady">Steady &amp; calm</button>
+        <button class="chip" data-zone="sharp">Sharp &amp; good</button>
+      </div>
+
+      <!-- Optional Pinpoint Feeling -->
+      <button class="expand-link" id="toggleFeelingsBtn" aria-expanded="false">+ Pinpoint a feeling</button>
+      <div class="feeling-row" id="feelingRow"></div>
+
+      <!-- Step 2: Head Load -->
+      <div class="section-label"><span>How full is your head?</span></div>
+      <div class="segmented" id="loadSegmented" role="group" aria-label="Mental load">
+        <button class="seg-btn" data-load="1">Light</button>
+        <button class="seg-btn active" data-load="2">Steady</button>
+        <button class="seg-btn" data-load="3">Full</button>
+        <button class="seg-btn" data-load="4">Maxed</button>
+      </div>
+
+      <!-- Step 3: Goal -->
+      <div class="section-label"><span>Right now I need to:</span></div>
+      <div class="chip-grid-4" id="goalChips">
+        <button class="chip active" data-goal="calm">Calm down</button>
+        <button class="chip" data-goal="focus">Focus</button>
+        <button class="chip" data-goal="reset">Reset energy</button>
+        <button class="chip" data-goal="unwind">Unwind</button>
+      </div>
+
+      <div class="nudge-banner" id="tabNudge">You've hopped tabs a few times just now — a quick single-task reset or screen break might help clear your head.</div>
+    </section>
+
+    <!-- Hero Output: Single Plain-Language Action Card -->
+    <section class="card action-card" id="actionCard" aria-live="polite">
+      <div class="action-kicker">
+        <div class="kicker-left"><span>DO THIS NEXT</span></div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="tag-pill" id="actionTag">Reset body</span>
+          <span class="tag-pill" id="actionDur">~45 sec</span>
+        </div>
+      </div>
+
+      <h2 class="action-title" id="actionTitle">Take 3 double-inhale sighs</h2>
+      <p class="action-why">
+        <span id="actionWhy">Two quick inhales through your nose and one long exhale slow your stress response fast — no counting needed.</span>
+        <button class="source-toggle" id="sourceToggleBtn">Source</button>
+      </p>
+      <div class="source-line" id="sourceLine"></div>
+      <div class="personal-badge" id="personalBadge">Picked because this helped you before</div>
+
+      <div class="cta-row">
+        <button class="btn-primary" id="startToolBtn">Start guided sigh</button>
+        <button class="btn-secondary" id="logSnapshotBtn">Log check-in</button>
+      </div>
+
+      <!-- Inline Micro-Tool Stage -->
+      <div class="tool-stage" id="toolStage"></div>
+
+      <!-- Feedback Footer -->
+      <div class="feedback-bar">
+        <div class="fb-group">
+          <button class="fb-btn helped" id="fbHelpedBtn">Helped</button>
+          <button class="fb-btn" id="fbSkipBtn">Didn't fit</button>
+        </div>
+        <button class="fb-btn" id="showAnotherBtn">Show another</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Insights Slide-Over Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="insightsDrawer" role="dialog" aria-modal="true" aria-label="Insights and tools">
+  <div class="drawer-head">
+    <span class="drawer-title">Insights</span>
+    <button class="pill-btn icon-btn" id="closeDrawerBtn" aria-label="Close Insights">✕</button>
+  </div>
+  <div class="drawer-tabs" role="tablist">
+    <button class="d-tab active" data-dtab="patterns" role="tab">My Patterns</button>
+    <button class="d-tab" data-dtab="check" role="tab">Quick Check</button>
+    <button class="d-tab" data-dtab="science" role="tab">Science &amp; Data</button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Tab 1: My Patterns -->
+    <div class="d-panel active" id="dpanel-patterns">
+      <div class="insight-box">
+        <h4>Your Snapshot</h4>
+        <p id="patternSummary">Log a few check-ins to see your steady times and what helps you most.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;" id="sampleBtnWrap">
+          <button class="fb-btn" id="seedSampleBtn">Preview with 14-day sample data</button>
+          <button class="fb-btn" id="clearSampleBtn" style="display:none;">Clear sample data</button>
+        </div>
+      </div>
+
+      <div class="insight-box">
+        <h4>Mood &amp; Head-Load Trend</h4>
+        <svg class="spark-svg" id="sparkSvg" viewBox="0 0 360 110" aria-label="Recent mood and load trend"></svg>
+        <p class="muted-small" id="sparkCaption" style="margin-top:4px;">Recent check-ins appear left to right.</p>
+      </div>
+
+      <div class="insight-box">
+        <h4>Mood Carry-Over</h4>
+        <p id="inertiaText">Log at least 5 check-ins to measure how quickly your mood bounces back.</p>
+        <button class="source-toggle" id="inertiaDetailBtn" style="margin:6px 0 0;">Details</button>
+        <div class="source-line" id="inertiaDetailLine">Computed as lag-1 autocorrelation (r) on mood valence. Meta-analysis: Houben, Van Den Noortgate &amp; Kuppens (2015, Psychological Bulletin) linked higher inertia to lower well-being (r = −.151).</div>
+      </div>
+
+      <div class="insight-box">
+        <h4>Top Strategies For You</h4>
+        <div id="topStrategiesList" class="muted-small">No feedback recorded yet.</div>
+      </div>
+
+      <div class="insight-box">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h4 style="margin:0;">Local Focus Signal</h4>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; cursor:pointer;">
+            <input type="checkbox" id="tabSignalToggle"> Tab switching while open
+          </label>
+        </div>
+        <p class="muted-small" style="margin-top:6px;">Purely in-browser using visibilitychange. Off by default. Gently nudges a break if you hop tabs ≥ 4 times in a short window.</p>
+      </div>
+
+      <div class="insight-box">
+        <h4>Recent Check-ins</h4>
+        <div id="recentLogsList" class="muted-small">No check-ins logged yet.</div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Quick Check (PHQ-4 & PSS-4) -->
+    <div class="d-panel" id="dpanel-check">
+      <div class="insight-box">
+        <h4>2-Week Mood &amp; Worry Check (PHQ-4)</h4>
+        <p style="margin-bottom:10px;">Over the last 2 weeks, how often have you been bothered by...</p>
+        <div id="phq4Box"></div>
+        <div class="divider"></div>
+        <p id="phq4Result" style="font-weight:600; color:var(--text);"></p>
+        <p class="muted-small" style="margin-top:4px;">Kroenke et al. (2009) &amp; Löwe et al. (2010). Non-diagnostic screener only.</p>
+        <button class="btn-secondary" id="savePhq4Btn" style="margin-top:10px; padding:7px 12px; font-size:12px;">Save PHQ-4 result locally</button>
+      </div>
+
+      <div class="insight-box">
+        <h4>Past-Month Stress Check (PSS-4)</h4>
+        <p style="margin-bottom:10px;">In the last month, how often have you felt...</p>
+        <div id="pss4Box"></div>
+        <div class="divider"></div>
+        <p id="pss4Result" style="font-weight:600; color:var(--text);"></p>
+        <p class="muted-small" style="margin-top:4px;">Cohen et al. (1983) · English reference norm: M = 6.11, SD = 3.14 (Warttig et al., 2013).</p>
+        <button class="btn-secondary" id="savePss4Btn" style="margin-top:10px; padding:7px 12px; font-size:12px;">Save PSS-4 result locally</button>
+      </div>
+
+      <div class="insight-box">
+        <h4>Saved Check History</h4>
+        <div id="savedScalesList" class="muted-small">No saved checks yet.</div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Science & Data -->
+    <div class="d-panel" id="dpanel-science">
+      <div class="insight-box">
+        <h4>Verified Benchmarks (2025–2026)</h4>
+        <div class="bench-row"><span>Gallup Global Workplace (2026): daily stress</span><span class="bench-val">40% (US/CA 50%)</span></div>
+        <div class="bench-row"><span>Gallup Global Workplace (2026): engaged</span><span class="bench-val">20%</span></div>
+        <div class="bench-row"><span>Gallup Global Workplace (2026): thriving / struggling / suffering</span><span class="bench-val">34 / 56 / 9%</span></div>
+        <div class="bench-row"><span>APA Stress in America (2026): cost of living</span><span class="bench-val">77%</span></div>
+        <div class="bench-row"><span>APA Stress in America (2026): economy / future of nation</span><span class="bench-val">74%</span></div>
+        <div class="bench-row"><span>APA Stress in America (2026): "stress is just something to live with"</span><span class="bench-val">72%</span></div>
+        <div class="bench-row"><span>APA Stress in America (2026): feel isolated at times</span><span class="bench-val">51%</span></div>
+        <div class="bench-row"><span>WHO World Mental Health Today (Sept 2025): mental disorders</span><span class="bench-val">&gt;1B people</span></div>
+        <div class="bench-row"><span>WHO (2025): anxiety &amp; depression economic cost</span><span class="bench-val">~$1T / yr</span></div>
+        <div class="bench-row"><span>WHO (2021 GBD): living with depression</span><span class="bench-val">~332M</span></div>
+      </div>
+
+      <div class="insight-box">
+        <h4>Core Evidence</h4>
+        <p style="margin-bottom:6px;"><strong>Cowen &amp; Keltner (2017, PNAS):</strong> 27 varieties of reported emotional experience.</p>
+        <p style="margin-bottom:6px;"><strong>Houben et al. (2015, Psych Bull):</strong> Emotional variability (r = −.178), instability (r = −.205), inertia (r = −.151).</p>
+        <p style="margin-bottom:6px;"><strong>Lieberman et al. (2007, Psych Sci):</strong> Affect labeling dampens amygdala reactivity.</p>
+        <p style="margin-bottom:6px;"><strong>Gross (2015, Psych Inquiry):</strong> Extended Process Model of emotion regulation.</p>
+        <p style="margin-bottom:6px;"><strong>Balban et al. (2023, Stanford):</strong> 5-min daily cyclic sighing improved positive affect more than mindfulness over 4 weeks.</p>
+        <p><strong>Albulescu et al. (2022, PLOS ONE):</strong> Micro-breaks boost vigor (d = .36) and reduce fatigue (d = .35).</p>
+      </div>
+
+      <div class="insight-box">
+        <h4>Local Privacy &amp; Data</h4>
+        <p style="margin-bottom:10px;"><strong>100% local — nothing leaves this browser.</strong> Runs completely offline if saved as <code>.html</code>.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button class="fb-btn" id="exportJsonBtn">Export JSON</button>
+          <button class="fb-btn" id="exportCsvBtn">Export CSV</button>
+          <label class="fb-btn" style="cursor:pointer;">Import JSON<input type="file" id="importJsonInput" accept=".json" style="display:none;"></label>
+          <button class="fb-btn" id="clearAllBtn" style="color:var(--danger); border-color:var(--danger-soft);">Clear all data</button>
+        </div>
+        <div id="clearConfirmWrap" style="display:none; margin-top:8px; font-size:12px;">
+          <span>Delete all local logs &amp; preferences? </span>
+          <button class="fb-btn" id="confirmClearYes" style="color:var(--danger); border-color:var(--danger);">Yes, clear</button>
+          <button class="fb-btn" id="confirmClearNo">Cancel</button>
+        </div>
+        <p class="muted-small" style="margin-top:12px;">PsycheCore is a self-reflection and habit tool, not a medical device or diagnosis. If distress feels persistent or overwhelming, consider reaching out to a qualified healthcare or mental health professional.</p>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Undo Toast -->
+<div class="toast" id="toast"><span id="toastMsg">Saved</span><button id="toastUndoBtn" style="display:none;">Undo</button></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== SAFE STORAGE & HELPERS ==================== */
+  const STORE_KEY = 'psychecore_calm_v2';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  function getTimeBucket() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 11) return 'Morning';
+    if (h >= 11 && h < 14) return 'Midday';
+    if (h >= 14 && h < 18) return 'Afternoon';
+    if (h >= 18 && h < 23) return 'Evening';
+    return 'Late Night';
+  }
+
+  function isTouchViewport() {
+    return window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 700;
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return null;
+  }
+
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  /* ==================== DATA: FEELINGS & 18 STRATEGIES ==================== */
+  const FEELINGS_BY_ZONE = {
+    wired: ['Overwhelmed', 'Anxious', 'Frustrated', 'Restless'],
+    heavy: ['Flat', 'Lonely', 'Drained', 'Sad'],
+    steady: ['Calm', 'Relieved', 'Content', 'Curious'],
+    sharp: ['Focused', 'Hopeful', 'Energized', 'Grateful']
+  };
+
+  const STRATEGIES = [
+    {
+      id: 'double_sigh', title: 'Take 3 double-inhale sighs', tag: 'Reset body', dur: '~45 sec',
+      why: 'Two quick inhales through your nose and one long exhale slow your stress response fast — no counting needed.',
+      cite: 'Balban et al. (2023), Stanford / Cell Reports Medicine — cyclic sighing improved positive affect more than mindfulness over 4 weeks.',
+      family: 'Body reset', tool: 'sigh', cta: 'Start guided sigh',
+      zones: ['wired', 'heavy', 'steady', 'sharp'], goals: ['calm', 'unwind', 'focus'], minLoad: 1
+    },
+    {
+      id: 'screen_break_5', title: 'Step away from screens for 5 minutes', tag: 'Clear head', dur: '5 min',
+      why: 'A short screen-free micro-break helps restore focus and eases mental fatigue more than pushing straight through.',
+      cite: 'Albulescu et al. (2022), PLOS ONE — micro-breaks improved vigor (d = .36) and reduced fatigue (d = .35).',
+      family: 'Modify situation', tool: 'timer5', cta: 'Start 5-min timer',
+      zones: ['wired', 'heavy', 'steady'], goals: ['reset', 'focus', 'unwind'], minLoad: 2
+    },
+    {
+      id: 'name_feeling', title: 'Name what’s bothering you in one line', tag: 'Reframe', dur: '1 min',
+      why: 'Putting a messy feeling into simple words takes the edge off emotional reactivity in seconds.',
+      cite: 'Lieberman et al. (2007), Psychological Science — affect labeling reduces amygdala activation via prefrontal pathways.',
+      family: 'Reframe thought', tool: 'unload', cta: 'Open 1-line note',
+      prompt: 'Right now I feel... because...',
+      zones: ['wired', 'heavy'], goals: ['calm', 'unwind'], minLoad: 1
+    },
+    {
+      id: 'one_task_25', title: 'Pick just 1 task for the next 25 minutes', tag: 'Clear head', dur: '25 min',
+      why: 'Doing one thing at a time stops tab-switching from draining your working memory.',
+      cite: 'Gross (2015), Psychological Inquiry — situation modification reduces avoidable friction before stress escalates.',
+      family: 'Modify situation', tool: 'timer25', cta: 'Start 25-min focus',
+      zones: ['steady', 'sharp', 'wired'], goals: ['focus'], minLoad: 1
+    },
+    {
+      id: 'walk_stretch', title: 'Take a 5-minute walk or stretch', tag: 'Recharge', dur: '5 min',
+      why: 'Light movement shifts blood flow and shakes off sluggishness faster than more caffeine.',
+      cite: 'Albulescu et al. (2022), PLOS ONE — physical micro-breaks reliably reduce fatigue and lift energy.',
+      family: 'Body reset', tool: 'checklist', cta: 'Open quick checklist',
+      items: ['Stand up and roll shoulders back', 'Walk to another room or window', 'Stretch neck and wrists for 30 sec', 'Drink a glass of water'],
+      zones: ['heavy', 'steady', 'sharp'], goals: ['reset', 'unwind'], minLoad: 1
+    },
+    {
+      id: 'park_worry', title: 'Put one worry on paper for tomorrow', tag: 'Reframe', dur: '2 min',
+      why: 'Writing down an unresolved task or worry tells your brain it is captured so you can stop looping on it.',
+      cite: 'Gross (2015), Psychological Inquiry — offloading open loops supports attentional deployment.',
+      family: 'Shift attention', tool: 'unload', cta: 'Park a worry',
+      prompt: 'One thing I can safely handle tomorrow is...',
+      zones: ['wired', 'heavy', 'steady'], goals: ['unwind', 'calm'], minLoad: 2
+    },
+    {
+      id: 'text_someone', title: 'Send a quick check-in to someone you trust', tag: 'Connect', dur: '1 min',
+      why: 'Even a tiny warm exchange reduces feelings of isolation and softens heavy moods.',
+      cite: 'APA Stress in America (2026) — 51% report feeling isolated at times; social connection buffers daily stress.',
+      family: 'Modify situation', tool: 'checklist', cta: 'Open 1-step list',
+      items: ['Pick one friend, partner, or family member', 'Send a simple “Hey, thinking of you” text', 'No need to explain everything right now'],
+      zones: ['heavy', 'steady'], goals: ['unwind', 'reset', 'calm'], minLoad: 1
+    },
+    {
+      id: 'body_scan_2', title: 'Do a quick 2-minute body scan', tag: 'Reset body', dur: '2 min',
+      why: 'Unclenching your jaw and dropping your shoulders sends an instant safety signal to your nervous system.',
+      cite: 'Gross (2015), Psychological Inquiry — response modulation through physical tension release.',
+      family: 'Body reset', tool: 'checklist', cta: 'Run body check',
+      items: ['Unclench your jaw and soften your tongue', 'Drop your shoulders away from your ears', 'Relax your hands and belly', 'Take one slow exhale'],
+      zones: ['wired', 'steady', 'heavy'], goals: ['calm', 'unwind'], minLoad: 1
+    },
+    {
+      id: 'eyes_20_20', title: 'Look 20 feet away for 20 seconds', tag: 'Recharge', dur: '30 sec',
+      why: 'Resting close-focus eye muscles cuts subtle visual strain and gives your mind a tiny reset.',
+      cite: 'Albulescu et al. (2022), PLOS ONE — brief visual breaks help protect cognitive vigor.',
+      family: 'Shift attention', tool: 'timer30', cta: 'Start 30-sec rest',
+      zones: ['wired', 'steady', 'sharp'], goals: ['focus', 'reset'], minLoad: 1
+    },
+    {
+      id: 'brain_dump_1', title: 'Brain-dump 1 task, park the rest', tag: 'Clear head', dur: '1 min',
+      why: 'When your head feels maxed out, clearing everything except the very next step removes decision fatigue.',
+      cite: 'Lieberman et al. (2007) & Gross (2015) — externalizing thoughts lowers internal cognitive load.',
+      family: 'Modify situation', tool: 'unload', cta: 'Clear your head',
+      prompt: 'The single next step that matters most right now is...',
+      zones: ['wired', 'steady'], goals: ['focus', 'calm'], minLoad: 3
+    },
+    {
+      id: 'water_sunlight', title: 'Drink water & get 2 minutes of daylight', tag: 'Recharge', dur: '2 min',
+      why: 'Mild dehydration and dim indoor light quietly drag down alertness and mood.',
+      cite: 'Albulescu et al. (2022), PLOS ONE — restorative micro-breaks support afternoon energy recovery.',
+      family: 'Body reset', tool: 'checklist', cta: 'Open checklist',
+      items: ['Grab a full glass of water', 'Step near a bright window or outside', 'Take 3 relaxed breaths'],
+      zones: ['heavy', 'steady'], goals: ['reset', 'focus'], minLoad: 1
+    },
+    {
+      id: 'slow_exhale_box', title: 'Make your exhales longer than inhales', tag: 'Reset body', dur: '2 min',
+      why: 'Longer exhales gently tap your body’s calming brake without needing complex breathing patterns.',
+      cite: 'Balban et al. (2023), Stanford — exhale-emphasized breathing lowers physiological arousal.',
+      family: 'Body reset', tool: 'sigh', cta: 'Open breathing orb',
+      zones: ['wired', 'steady'], goals: ['calm', 'unwind'], minLoad: 2
+    },
+    {
+      id: 'close_tabs', title: 'Close extra tabs & silence alerts for 25 min', tag: 'Clear head', dur: '25 min',
+      why: 'Every visible alert pulls a sliver of attention away from what you actually want to finish.',
+      cite: 'Gross (2015), Psychological Inquiry — changing your immediate environment is one of the highest-leverage regulation steps.',
+      family: 'Modify situation', tool: 'timer25', cta: 'Start focus block',
+      zones: ['wired', 'sharp', 'steady'], goals: ['focus'], minLoad: 2
+    },
+    {
+      id: 'gentle_reframe', title: 'Ask: “What would I tell a friend here?”', tag: 'Reframe', dur: '1 min',
+      why: 'Stepping back into a friend’s perspective breaks harsh self-criticism and restores clarity.',
+      cite: 'Gross (2015), Psychological Inquiry — cognitive reappraisal shifts emotional impact cleanly.',
+      family: 'Reframe thought', tool: 'unload', cta: 'Write one line',
+      prompt: 'If a good friend felt this way, I would remind them...',
+      zones: ['heavy', 'wired'], goals: ['calm', 'unwind'], minLoad: 1
+    },
+    {
+      id: 'small_win', title: 'Finish one tiny 2-minute win', tag: 'Recharge', dur: '2 min',
+      why: 'Completing a small, easy action rebuilds momentum when energy feels stuck or flat.',
+      cite: 'Gross (2015), Psychological Inquiry — behavioral activation restores sense of agency.',
+      family: 'Modify situation', tool: 'checklist', cta: 'Pick a tiny win',
+      items: ['Tidy one small spot on your desk', 'Reply to one easy message', 'Write down tomorrow’s first step'],
+      zones: ['heavy', 'sharp', 'steady'], goals: ['reset', 'focus'], minLoad: 1
+    },
+    {
+      id: 'cold_rinse', title: 'Splash cool water on your face or wrists', tag: 'Reset body', dur: '30 sec',
+      why: 'A brief cool temperature cue wakes up sluggish focus or interrupts intense stress spirals.',
+      cite: 'Gross (2015), Psychological Inquiry — rapid sensory response modulation.',
+      family: 'Body reset', tool: 'checklist', cta: 'Open steps',
+      items: ['Turn on cool tap water', 'Rinse wrists or splash face gently', 'Pat dry and exhale slowly'],
+      zones: ['wired', 'heavy'], goals: ['reset', 'calm'], minLoad: 3
+    },
+    {
+      id: 'note_gratitude', title: 'Notice 1 thing going well right now', tag: 'Reframe', dur: '1 min',
+      why: 'Savoring a good moment when you feel steady or sharp helps lock in positive momentum.',
+      cite: 'Cowen & Keltner (2017, PNAS) — naming nuanced positive states broadens emotional awareness.',
+      family: 'Shift attention', tool: 'unload', cta: 'Capture it',
+      prompt: 'One good thing I want to notice right now is...',
+      zones: ['sharp', 'steady'], goals: ['unwind', 'reset', 'calm'], minLoad: 1
+    },
+    {
+      id: 'evening_shutdown', title: 'Set a clear “done for today” line', tag: 'Clear head', dur: '2 min',
+      why: 'Deciding what can wait lets your mind actually clock out instead of idling in work mode.',
+      cite: 'Albulescu et al. (2022) & Gross (2015) — psychological detachment restores overnight energy.',
+      family: 'Modify situation', tool: 'checklist', cta: 'Close out gently',
+      items: ['Write down 1 priority for next time', 'Close work tabs / mute work apps', 'Take 1 deep exhale — you’re off the clock'],
+      zones: ['wired', 'steady', 'sharp'], goals: ['unwind'], minLoad: 1
+    }
+  ];
+
+  const PHQ4_QS = [
+    'Feeling nervous, anxious, or on edge',
+    'Not being able to stop or control worrying',
+    'Little interest or pleasure in doing things',
+    'Feeling down, depressed, or hopeless'
+  ];
+  const PSS4_QS = [
+    { q: 'Unable to control the important things in your life?', rev: false },
+    { q: 'Confident about your ability to handle your personal problems?', rev: true },
+    { q: 'Things were going your way?', rev: true },
+    { q: 'Difficulties were piling up so high that you could not overcome them?', rev: false }
+  ];
+
+  /* ==================== STATE ==================== */
+  const DEFAULT_STATE = {
+    x: 0.65, y: 0.62, // pad normalized 0..1 (x=mood, y=0 top energized, 1 bottom drained)
+    load: 2,
+    goal: 'calm',
+    feeling: '',
+    theme: 'auto',
+    tabSignalEnabled: false,
+    history: [], // { id, ts, x, y, mood, energy, load, zone, goal, feeling, bucket, sample? }
+    feedback: {}, // stratId -> { shown, helped, skipped, ctx: { key: {h, s} } }
+    scales: { phq4: [0,0,0,0], pss4: [1,3,3,1], saved: [] }
+  };
+
+  function normalizeState(raw) {
+    const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    if (!raw || typeof raw !== 'object') return base;
+    const validGoals = ['calm', 'focus', 'reset', 'unwind'];
+    const validThemes = ['auto', 'light', 'dark'];
+    const rawScales = raw.scales && typeof raw.scales === 'object' ? raw.scales : {};
+    const normArr = (arr, def, maxV) => (Array.isArray(arr) && arr.length === def.length)
+      ? arr.map((v, i) => Number.isFinite(+v) ? clamp(Math.round(+v), 0, maxV) : def[i])
+      : [...def];
+    return {
+      x: Number.isFinite(+raw.x) ? clamp(+raw.x, 0, 1) : base.x,
+      y: Number.isFinite(+raw.y) ? clamp(+raw.y, 0, 1) : base.y,
+      load: Number.isFinite(+raw.load) ? clamp(Math.round(+raw.load), 1, 4) : base.load,
+      goal: validGoals.includes(raw.goal) ? raw.goal : base.goal,
+      feeling: typeof raw.feeling === 'string' ? raw.feeling.slice(0, 40) : '',
+      theme: validThemes.includes(raw.theme) ? raw.theme : base.theme,
+      tabSignalEnabled: !!raw.tabSignalEnabled,
+      history: Array.isArray(raw.history) ? raw.history.filter(h => h && typeof h === 'object' && h.id && h.ts) : [],
+      feedback: (raw.feedback && typeof raw.feedback === 'object' && !Array.isArray(raw.feedback)) ? raw.feedback : {},
+      scales: {
+        phq4: normArr(rawScales.phq4, base.scales.phq4, 3),
+        pss4: normArr(rawScales.pss4, base.scales.pss4, 4),
+        saved: Array.isArray(rawScales.saved) ? rawScales.saved.filter(s => s && typeof s === 'object' && s.ts && s.type && Array.isArray(s.vals)) : []
+      }
+    };
+  }
+
+  let state = normalizeState(loadStore());
+
+  let currentStratId = 'double_sigh';
+  let lastShownId = '';
+  let lastLoggedId = null;
+  let lastUndoFeedback = null;
+  let tabSwitchTimes = [];
+
+  // Tool timer states
+  let activeTimer = null;
+  let sighRunning = false;
+  let sighMode = 'quick'; // 'quick' (~45s / 3 sighs) or 'full' (5 min)
+  let soundOn = false;
+  let audioCtx = null;
+
+  /* ==================== THEME & MOOD COLOR ==================== */
+  function getZone(x, y) {
+    if (x < 0.5 && y < 0.5) return 'wired';
+    if (x < 0.5 && y >= 0.5) return 'heavy';
+    if (x >= 0.5 && y < 0.5) return 'sharp';
+    return 'steady';
+  }
+
+  function applyTheme() {
+    if (state.theme === 'light' || state.theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', state.theme);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    applyMoodAccent();
+  }
+
+  function applyMoodAccent() {
+    const z = getZone(state.x, state.y);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+      (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+    const palette = {
+      wired:  isDark ? ['#F29963', 'rgba(242,153,99,0.16)', 'rgba(242,153,99,0.17)'] : ['#B85424', 'rgba(184,84,36,0.11)', 'rgba(232,124,68,0.18)'],
+      heavy:  isDark ? ['#8FA6D6', 'rgba(143,166,214,0.16)', 'rgba(143,166,214,0.16)'] : ['#4D6391', 'rgba(77,99,145,0.11)', 'rgba(98,122,174,0.18)'],
+      steady: isDark ? ['#5CC9BD', 'rgba(92,201,189,0.15)', 'rgba(92,201,189,0.15)'] : ['#2D7D6F', 'rgba(45,125,111,0.11)', 'rgba(45,145,132,0.16)'],
+      sharp:  isDark ? ['#6BD48E', 'rgba(107,212,142,0.15)', 'rgba(107,212,142,0.15)'] : ['#2F855A', 'rgba(47,133,90,0.11)', 'rgba(56,161,105,0.16)']
+    }[z];
+
+    const r = document.documentElement.style;
+    r.setProperty('--accent', palette[0]);
+    r.setProperty('--accent-soft', palette[1]);
+    r.setProperty('--glow', palette[2]);
+  }
+
+  /* ==================== RECOMMENDATION ENGINE ==================== */
+  function scoreStrategy(s, zone, goal, load, bucket) {
+    let score = 0;
+    if (s.zones.includes(zone)) score += 3.0;
+    if (s.goals.includes(goal)) score += 3.5;
+    if (load >= s.minLoad) score += 1.2;
+    else score -= 0.8;
+
+    // Slight boost for feeling words
+    if (state.feeling) {
+      const f = state.feeling.toLowerCase();
+      if (['overwhelmed','anxious','restless'].includes(f) && s.tool === 'sigh') score += 1.6;
+      if (['sad','lonely'].includes(f) && s.id === 'text_someone') score += 1.8;
+      if (['frustrated'].includes(f) && s.id === 'name_feeling') score += 1.5;
+    }
+
+    // Beta/Laplace-smoothed personal learner
+    const fb = state.feedback[s.id];
+    let personalized = false;
+    if (fb && (fb.helped > 0 || fb.skipped > 0)) {
+      const globalRate = (fb.helped + 1) / (fb.helped + fb.skipped + 2);
+      const ctxKey = `${zone}|${goal}|${bucket}`;
+      const c = fb.ctx && fb.ctx[ctxKey];
+      const ctxRate = c ? (c.h + 1) / (c.h + c.s + 2) : globalRate;
+      const combined = 0.45 * globalRate + 0.55 * ctxRate;
+      score += (combined - 0.5) * 6.0;
+      if (fb.helped >= 1 && combined >= 0.6) personalized = true;
+    }
+
+    // Gentle recency/diversity bias
+    if (s.id === lastShownId) score -= 99;
+    return { score, personalized };
+  }
+
+  function pickNextStrategy(excludeCurrent = false) {
+    const zone = getZone(state.x, state.y);
+    const bucket = getTimeBucket();
+    const candidates = STRATEGIES
+      .filter(s => !(excludeCurrent && s.id === currentStratId))
+      .map(s => ({ s, ...scoreStrategy(s, zone, state.goal, state.load, bucket) }))
+      .sort((a, b) => b.score - a.score);
+
+    const best = candidates[0] || { s: STRATEGIES[0], personalized: false };
+    currentStratId = best.s.id;
+    renderActionCard(best.s, best.personalized);
+  }
+
+  function renderActionCard(strat, personalized) {
+    stopAllTools();
+    document.getElementById('actionTag').textContent = strat.tag;
+    document.getElementById('actionDur').textContent = strat.dur;
+    document.getElementById('actionTitle').textContent = strat.title;
+    document.getElementById('actionWhy').textContent = strat.why;
+    document.getElementById('sourceLine').textContent = `${strat.cite} (${strat.family})`;
+    document.getElementById('sourceLine').classList.remove('open');
+    document.getElementById('startToolBtn').textContent = strat.cta;
+    document.getElementById('personalBadge').classList.toggle('show', !!personalized);
+    const stage = document.getElementById('toolStage');
+    stage.classList.remove('open');
+    stage.innerHTML = '';
+  }
+
+  /* ==================== INTERACTIVE MICRO-TOOLS ==================== */
+  function playChime() {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(528, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 1.25);
+    } catch (_) {}
+  }
+
+  function stopAllTools() {
+    if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+    sighRunning = false;
+  }
+
+  function openMicroTool() {
+    const strat = STRATEGIES.find(s => s.id === currentStratId);
+    if (!strat) return;
+    const stage = document.getElementById('toolStage');
+    stopAllTools();
+    stage.classList.add('open');
+
+    if (strat.tool === 'sigh') {
+      stage.innerHTML = `
+        <div class="breath-box">
+          <div style="display:flex; gap:6px;">
+            <button class="fb-btn ${sighMode==='quick'?'active':''}" id="sighQuickBtn" style="${sighMode==='quick'?'border-color:var(--accent);color:var(--accent);':''}">Quick reset (~45s)</button>
+            <button class="fb-btn ${sighMode==='full'?'active':''}" id="sighFullBtn" style="${sighMode==='full'?'border-color:var(--accent);color:var(--accent);':''}">Full practice (5 min)</button>
+          </div>
+          <svg class="orb-svg" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="66" fill="none" stroke="var(--border)" stroke-width="2"/>
+            <circle id="sighOrb" cx="80" cy="80" r="34" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3" style="transition: r 900ms cubic-bezier(0.4,0,0.2,1);"/>
+          </svg>
+          <div class="breath-cue" id="sighCue">Ready when you are</div>
+          <div class="breath-sub" id="sighSub">Double inhale nose · Long exhale mouth</div>
+          <div class="tool-controls">
+            <button class="btn-primary" id="sighToggleBtn" style="padding:8px 18px; font-size:13px;">Start</button>
+            <button class="fb-btn" id="sighSoundBtn">Chime: ${soundOn ? 'On' : 'Off'}</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('sighQuickBtn').onclick = () => { sighMode = 'quick'; openMicroTool(); };
+      document.getElementById('sighFullBtn').onclick = () => { sighMode = 'full'; openMicroTool(); };
+      document.getElementById('sighSoundBtn').onclick = (e) => { soundOn = !soundOn; e.target.textContent = `Chime: ${soundOn ? 'On' : 'Off'}`; };
+      document.getElementById('sighToggleBtn').onclick = toggleSigh;
+    }
+    else if (strat.tool === 'timer5' || strat.tool === 'timer25' || strat.tool === 'timer30') {
+      const total = strat.tool === 'timer5' ? 300 : strat.tool === 'timer25' ? 1500 : 30;
+      let left = total;
+      const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      stage.innerHTML = `
+        <div class="breath-box">
+          <div class="timer-display" id="cdDisplay">${fmt(left)}</div>
+          <div class="tool-controls">
+            <button class="btn-primary" id="cdStartBtn" style="padding:8px 18px; font-size:13px;">Start</button>
+            <button class="fb-btn" id="cdResetBtn">Reset</button>
+            <button class="fb-btn" id="cdSoundBtn">Chime: ${soundOn ? 'On' : 'Off'}</button>
+          </div>
+        </div>
+      `;
+      const disp = document.getElementById('cdDisplay');
+      const startBtn = document.getElementById('cdStartBtn');
+      document.getElementById('cdSoundBtn').onclick = (e) => { soundOn = !soundOn; e.target.textContent = `Chime: ${soundOn ? 'On' : 'Off'}`; };
+      document.getElementById('cdResetBtn').onclick = () => { stopAllTools(); left = total; disp.textContent = fmt(left); startBtn.textContent = 'Start'; };
+      startBtn.onclick = () => {
+        if (activeTimer) { stopAllTools(); startBtn.textContent = 'Resume'; return; }
+        startBtn.textContent = 'Pause';
+        activeTimer = setInterval(() => {
+          left--;
+          disp.textContent = fmt(Math.max(0, left));
+          if (left <= 0) {
+            stopAllTools();
+            startBtn.textContent = 'Done';
+            playChime();
+            logSnapshot('Completed micro-tool');
+          }
+        }, 1000);
+      };
+    }
+    else if (strat.tool === 'unload') {
+      stage.innerHTML = `
+        <p class="muted-small" style="margin-bottom:6px;">Private &amp; local only:</p>
+        <textarea class="unload-area" id="unloadText" placeholder="${esc(strat.prompt || 'Write one line...')}"></textarea>
+        <div class="tool-controls" style="justify-content:flex-start; margin-top:8px;">
+          <button class="btn-primary" id="saveUnloadBtn" style="padding:7px 14px; font-size:12.5px;">Save &amp; finish</button>
+          <button class="fb-btn" id="clearUnloadBtn">Clear immediately</button>
+        </div>
+      `;
+      document.getElementById('clearUnloadBtn').onclick = () => { document.getElementById('unloadText').value = ''; showToast('Cleared'); };
+      document.getElementById('saveUnloadBtn').onclick = () => {
+        const val = document.getElementById('unloadText').value.trim();
+        logSnapshot('Completed note', val ? val.slice(0, 120) : '');
+        document.getElementById('unloadText').value = '';
+        stage.classList.remove('open');
+      };
+    }
+    else if (strat.tool === 'checklist') {
+      const items = strat.items || ['Pause and drop your shoulders', 'Take one slow breath'];
+      stage.innerHTML = items.map((it, i) => `
+        <label class="checklist-item"><input type="checkbox" data-chk="${i}"><span>${esc(it)}</span></label>
+      `).join('');
+      stage.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
+        cb.closest('.checklist-item').classList.toggle('done', cb.checked);
+        const allDone = [...stage.querySelectorAll('input')].every(x => x.checked);
+        if (allDone) { logSnapshot('Completed checklist'); }
+      }));
+    }
+  }
+
+  function toggleSigh() {
+    const btn = document.getElementById('sighToggleBtn');
+    if (sighRunning) {
+      stopAllTools();
+      if (btn) btn.textContent = 'Resume';
+      return;
+    }
+    sighRunning = true;
+    if (btn) btn.textContent = 'Pause';
+    const orb = document.getElementById('sighOrb');
+    const cue = document.getElementById('sighCue');
+    const sub = document.getElementById('sighSub');
+    const totalCycles = sighMode === 'quick' ? 3 : 20;
+    let tick = 0; // 10 ticks per cycle (0-2 inhale, 3 top-up, 4-9 long exhale)
+
+    const step = () => {
+      if (!sighRunning || !orb) return;
+      const cycle = Math.floor(tick / 10) + 1;
+      const phase = tick % 10;
+      if (cycle > totalCycles) {
+        stopAllTools();
+        cue.textContent = 'Done — nice reset';
+        sub.textContent = `Completed ${totalCycles} sighs`;
+        orb.setAttribute('r', '34');
+        if (btn) btn.textContent = 'Again';
+        playChime();
+        logSnapshot('Completed sigh');
+        return;
+      }
+      if (phase === 0) { cue.textContent = 'Inhale through nose'; orb.setAttribute('r', '56'); playChime(); }
+      else if (phase === 3) { cue.textContent = 'Tiny top-up sip'; orb.setAttribute('r', '64'); }
+      else if (phase === 4) { cue.textContent = 'Long exhale through mouth'; orb.setAttribute('r', '30'); }
+      sub.textContent = `Sigh ${cycle} of ${totalCycles}`;
+      tick++;
+    };
+    step();
+    activeTimer = setInterval(step, 1000);
+  }
+
+  /* ==================== CHECK-IN UI SYNC ==================== */
+  function renderContextLine() {
+    const bucket = getTimeBucket();
+    const dev = isTouchViewport() ? 'Mobile layout' : 'Desktop layout';
+    const n = state.history.filter(h => !h.sample).length;
+    const total = state.history.length;
+    const countTxt = n > 0 ? `${n} check-in${n === 1 ? '' : 's'} logged` : (total > 0 ? 'Sample preview active' : 'Ready — zero setup');
+    document.getElementById('microContext').textContent = `${bucket} · ${dev} · ${countTxt}`;
+  }
+
+  function renderFeelings() {
+    const zone = getZone(state.x, state.y);
+    const words = FEELINGS_BY_ZONE[zone];
+    document.getElementById('feelingRow').innerHTML = words.map(w =>
+      `<button class="feeling-chip ${state.feeling === w ? 'active' : ''}" data-feeling="${esc(w)}">${esc(w)}</button>`
+    ).join('');
+    document.querySelectorAll('[data-feeling]').forEach(el => el.addEventListener('click', () => {
+      state.feeling = state.feeling === el.dataset.feeling ? '' : el.dataset.feeling;
+      saveStore();
+      renderFeelings();
+      pickNextStrategy(false);
+    }));
+  }
+
+  function syncPadUI() {
+    const thumb = document.getElementById('padThumb');
+    thumb.style.left = `${state.x * 100}%`;
+    thumb.style.top = `${state.y * 100}%`;
+    const zone = getZone(state.x, state.y);
+    const labels = { wired: 'Wired and stressed', heavy: 'Heavy or down', steady: 'Steady and calm', sharp: 'Sharp and good' };
+    const statusEl = document.getElementById('padStatus');
+    if (statusEl) statusEl.textContent = `${labels[zone]} (mood ${Math.round(state.x * 100)}%, energy ${Math.round((1 - state.y) * 100)}%)`;
+    document.querySelectorAll('#zoneChips .chip').forEach(c => c.classList.toggle('active', c.dataset.zone === zone));
+    document.querySelectorAll('#loadSegmented .seg-btn').forEach(b => b.classList.toggle('active', +b.dataset.load === state.load));
+    document.querySelectorAll('#goalChips .chip').forEach(c => c.classList.toggle('active', c.dataset.goal === state.goal));
+    applyMoodAccent();
+    renderFeelings();
+  }
+
+  /* ==================== LOGGING & FEEDBACK ==================== */
+  function logSnapshot(source = 'Check-in', note = '') {
+    const id = 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const entry = {
+      id, ts: new Date().toISOString(),
+      x: +state.x.toFixed(3), y: +state.y.toFixed(3),
+      mood: +((state.x - 0.5) * 2).toFixed(2),
+      energy: +(((1 - state.y) - 0.5) * 2).toFixed(2),
+      load: state.load, zone: getZone(state.x, state.y),
+      goal: state.goal, feeling: state.feeling,
+      bucket: getTimeBucket(), source, note, stratId: currentStratId
+    };
+    state.history.push(entry);
+    lastLoggedId = id;
+    if (source !== 'Helped') lastUndoFeedback = null;
+    saveStore();
+    renderContextLine();
+    renderInsights();
+    showToast('Saved', true);
+  }
+
+  function recordFeedback(type) {
+    const id = currentStratId;
+    if (!state.feedback[id]) state.feedback[id] = { shown: 0, helped: 0, skipped: 0, ctx: {} };
+    const fb = state.feedback[id];
+    fb.shown++;
+    const ctxKey = `${getZone(state.x, state.y)}|${state.goal}|${getTimeBucket()}`;
+    if (!fb.ctx[ctxKey]) fb.ctx[ctxKey] = { h: 0, s: 0 };
+
+    if (type === 'helped') {
+      fb.helped++; fb.ctx[ctxKey].h++;
+      lastUndoFeedback = { id, ctxKey };
+      saveStore();
+      logSnapshot('Helped');
+    } else if (type === 'skip') {
+      fb.skipped++; fb.ctx[ctxKey].s++;
+      lastShownId = id;
+      saveStore();
+      pickNextStrategy(true);
+      showToast('Got it — trying another');
+    } else {
+      lastShownId = id;
+      saveStore();
+      pickNextStrategy(true);
+    }
+    renderInsights();
+  }
+
+  /* ==================== TOAST ==================== */
+  let toastTimer = null;
+  function showToast(msg, allowUndo = false) {
+    const el = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    const undoBtn = document.getElementById('toastUndoBtn');
+    undoBtn.style.display = allowUndo ? 'inline' : 'none';
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), allowUndo ? 4200 : 2200);
+  }
+
+  /* ==================== INSIGHTS, SCALES & BENCHMARKS ==================== */
+  function computeInertia() {
+    if (state.history.length < 5) return null;
+    const vals = state.history.slice(-30).map(h => h.mood);
+    const n = vals.length - 1;
+    let sx = 0, sy = 0;
+    for (let i = 0; i < n; i++) { sx += vals[i]; sy += vals[i + 1]; }
+    const mx = sx / n, my = sy / n;
+    let num = 0, dx = 0, dy = 0;
+    for (let i = 0; i < n; i++) {
+      const a = vals[i] - mx, b = vals[i + 1] - my;
+      num += a * b; dx += a * a; dy += b * b;
+    }
+    return dx > 0 && dy > 0 ? clamp(num / Math.sqrt(dx * dy), -1, 1) : 0;
+  }
+
+  function renderInsights() {
+    const logs = state.history;
+    const hasSample = logs.some(h => h.sample);
+    document.getElementById('clearSampleBtn').style.display = hasSample ? 'inline-block' : 'none';
+
+    const sumEl = document.getElementById('patternSummary');
+    if (logs.length < 5) {
+      sumEl.textContent = `You've logged ${logs.length} check-in${logs.length === 1 ? '' : 's'}. Log ${5 - logs.length} more to unlock trend tracking.`;
+    } else {
+      const byBucket = {};
+      logs.forEach(h => {
+        if (!byBucket[h.bucket]) byBucket[h.bucket] = [];
+        byBucket[h.bucket].push(h.mood);
+      });
+      const bestBucket = Object.entries(byBucket)
+        .map(([k, arr]) => [k, arr.reduce((a, b) => a + b, 0) / arr.length])
+        .sort((a, b) => b[1] - a[1])[0];
+      sumEl.textContent = `So far you've logged ${logs.length} check-ins${hasSample ? ' (includes sample data)' : ''}. Your steadiest time is ${bestBucket ? bestBucket[0] : 'not yet clear'}.`;
+    }
+
+    // SVG Sparkline
+    const svg = document.getElementById('sparkSvg');
+    const recent = logs.slice(-20);
+    if (recent.length < 2) {
+      svg.innerHTML = `<text x="180" y="58" text-anchor="middle" fill="var(--subtle)" font-size="12">Need 2+ check-ins to plot trend</text>`;
+    } else {
+      const W = 360, H = 110, P = 14;
+      const xOf = i => P + (i / (recent.length - 1)) * (W - P * 2);
+      const yMood = m => P + (1 - (m + 1) / 2) * (H - P * 2);
+      const yLoad = l => P + (1 - (l - 1) / 3) * (H - P * 2);
+      const moodPts = recent.map((d, i) => `${xOf(i).toFixed(1)},${yMood(d.mood).toFixed(1)}`).join(' ');
+      const loadPts = recent.map((d, i) => `${xOf(i).toFixed(1)},${yLoad(d.load).toFixed(1)}`).join(' ');
+      const dots = recent.map((d, i) => {
+        const col = d.zone === 'wired' ? '#C86432' : d.zone === 'heavy' ? '#4D6391' : d.zone === 'sharp' ? '#2F855A' : '#2D7D6F';
+        return `<circle cx="${xOf(i).toFixed(1)}" cy="${yMood(d.mood).toFixed(1)}" r="3.5" fill="${col}"><title>${esc(d.bucket)} · ${esc(d.zone)} · Load ${d.load}/4</title></circle>`;
+      }).join('');
+      svg.innerHTML = `
+        <line x1="${P}" y1="${H/2}" x2="${W-P}" y2="${H/2}" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <polyline fill="none" stroke="var(--subtle)" stroke-width="1.5" stroke-dasharray="3 3" points="${loadPts}"/>
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="${moodPts}"/>
+        ${dots}
+      `;
+    }
+
+    // Inertia
+    const r = computeInertia();
+    const iEl = document.getElementById('inertiaText');
+    if (r === null) {
+      iEl.textContent = 'Log at least 5 check-ins to measure how quickly your mood bounces back.';
+    } else if (r < 0.25) {
+      iEl.textContent = `Low carry-over — your mood tends to bounce back quickly. (r = ${r.toFixed(2)})`;
+    } else if (r < 0.55) {
+      iEl.textContent = `Moderate carry-over — moods shift gradually across check-ins. (r = ${r.toFixed(2)})`;
+    } else {
+      iEl.textContent = `High carry-over — heavy moods linger longer right now. (r = ${r.toFixed(2)})`;
+    }
+
+    // Top Strategies
+    const topStrats = Object.entries(state.feedback)
+      .filter(([, f]) => f.helped > 0)
+      .sort((a, b) => b[1].helped - a[1].helped)
+      .slice(0, 5);
+    document.getElementById('topStrategiesList').innerHTML = topStrats.length
+      ? topStrats.map(([id, f]) => {
+          const st = STRATEGIES.find(s => s.id === id);
+          return `<div class="log-row"><span>${esc(st ? st.title : id)}</span><span style="color:var(--accent); font-weight:600;">${f.helped}/${f.helped + f.skipped} helped</span></div>`;
+        }).join('')
+      : 'No feedback recorded yet.';
+
+    // Recent Logs
+    document.getElementById('recentLogsList').innerHTML = logs.length
+      ? [...logs].reverse().slice(0, 12).map(h => `
+          <div class="log-row">
+            <div style="min-width:0; flex:1;">
+              <div>${esc(new Date(h.ts).toLocaleDateString())} ${esc(h.bucket)} · ${esc(h.zone)}${h.feeling ? ` (${esc(h.feeling)})` : ''}${h.sample ? ' · sample' : ''}</div>
+              ${h.note ? `<div class="muted-small" style="margin-top:2px; word-break:break-word;">“${esc(h.note)}”</div>` : ''}
+            </div>
+            <button class="fb-btn" data-del="${esc(h.id)}" style="padding:2px 8px; font-size:11px; flex-shrink:0;">Delete</button>
+          </div>`).join('')
+      : 'No check-ins logged yet.';
+    document.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+      state.history = state.history.filter(x => x.id !== btn.dataset.del);
+      saveStore(); renderContextLine(); renderInsights();
+    }));
+  }
+
+  function renderScales() {
+    const pOpts = ['0 Not at all', '1 Several days', '2 More than half', '3 Nearly every day'];
+    document.getElementById('phq4Box').innerHTML = PHQ4_QS.map((q, i) => `
+      <div class="scale-q">
+        <div class="scale-q-text">${i + 1}. ${q}</div>
+        <div class="scale-pills">${pOpts.map((lbl, v) => `<button class="sc-pill ${state.scales.phq4[i] === v ? 'active' : ''}" data-phq="${i}" data-v="${v}">${lbl}</button>`).join('')}</div>
+      </div>`).join('');
+
+    const sOpts = ['0 Never', '1 Almost never', '2 Sometimes', '3 Fairly often', '4 Very often'];
+    document.getElementById('pss4Box').innerHTML = PSS4_QS.map((it, i) => `
+      <div class="scale-q">
+        <div class="scale-q-text">${i + 1}. ${it.q}</div>
+        <div class="scale-pills">${sOpts.map((lbl, v) => `<button class="sc-pill ${state.scales.pss4[i] === v ? 'active' : ''}" data-pss="${i}" data-v="${v}">${lbl}</button>`).join('')}</div>
+      </div>`).join('');
+
+    document.querySelectorAll('[data-phq]').forEach(b => b.onclick = () => { state.scales.phq4[+b.dataset.phq] = +b.dataset.v; saveStore(); renderScales(); });
+    document.querySelectorAll('[data-pss]').forEach(b => b.onclick = () => { state.scales.pss4[+b.dataset.pss] = +b.dataset.v; saveStore(); renderScales(); });
+
+    const gad = state.scales.phq4[0] + state.scales.phq4[1];
+    const dep = state.scales.phq4[2] + state.scales.phq4[3];
+    const tot = gad + dep;
+    const band = tot <= 2 ? 'Normal' : tot <= 5 ? 'Mild' : tot <= 8 ? 'Moderate' : 'Severe';
+    let note = `Total ${tot}/12 (${band}) · GAD-2: ${gad}/6 · PHQ-2: ${dep}/6`;
+    if (tot >= 6 || gad >= 3 || dep >= 3) note += ' — Consider talking with a qualified healthcare or mental health professional.';
+    document.getElementById('phq4Result').textContent = note;
+
+    const pss = PSS4_QS.reduce((sum, it, i) => sum + (it.rev ? 4 - state.scales.pss4[i] : state.scales.pss4[i]), 0);
+    const pssBand = pss < 4 ? 'Below typical range' : pss <= 9 ? 'Around typical range' : 'Above typical range';
+    document.getElementById('pss4Result').textContent = `Score ${pss}/16 — ${pssBand}`;
+
+    const savedBox = document.getElementById('savedScalesList');
+    if (savedBox) {
+      const saved = state.scales.saved || [];
+      savedBox.innerHTML = saved.length
+        ? [...saved].map((s, origIdx) => ({ s, origIdx })).reverse().slice(0, 12).map(({ s, origIdx }) => {
+            const vals = Array.isArray(s.vals) ? s.vals : [];
+            let summary = '';
+            if (s.type === 'PHQ-4') {
+              const t = vals.reduce((a, b) => a + (+b || 0), 0);
+              const b = t <= 2 ? 'Normal' : t <= 5 ? 'Mild' : t <= 8 ? 'Moderate' : 'Severe';
+              summary = `${t}/12 (${b})`;
+            } else if (s.type === 'PSS-4') {
+              const p = PSS4_QS.reduce((sum, it, i) => sum + (it.rev ? 4 - (+vals[i] || 0) : (+vals[i] || 0)), 0);
+              const b = p < 4 ? 'Below typical' : p <= 9 ? 'Typical' : 'Above typical';
+              summary = `${p}/16 (${b})`;
+            }
+            return `<div class="log-row">
+              <span>${esc(new Date(s.ts).toLocaleDateString())} · <strong>${esc(s.type)}</strong>: ${esc(summary)}</span>
+              <button class="fb-btn" data-del-scale="${origIdx}" style="padding:2px 8px; font-size:11px; flex-shrink:0;">Delete</button>
+            </div>`;
+          }).join('')
+        : 'No saved checks yet.';
+      savedBox.querySelectorAll('[data-del-scale]').forEach(btn => btn.addEventListener('click', () => {
+        state.scales.saved.splice(+btn.dataset.delScale, 1);
+        saveStore(); renderScales();
+      }));
+    }
+  }
+
+  /* ==================== EVENTS & INIT ==================== */
+  function init() {
+    applyTheme();
+    syncPadUI();
+    renderContextLine();
+    pickNextStrategy(false);
+    renderInsights();
+    renderScales();
+
+    // Pointer-drag Mood Pad
+    const pad = document.getElementById('moodPad');
+    let dragging = false;
+    const setFromEvent = e => {
+      const rect = pad.getBoundingClientRect();
+      state.x = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+      state.y = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+      state.feeling = '';
+      syncPadUI();
+      pickNextStrategy(false);
+    };
+    const endDrag = () => { if (dragging) { dragging = false; saveStore(); } };
+    pad.addEventListener('pointerdown', e => { dragging = true; try { pad.setPointerCapture(e.pointerId); } catch (_) {} setFromEvent(e); });
+    pad.addEventListener('pointermove', e => { if (dragging) setFromEvent(e); });
+    pad.addEventListener('pointerup', endDrag);
+    pad.addEventListener('pointercancel', endDrag);
+    pad.addEventListener('lostpointercapture', endDrag);
+    pad.addEventListener('keydown', e => {
+      const step = 0.08;
+      if (e.key === 'ArrowLeft') state.x = clamp(state.x - step, 0, 1);
+      else if (e.key === 'ArrowRight') state.x = clamp(state.x + step, 0, 1);
+      else if (e.key === 'ArrowUp') state.y = clamp(state.y - step, 0, 1);
+      else if (e.key === 'ArrowDown') state.y = clamp(state.y + step, 0, 1);
+      else return;
+      e.preventDefault();
+      syncPadUI(); pickNextStrategy(false); saveStore();
+    });
+
+    // Quick-zone chips + keyboard 1–4
+    const zoneCoords = { wired: [0.22, 0.25], heavy: [0.22, 0.78], steady: [0.75, 0.74], sharp: [0.78, 0.24] };
+    document.querySelectorAll('#zoneChips .chip').forEach(c => c.addEventListener('click', () => {
+      [state.x, state.y] = zoneCoords[c.dataset.zone];
+      state.feeling = '';
+      syncPadUI(); pickNextStrategy(false); saveStore();
+    }));
+
+    document.addEventListener('keydown', e => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
+      if (e.key === 'Escape') closeDrawer();
+      if (e.key === ' ' && sighRunning && tag !== 'BUTTON') { e.preventDefault(); toggleSigh(); }
+      const map = { '1': 'wired', '2': 'heavy', '3': 'steady', '4': 'sharp' };
+      if (map[e.key]) { [state.x, state.y] = zoneCoords[map[e.key]]; state.feeling = ''; syncPadUI(); pickNextStrategy(false); saveStore(); }
+    });
+
+    // Pinpoint feeling toggle
+    document.getElementById('toggleFeelingsBtn').addEventListener('click', e => {
+      const row = document.getElementById('feelingRow');
+      const open = row.classList.toggle('open');
+      e.target.setAttribute('aria-expanded', String(open));
+      e.target.textContent = open ? '− Hide feelings' : '+ Pinpoint a feeling';
+    });
+
+    // Load segmented control
+    document.querySelectorAll('#loadSegmented .seg-btn').forEach(b => b.addEventListener('click', () => {
+      state.load = +b.dataset.load;
+      syncPadUI(); pickNextStrategy(false); saveStore();
+    }));
+
+    // Goal chips
+    document.querySelectorAll('#goalChips .chip').forEach(c => c.addEventListener('click', () => {
+      state.goal = c.dataset.goal;
+      syncPadUI(); pickNextStrategy(false); saveStore();
+    }));
+
+    // Action card buttons
+    document.getElementById('sourceToggleBtn').addEventListener('click', () => document.getElementById('sourceLine').classList.toggle('open'));
+    document.getElementById('startToolBtn').addEventListener('click', openMicroTool);
+    document.getElementById('logSnapshotBtn').addEventListener('click', () => logSnapshot('Check-in'));
+    document.getElementById('fbHelpedBtn').addEventListener('click', () => recordFeedback('helped'));
+    document.getElementById('fbSkipBtn').addEventListener('click', () => recordFeedback('skip'));
+    document.getElementById('showAnotherBtn').addEventListener('click', () => recordFeedback('another'));
+
+    // Toast Undo
+    document.getElementById('toastUndoBtn').addEventListener('click', () => {
+      if (lastLoggedId) {
+        state.history = state.history.filter(h => h.id !== lastLoggedId);
+        if (lastUndoFeedback) {
+          const fb = state.feedback[lastUndoFeedback.id];
+          if (fb) {
+            fb.shown = Math.max(0, fb.shown - 1);
+            fb.helped = Math.max(0, fb.helped - 1);
+            if (fb.ctx && fb.ctx[lastUndoFeedback.ctxKey]) {
+              fb.ctx[lastUndoFeedback.ctxKey].h = Math.max(0, fb.ctx[lastUndoFeedback.ctxKey].h - 1);
+            }
+          }
+          lastUndoFeedback = null;
+        }
+        lastLoggedId = null; saveStore(); renderContextLine(); renderInsights(); showToast('Undone');
+      }
+    });
+
+    // Theme toggle
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const isDark = cur === 'dark' || (!cur && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      state.theme = isDark ? 'light' : 'dark';
+      saveStore(); applyTheme();
+    });
+    const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+    if (darkMQ.addEventListener) {
+      darkMQ.addEventListener('change', () => { if (state.theme === 'auto') applyTheme(); });
+    }
+
+    // Drawer controls
+    const openDrawer = () => { document.getElementById('drawerBackdrop').classList.add('open'); document.getElementById('insightsDrawer').classList.add('open'); renderInsights(); };
+    const closeDrawer = () => { document.getElementById('drawerBackdrop').classList.remove('open'); document.getElementById('insightsDrawer').classList.remove('open'); };
+    document.getElementById('openInsightsBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+    document.querySelectorAll('.d-tab').forEach(t => t.addEventListener('click', () => {
+      document.querySelectorAll('.d-tab').forEach(x => x.classList.toggle('active', x === t));
+      document.querySelectorAll('.d-panel').forEach(p => p.classList.toggle('active', p.id === `dpanel-${t.dataset.dtab}`));
+    }));
+
+    document.getElementById('inertiaDetailBtn').addEventListener('click', () => document.getElementById('inertiaDetailLine').classList.toggle('open'));
+
+    // Sample data
+    document.getElementById('seedSampleBtn').addEventListener('click', () => {
+      state.history = state.history.filter(h => !h.sample);
+      const now = Date.now();
+      const buckets = ['Morning', 'Afternoon', 'Evening'];
+      for (let i = 13; i >= 0; i--) {
+        const x = clamp(0.5 + Math.sin(i * 0.7) * 0.28, 0.1, 0.92);
+        const y = clamp(0.5 + Math.cos(i * 0.9) * 0.25, 0.15, 0.88);
+        state.history.push({
+          id: 'smp_' + i + '_' + now, ts: new Date(now - i * 86400000).toISOString(),
+          x, y, mood: +((x - 0.5) * 2).toFixed(2), energy: +(((1 - y) - 0.5) * 2).toFixed(2),
+          load: (i % 4) + 1, zone: getZone(x, y), goal: 'calm', feeling: '',
+          bucket: buckets[i % 3], source: 'Sample', sample: true
+        });
+      }
+      saveStore(); renderContextLine(); renderInsights(); showToast('Added 14-day sample preview');
+    });
+    document.getElementById('clearSampleBtn').addEventListener('click', () => {
+      state.history = state.history.filter(h => !h.sample);
+      saveStore(); renderContextLine(); renderInsights(); showToast('Sample data cleared');
+    });
+
+    // Scales save
+    document.getElementById('savePhq4Btn').addEventListener('click', () => {
+      state.scales.saved.push({ ts: new Date().toISOString(), type: 'PHQ-4', vals: [...state.scales.phq4] });
+      saveStore(); renderScales(); showToast('PHQ-4 saved locally');
+    });
+    document.getElementById('savePss4Btn').addEventListener('click', () => {
+      state.scales.saved.push({ ts: new Date().toISOString(), type: 'PSS-4', vals: [...state.scales.pss4] });
+      saveStore(); renderScales(); showToast('PSS-4 saved locally');
+    });
+
+    // Tab switching optional signal
+    const tabToggle = document.getElementById('tabSignalToggle');
+    tabToggle.checked = !!state.tabSignalEnabled;
+    tabToggle.addEventListener('change', () => {
+      state.tabSignalEnabled = tabToggle.checked;
+      if (!state.tabSignalEnabled) {
+        tabSwitchTimes = [];
+        document.getElementById('tabNudge').classList.remove('show');
+      }
+      saveStore();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.tabSignalEnabled) {
+        const now = Date.now();
+        tabSwitchTimes = tabSwitchTimes.filter(t => now - t < 180000);
+        tabSwitchTimes.push(now);
+        document.getElementById('tabNudge').classList.toggle('show', tabSwitchTimes.length >= 4);
+      }
+    });
+
+    // Export / Import / Clear
+    const download = (name, text, type) => {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    document.getElementById('exportJsonBtn').addEventListener('click', () => download('psychecore-data.json', JSON.stringify(state, null, 2), 'application/json'));
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = [
+        'ts,zone,mood,energy,load,goal,feeling,bucket,source,note',
+        ...state.history.map(h => [h.ts, h.zone, h.mood, h.energy, h.load, h.goal, h.feeling || '', h.bucket, h.source || '', h.note || ''].map(csvCell).join(','))
+      ];
+      download('psychecore-history.csv', rows.join('\n'), 'text/csv');
+    });
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.history)) {
+            showToast('Invalid JSON file');
+            return;
+          }
+          state = normalizeState(parsed);
+          tabToggle.checked = !!state.tabSignalEnabled;
+          if (!state.tabSignalEnabled) {
+            tabSwitchTimes = [];
+            document.getElementById('tabNudge').classList.remove('show');
+          }
+          saveStore(); applyTheme(); syncPadUI(); renderContextLine(); renderInsights(); renderScales(); pickNextStrategy(false); showToast('Data imported');
+        } catch (_) { showToast('Invalid JSON file'); }
+      };
+      r.readAsText(f);
+    });
+    document.getElementById('clearAllBtn').addEventListener('click', () => { document.getElementById('clearConfirmWrap').style.display = 'block'; });
+    document.getElementById('confirmClearNo').addEventListener('click', () => { document.getElementById('clearConfirmWrap').style.display = 'none'; });
+    document.getElementById('confirmClearYes').addEventListener('click', () => {
+      try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+      state = normalizeState(null);
+      tabToggle.checked = false;
+      tabSwitchTimes = [];
+      document.getElementById('tabNudge').classList.remove('show');
+      document.getElementById('clearConfirmWrap').style.display = 'none';
+      applyTheme(); syncPadUI(); renderContextLine(); renderInsights(); renderScales(); pickNextStrategy(false); showToast('All data cleared');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>

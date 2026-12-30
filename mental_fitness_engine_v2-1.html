@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>NeuroLab — Simple Mental Fitness</title>
+<style>
+  /* =====================================================================
+     DESIGN SYSTEM — Calm Neuropsychology Paper & Slate
+     Auto-respects prefers-color-scheme; manual override via data-theme.
+     Single calm teal accent (#0f766e light / #2dd4bf dark).
+     ===================================================================== */
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f5;
+    --border: #d8dee6;
+    --border-strong: #b4becb;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-faint: #64748b;
+    --accent: #0f766e;
+    --accent-soft: rgba(15, 118, 110, 0.10);
+    --accent-text: #ffffff;
+    --ok: #047857;
+    --ok-soft: rgba(4, 120, 87, 0.12);
+    --err: #be123c;
+    --err-soft: rgba(190, 18, 60, 0.12);
+    --warn: #b45309;
+    --warn-soft: rgba(180, 83, 9, 0.11);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-pill: 999px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --max-w: 680px;
+    --trans: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1217;
+      --surface: #161c24;
+      --surface-2: #1e2631;
+      --border: #2a3442;
+      --border-strong: #3f4d61;
+      --text: #e8eef5;
+      --text-muted: #a0aec0;
+      --text-faint: #758498;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-text: #04201d;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --err: #fb7185;
+      --err-soft: rgba(251, 113, 133, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.13);
+    }
+  }
+
+  [data-theme="dark"] {
+    --bg: #0e1217;
+    --surface: #161c24;
+    --surface-2: #1e2631;
+    --border: #2a3442;
+    --border-strong: #3f4d61;
+    --text: #e8eef5;
+    --text-muted: #a0aec0;
+    --text-faint: #758498;
+    --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --accent-text: #04201d;
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.14);
+    --err: #fb7185;
+    --err-soft: rgba(251, 113, 133, 0.14);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.13);
+  }
+
+  [data-contrast="high"] {
+    --border: #475569;
+    --border-strong: #0f172a;
+  }
+  [data-theme="dark"][data-contrast="high"] {
+    --border: #64748b;
+    --border-strong: #e2e8f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"])[data-contrast="high"] {
+      --border: #64748b;
+      --border-strong: #e2e8f0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+  }
+  [data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+
+  /* =====================================================================
+     BASE
+     ===================================================================== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  button:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text-muted); }
+  .faint { color: var(--text-faint); }
+  .hidden { display: none !important; }
+
+  /* Pointer-aware keyboard hints: hidden on coarse touch devices */
+  .kh {
+    font-family: var(--mono);
+    font-size: 0.8em;
+    color: var(--text-faint);
+    font-weight: 500;
+    margin-left: 4px;
+  }
+  body.is-touch .kh { display: none !important; }
+
+  /* =====================================================================
+     SLIM SHELL
+     ===================================================================== */
+  .shell {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 18px 44px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    gap: 8px;
+  }
+  .wordmark {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tab-btn {
+    padding: 8px 13px;
+    border-radius: var(--radius-pill);
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: background var(--trans), color var(--trans);
+    min-height: 40px;
+  }
+  .tab-btn:hover { background: var(--surface-2); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    transition: background var(--trans), color var(--trans);
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+  /* Zen mode hides top header & footer completely */
+  body.zen-mode .topbar,
+  body.zen-mode .site-foot { display: none !important; }
+  body.zen-mode .shell { padding-top: 12px; padding-bottom: 20px; }
+
+  .site-foot {
+    margin-top: auto;
+    padding-top: 28px;
+    font-size: 12.5px;
+    color: var(--text-faint);
+    text-align: center;
+  }
+
+  /* =====================================================================
+     TRAIN TAB — Minute-1 Hero
+     ===================================================================== */
+  .goal-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .goal-pill {
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    min-height: 40px;
+    transition: all var(--trans);
+  }
+  .goal-pill:hover { border-color: var(--border-strong); color: var(--text); }
+  .goal-pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 26px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .hero-title {
+    font-size: clamp(24px, 5vw, 31px);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+    margin: 0 0 10px;
+  }
+  .hero-sub {
+    font-size: 15.5px;
+    color: var(--text-muted);
+    margin: 0 0 22px;
+    max-width: 52ch;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    min-height: 48px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    transition: all var(--trans);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-2); }
+  .btn:active:not(:disabled) { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.07); background: var(--accent); border-color: var(--accent); }
+  .btn-lg { min-height: 54px; padding: 14px 26px; font-size: 16px; border-radius: 12px; }
+  .btn-sm { min-height: 38px; padding: 7px 13px; font-size: 13.5px; }
+  .btn-block { width: 100%; }
+  .btn-danger { color: var(--err); border-color: var(--err); background: var(--err-soft); }
+
+  @media (pointer: coarse) {
+    .btn { min-height: 52px; }
+    .btn-lg { min-height: 56px; }
+  }
+
+  .tile-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 600px) {
+    .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tile-grid .tile:last-child { grid-column: span 2; }
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px 13px;
+    border-radius: 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    text-align: left;
+    transition: border-color var(--trans), background var(--trans);
+    min-height: 92px;
+  }
+  .tile:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .tile-icon { font-size: 20px; line-height: 1; color: var(--accent); }
+  .tile-title { font-size: 14.5px; font-weight: 650; line-height: 1.15; }
+  .tile-cue { font-size: 12px; color: var(--text-muted); line-height: 1.25; }
+
+  .metric-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .metric-item { text-align: center; }
+  .metric-val { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .metric-lbl { font-size: 12px; color: var(--text-muted); }
+
+  .honesty-note {
+    font-size: 13px;
+    color: var(--text-faint);
+    text-align: center;
+    margin: 6px 0 0;
+  }
+
+  /* =====================================================================
+     PLAN TAB
+     ===================================================================== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .card-h { font-size: 16px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.015em; }
+  .card-p { font-size: 14.5px; color: var(--text-muted); margin: 0; }
+
+  .check-list { display: flex; flex-direction: column; gap: 10px; }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 14px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color var(--trans), background var(--trans);
+    min-height: 56px;
+  }
+  .check-row:hover { border-color: var(--border-strong); }
+  .check-row.done { background: var(--accent-soft); border-color: var(--accent); }
+  .check-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .check-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .check-note { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Accordions */
+  details.acc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  details.acc summary {
+    padding: 16px 20px;
+    font-size: 15px;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+  details.acc summary::-webkit-details-marker { display: none; }
+  details.acc summary::after { content: "+"; font-size: 19px; color: var(--text-muted); font-weight: 400; }
+  details.acc[open] summary::after { content: "−"; }
+  details.acc[open] summary { border-bottom: 1px solid var(--border); }
+  .acc-body { padding: 16px 20px; font-size: 14px; color: var(--text-muted); }
+
+  .factor-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .factor-item:last-child { border-bottom: none; }
+  .factor-left { display: flex; align-items: center; gap: 10px; }
+  .factor-left input { width: 17px; height: 17px; accent-color: var(--accent); flex-shrink: 0; }
+  .factor-pct { font-family: var(--mono); font-size: 12.5px; color: var(--accent); white-space: nowrap; }
+
+  /* =====================================================================
+     SCIENCE & SETTINGS TAB
+     ===================================================================== */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 15px; font-weight: 500; }
+  .setting-desc { font-size: 12.5px; color: var(--text-muted); }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: background var(--trans);
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: transform var(--trans), background var(--trans);
+  }
+  .switch input:checked + .slider { background: var(--accent-soft); border-color: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(20px); background: var(--accent); }
+
+  .cite-item {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    line-height: 1.48;
+  }
+  .cite-item:last-child { border-bottom: none; }
+  .cite-item strong { color: var(--text); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .status-msg {
+    font-size: 13px;
+    color: var(--accent);
+    margin-top: 8px;
+    min-height: 18px;
+  }
+  .status-msg.err { color: var(--err); }
+
+  /* =====================================================================
+     ZEN FOCUS STAGE (Full distraction-free drill view)
+     ===================================================================== */
+  .zen {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 36px);
+  }
+  .zen-progress {
+    height: 5px;
+    width: 100%;
+    background: var(--surface-2);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .zen-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+    transition: width 260ms ease;
+  }
+  .zen-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .zen-cue {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .zen-exit {
+    padding: 8px 14px;
+    min-height: 40px;
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface-2);
+  }
+  .zen-exit:hover { color: var(--text); }
+
+  .zen-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 18px;
+    min-height: 360px;
+    user-select: none;
+    -webkit-user-select: none;
+    text-align: center;
+  }
+  .zen-fb {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .fb-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .fb-ok { color: var(--ok); }
+  .fb-ok .fb-dot { background: var(--ok); }
+  .fb-err { color: var(--err); }
+  .fb-err .fb-dot { background: var(--err); }
+
+  .zen-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .zen-controls .btn { flex: 1; min-width: 130px; min-height: 56px; font-size: 16px; }
+
+  /* Memory grid */
+  .mem-grid {
+    display: grid;
+    gap: 10px;
+    width: min(300px, 78vw);
+    aspect-ratio: 1;
+  }
+  .mem-cell {
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    transition: background 110ms ease, border-color 110ms ease, transform 90ms ease;
+    cursor: pointer;
+    padding: 0;
+  }
+  .mem-cell.lit {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: scale(0.96);
+  }
+  .mem-cell.ok { background: var(--ok); border-color: var(--ok); }
+  .mem-cell.err { background: var(--err); border-color: var(--err); }
+
+  /* Compass ring for Speed */
+  .compass-wrap {
+    position: relative;
+    width: min(290px, 78vw);
+    aspect-ratio: 1;
+  }
+  .compass-btn {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 14px;
+    transform: translate(-50%, -50%);
+    transition: background 100ms ease, border-color 100ms ease;
+  }
+  .compass-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  /* Logic 3x3 Matrix */
+  .mx-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: min(294px, 80vw);
+  }
+  .mx-cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    padding: 4px;
+  }
+  .mx-cell.missing {
+    border: 2px dashed var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .mx-opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: min(360px, 86vw);
+    margin-top: 16px;
+  }
+  .mx-opt {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    display: grid;
+    place-items: center;
+    padding: 4px;
+    transition: border-color var(--trans), background var(--trans);
+  }
+  .mx-opt:hover { border-color: var(--accent); }
+  .mx-opt.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .mx-opt.err { border-color: var(--err); background: var(--err-soft); }
+  .mx-key {
+    position: absolute;
+    bottom: 3px;
+    right: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    pointer-events: none;
+  }
+  body.is-touch .mx-key { display: none !important; }
+
+  /* Rotation pair */
+  .rot-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .rot-box {
+    width: min(168px, 40vw);
+    aspect-ratio: 1;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    padding: 6px;
+  }
+  .rot-box svg { width: 100%; height: 100%; }
+
+  /* Sub-mode pill */
+  .sub-pills {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    background: var(--surface-2);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .sub-pills button {
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    min-height: 34px;
+  }
+  .sub-pills button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+
+  /* Coach Summary Card */
+  .coach-nums {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .coach-num-box {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .coach-num { font-size: 24px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
+  .coach-num.compact { font-size: 15px; font-weight: 700; }
+  .coach-lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Slim Top Bar -->
+  <header class="topbar" id="topbar">
+    <div class="wordmark">NeuroLab</div>
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab-btn active" data-tab="train" type="button">Train</button>
+      <button class="tab-btn" data-tab="plan" type="button">Plan</button>
+      <button class="tab-btn" data-tab="science" type="button">Science</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+      <span id="themeIcon" aria-hidden="true">◐</span>
+    </button>
+  </header>
+
+  <main id="view"></main>
+
+  <footer class="site-foot">
+    Educational mental fitness tool — not a medical device or diagnosis. All data stays locally in your browser.
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+     SAFE STORAGE, SANITIZATION & STATE
+     ===================================================================== */
+  const STORAGE_KEY = 'neurolab_simple_v1';
+
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  const csvCell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+
+  const DEFAULT_STATE = () => ({
+    theme: 'auto', // 'auto' | 'light' | 'dark'
+    goal: 'sharp', // 'sharp' | 'focus' | 'memory' | 'gentle'
+    sound: false,
+    highContrast: false,
+    reducedMotion: false,
+    showChoicesImmediately: false,
+    refreshHz: 60,
+    frameMs: 16.67,
+    levels: {
+      speed: 420,     // flash ms (lower = harder)
+      memorySpan: 3,  // corsi span
+      memoryN: 2,     // n-back level
+      focusTier: 2,   // incongruence & switch difficulty tier (1..5)
+      spaceDeg: 90,   // max rotation angle tier
+      logicTier: 1,   // 1..4
+    },
+    lastBooster: null,
+    sessions: [], // { date, module, label, accuracy, metric, metricUnit, trials, drift }
+    planChecks: { move: false, brain: false, eat: false, protect: false },
+    lancetChecks: {},
+  });
+
+  function sanitizeSession(s) {
+    if (!s || typeof s !== 'object') return null;
+    const acc = Number(s.accuracy);
+    const trials = Number(s.trials);
+    const d = Date.parse(s.date);
+    if (isNaN(acc) || isNaN(d)) return null;
+    return {
+      date: new Date(d).toISOString(),
+      module: String(s.module || 'drill').slice(0, 32),
+      label: String(s.label || 'Drill').slice(0, 48),
+      accuracy: Math.max(0, Math.min(100, Math.round(acc))),
+      metric: typeof s.metric === 'number' && isFinite(s.metric) ? s.metric : String(s.metric ?? '').slice(0, 24),
+      metricUnit: String(s.metricUnit || '').slice(0, 24),
+      trials: isNaN(trials) ? 0 : Math.max(0, Math.round(trials)),
+      drift: s.drift && typeof s.drift === 'object' ? {
+        tired: !!s.drift.tired,
+        rtShift: Number(s.drift.rtShift) || 0,
+        accDrop: Number(s.drift.accDrop) || 0
+      } : { tired: false, rtShift: 0, accDrop: 0 }
+    };
+  }
+
+  function mergeState(rawObj) {
+    const d = DEFAULT_STATE();
+    if (!rawObj || typeof rawObj !== 'object') return d;
+    const mergedLevels = { ...d.levels };
+    if (rawObj.levels && typeof rawObj.levels === 'object') {
+      for (const k of Object.keys(d.levels)) {
+        const val = Number(rawObj.levels[k]);
+        if (isFinite(val)) mergedLevels[k] = val;
+      }
+    }
+    const mergedPlan = { ...d.planChecks };
+    if (rawObj.planChecks && typeof rawObj.planChecks === 'object') {
+      for (const k of Object.keys(d.planChecks)) mergedPlan[k] = !!rawObj.planChecks[k];
+    }
+    const mergedLancet = {};
+    if (rawObj.lancetChecks && typeof rawObj.lancetChecks === 'object') {
+      for (const [k, v] of Object.entries(rawObj.lancetChecks)) mergedLancet[String(k).slice(0, 32)] = !!v;
+    }
+    const sessions = Array.isArray(rawObj.sessions)
+      ? rawObj.sessions.map(sanitizeSession).filter(Boolean).slice(-500)
+      : [];
+    const theme = ['auto', 'light', 'dark'].includes(rawObj.theme) ? rawObj.theme : d.theme;
+    const goal = ['sharp', 'focus', 'memory', 'gentle'].includes(rawObj.goal) ? rawObj.goal : d.goal;
+    const lastBooster = rawObj.lastBooster && !isNaN(Date.parse(rawObj.lastBooster))
+      ? new Date(Date.parse(rawObj.lastBooster)).toISOString()
+      : null;
+    const hz = Number(rawObj.refreshHz);
+    const fms = Number(rawObj.frameMs);
+    return {
+      ...d,
+      theme,
+      goal,
+      sound: !!rawObj.sound,
+      highContrast: !!rawObj.highContrast,
+      reducedMotion: !!rawObj.reducedMotion,
+      showChoicesImmediately: !!rawObj.showChoicesImmediately,
+      refreshHz: isFinite(hz) && hz >= 30 && hz <= 240 ? Math.round(hz) : d.refreshHz,
+      frameMs: isFinite(fms) && fms >= 4 && fms <= 40 ? fms : d.frameMs,
+      levels: mergedLevels,
+      lastBooster,
+      sessions,
+      planChecks: mergedPlan,
+      lancetChecks: mergedLancet
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return DEFAULT_STATE();
+      return mergeState(JSON.parse(raw));
+    } catch { return DEFAULT_STATE(); }
+  }
+  let state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  /* =====================================================================
+     POINTER, THEME, AUDIO, TIMER MANAGER
+     ===================================================================== */
+  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (isTouch) document.body.classList.add('is-touch');
+
+  function applyAppearance() {
+    if (state.theme === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', state.theme);
+    document.documentElement.setAttribute('data-contrast', state.highContrast ? 'high' : 'normal');
+    document.documentElement.setAttribute('data-motion', state.reducedMotion ? 'reduced' : 'normal');
+    const icon = document.getElementById('themeIcon');
+    if (icon) {
+      const isDark = state.theme === 'dark' || (state.theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      icon.textContent = isDark ? '☀' : '☾';
+    }
+  }
+  applyAppearance();
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', applyAppearance);
+  }
+
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const currentlyDark = state.theme === 'dark' || (state.theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    state.theme = currentlyDark ? 'light' : 'dark';
+    saveState();
+    applyAppearance();
+  });
+
+  // Web Audio soft chime (muted by default)
+  let audioCtx = null;
+  function softTone(freq, ms = 85) {
+    if (!state.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms / 1000);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + ms / 1000 + 0.02);
+    } catch {}
+  }
+
+  // Clean timer manager — prevents ghost callbacks on exit
+  const timers = new Set();
+  const rafs = new Set();
+  let cleanupKey = null;
+  function later(fn, ms) {
+    const id = setTimeout(() => { timers.delete(id); fn(); }, ms);
+    timers.add(id);
+    return id;
+  }
+  function nextFrame(fn) {
+    const id = requestAnimationFrame((t) => { rafs.delete(id); fn(t); });
+    rafs.add(id);
+    return id;
+  }
+  function killAllTimers() {
+    for (const id of timers) clearTimeout(id);
+    timers.clear();
+    for (const id of rafs) cancelAnimationFrame(id);
+    rafs.clear();
+    if (cleanupKey) { cleanupKey(); cleanupKey = null; }
+  }
+  function bindEscToTrain() {
+    if (cleanupKey) { cleanupKey(); cleanupKey = null; }
+    const onKey = (e) => {
+      if (!e.repeat && e.key === 'Escape') showTab('train');
+    };
+    window.addEventListener('keydown', onKey);
+    cleanupKey = () => window.removeEventListener('keydown', onKey);
+  }
+
+  // Lightweight background display refresh rate estimation
+  (function detectHz() {
+    const ts = [];
+    let n = 0;
+    function step(now) {
+      ts.push(now); n++;
+      if (n < 30) requestAnimationFrame(step);
+      else {
+        const d = [];
+        for (let i = 2; i < ts.length; i++) d.push(ts[i] - ts[i - 1]);
+        d.sort((a, b) => a - b);
+        const med = d[Math.floor(d.length / 2)] || 16.67;
+        const hz = Math.min(240, Math.max(30, Math.round(1000 / med)));
+        state.refreshHz = hz;
+        state.frameMs = Math.round((1000 / hz) * 100) / 100;
+        saveState();
+      }
+    }
+    requestAnimationFrame(step);
+  })();
+
+  /* =====================================================================
+     ADAPTIVE STAIRCASE (Levitt 1971 + Wilson et al. 2019 85% Rule)
+     ===================================================================== */
+  function minSafeFlash() {
+    return Math.max(45, Math.ceil(state.frameMs * 2.5));
+  }
+  class Adaptive {
+    constructor({ value, step, min, max, lowerIsHarder = false, downRule = 2 }) {
+      this.value = value;
+      this.step = step;
+      this.min = min;
+      this.max = max;
+      this.lowerIsHarder = lowerIsHarder;
+      this.downRule = downRule; // 2-down/1-up (70.7%) or 3-down/1-up (79.4%)
+      this.streak = 0;
+    }
+    update(ok) {
+      let dir = 0;
+      if (ok) {
+        this.streak++;
+        if (this.streak >= this.downRule) { dir = 1; this.streak = 0; }
+      } else {
+        this.streak = 0;
+        dir = -1;
+      }
+      if (dir !== 0) {
+        const delta = this.lowerIsHarder ? -dir * this.step : dir * this.step;
+        this.value = Math.min(this.max, Math.max(this.min, Math.round((this.value + delta) * 10) / 10));
+      }
+      return this.value;
+    }
+  }
+
+  /* =====================================================================
+     METADATA: GOALS, PLAN, LANCET 14
+     ===================================================================== */
+  const GOALS = {
+    sharp:  { label: 'Stay sharp',    sprint: ['speed', 'focus'],  headline: 'Warm up speed & focus', cue: '8 quick eye flashes, then 8 distraction checks. Adapts smoothly — aim for about 85% right.' },
+    focus:  { label: 'Faster focus',  sprint: ['focus', 'speed'],  headline: 'Dial in calm focus',    cue: '8 clutter-ignore checks, then 8 quick flashes. Smooth pace targeting your sweet spot.' },
+    memory: { label: 'Better memory', sprint: ['memory', 'logic'], headline: 'Hold & spot patterns',  cue: 'A short tile sequence, then 4 missing-piece puzzles. Think first before revealing choices.' },
+    gentle: { label: 'Gentle pace',   sprint: ['space', 'memory'], headline: 'Easy spatial warm-up',  cue: 'Calm mental turns followed by a relaxed tile pattern. Extra breathing room built in.' },
+  };
+
+  const DRILLS = [
+    { id: 'speed',  icon: '◎', title: 'Speed',  cue: 'Quick eye check' },
+    { id: 'memory', icon: '⊞', title: 'Memory', cue: 'Hold & recall' },
+    { id: 'focus',  icon: '◈', title: 'Focus',  cue: 'Ignore clutter' },
+    { id: 'space',  icon: '◩', title: 'Space',  cue: 'Mental turn' },
+    { id: 'logic',  icon: '⊞', title: 'Logic',  cue: 'Missing piece' },
+  ];
+
+  const PLAN_ITEMS = [
+    { id: 'move',    title: 'Move your body (30–35 min brisk, 4×/wk + 2 short strength days)', note: 'Strongest rating in the 2026 WHO guidelines.' },
+    { id: 'brain',   title: 'Do 3 short brain rounds (10–30 min, 3×/wk)',                     note: 'Brief adaptive rounds + boosters beat long cramming (2026 ACTIVE 20-yr follow-up).' },
+    { id: 'eat',     title: 'Eat simply & connect with someone today',                        note: 'Leafy greens, berries, nuts, fish, olive oil. Skip brain-health vitamins unless deficient (WHO 2026).' },
+    { id: 'protect', title: 'Protect eyes, ears & heart',                                     note: 'Hearing checks, vision care, LDL cholesterol & blood pressure (top 2024 Lancet risks).' },
+  ];
+
+  const LANCET_14 = [
+    { id: 'edu',       stage: 'Early life', name: 'Less education',         pct: '5%' },
+    { id: 'hearing',   stage: 'Midlife',    name: 'Hearing loss',           pct: '7%' },
+    { id: 'ldl',       stage: 'Midlife',    name: 'High LDL cholesterol',   pct: '7%' },
+    { id: 'dep',       stage: 'Midlife',    name: 'Depression',             pct: '3%' },
+    { id: 'tbi',       stage: 'Midlife',    name: 'Head injury',            pct: '3%' },
+    { id: 'activity',  stage: 'Midlife',    name: 'Low physical activity',  pct: '2%' },
+    { id: 'diabetes',  stage: 'Midlife',    name: 'Diabetes',               pct: '2%' },
+    { id: 'smoking',   stage: 'Midlife',    name: 'Smoking',                pct: '2%' },
+    { id: 'bp',        stage: 'Midlife',    name: 'High blood pressure',    pct: '2%' },
+    { id: 'obesity',   stage: 'Midlife',    name: 'Obesity',                pct: '1%' },
+    { id: 'alcohol',   stage: 'Midlife',    name: 'Heavy alcohol',          pct: '1%' },
+    { id: 'social',    stage: 'Late life',  name: 'Social isolation',       pct: '5%' },
+    { id: 'air',       stage: 'Late life',  name: 'Air pollution',          pct: '3%' },
+    { id: 'vision',    stage: 'Late life',  name: 'Vision loss',            pct: '2%' },
+  ];
+
+  const REAL_WORLD_TIPS = [
+    'Pair today’s screen round with a brisk 10-minute walk for real-world payoff.',
+    'Rest your eyes for 20 seconds by looking across the room.',
+    'Have a glass of water and a quick conversation with someone you care about.',
+    'Your brain locks in skills during sleep — short, spaced rounds beat cramming.',
+  ];
+
+  /* =====================================================================
+     HELPERS
+     ===================================================================== */
+  function sessionsThisWeek() {
+    const weekAgo = Date.now() - 7 * 86400000;
+    return state.sessions.filter(s => {
+      const ts = Date.parse(s.date);
+      return !isNaN(ts) && ts >= weekAgo;
+    }).length;
+  }
+  function boosterStatus() {
+    if (!state.lastBooster) return 'Day 1';
+    const ts = Date.parse(state.lastBooster);
+    if (isNaN(ts)) return 'Day 1';
+    const days = (Date.now() - ts) / 86400000;
+    if (days >= 7) return 'Due soon';
+    return 'On track';
+  }
+  function splitHalfDrift(trials) {
+    if (trials.length < 4) return { tired: false, rtShift: 0, accDrop: 0 };
+    const half = Math.floor(trials.length / 2);
+    const a = trials.slice(0, half);
+    const b = trials.slice(half);
+    const avg = (arr, fn) => arr.length ? arr.reduce((s, x) => s + fn(x), 0) / arr.length : 0;
+    const accA = avg(a, t => t.ok ? 100 : 0);
+    const accB = avg(b, t => t.ok ? 100 : 0);
+    const rtA = avg(a.filter(t => t.rt > 0), t => t.rt);
+    const rtB = avg(b.filter(t => t.rt > 0), t => t.rt);
+    const rtShift = rtA > 0 && rtB > 0 ? Math.round(((rtB - rtA) / rtA) * 100) : 0;
+    const accDrop = Math.round(accA - accB);
+    return { tired: rtShift > 18 || accDrop > 15, rtShift, accDrop };
+  }
+
+  /* =====================================================================
+     NAVIGATION
+     ===================================================================== */
+  let currentTab = 'train';
+  let sprintQueue = [];
+  let sprintResults = [];
+  let confirmReset = false;
+  let dataStatusMsg = '';
+  let dataStatusErr = false;
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => showTab(btn.dataset.tab));
+  });
+
+  function setZen(on) {
+    document.body.classList.toggle('zen-mode', on);
+  }
+
+  function showTab(tab) {
+    killAllTimers();
+    setZen(false);
+    confirmReset = false;
+    dataStatusMsg = '';
+    dataStatusErr = false;
+    sprintQueue = [];
+    sprintResults = [];
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    const el = document.getElementById('view');
+    if (tab === 'train') renderTrain(el);
+    else if (tab === 'plan') renderPlan(el);
+    else if (tab === 'science') renderScience(el);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  /* =====================================================================
+     TAB 1: TRAIN (Minute-1 Hero)
+     ===================================================================== */
+  function renderTrain(el) {
+    const g = GOALS[state.goal] || GOALS.sharp;
+    const wk = sessionsThisWeek();
+    const last = state.sessions[state.sessions.length - 1];
+    const lastZone = last ? `${Number(last.accuracy) || 0}%` : 'Ready';
+    const bStatus = boosterStatus();
+
+    el.innerHTML = `
+      <div class="goal-row" role="group" aria-label="Choose your focus goal">
+        ${Object.entries(GOALS).map(([id, cfg]) => `
+          <button class="goal-pill ${state.goal === id ? 'active' : ''}" data-goal="${id}" type="button">${cfg.label}</button>
+        `).join('')}
+      </div>
+
+      <section class="hero-card">
+        <div class="eyebrow">Today's 3-Minute Check</div>
+        <h1 class="hero-title">${g.headline}</h1>
+        <p class="hero-sub">${g.cue}</p>
+        <button class="btn btn-primary btn-lg btn-block" id="startSprintBtn" type="button">
+          Start 3-min check
+        </button>
+      </section>
+
+      <div class="tile-grid" role="group" aria-label="Standalone drills">
+        ${DRILLS.map(d => `
+          <button class="tile" data-drill="${d.id}" type="button">
+            <span class="tile-icon" aria-hidden="true">${d.icon}</span>
+            <span class="tile-title">${d.title}</span>
+            <span class="tile-cue">${d.cue}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="metric-strip tnum">
+        <div class="metric-item">
+          <div class="metric-val">${wk} / 3</div>
+          <div class="metric-lbl">This week</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-val">${lastZone}</div>
+          <div class="metric-lbl">Last learning zone</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-val">${bStatus}</div>
+          <div class="metric-lbl">Speed booster</div>
+        </div>
+      </div>
+
+      <p class="honesty-note">Drills sharpen tasks like these; pair with movement, sleep, and social time for real-world payoff.</p>
+    `;
+
+    el.querySelectorAll('[data-goal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.goal = btn.dataset.goal;
+        saveState();
+        renderTrain(el);
+      });
+    });
+    el.querySelector('#startSprintBtn').addEventListener('click', () => {
+      sprintQueue = [...g.sprint];
+      sprintResults = [];
+      launchDrill(sprintQueue.shift(), true);
+    });
+    el.querySelectorAll('[data-drill]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sprintQueue = [];
+        sprintResults = [];
+        launchDrill(btn.dataset.drill, false);
+      });
+    });
+  }
+
+  /* =====================================================================
+     TAB 2: PLAN (Actionable Checklist + Lancet 14 + Trend Sparkline)
+     ===================================================================== */
+  function renderPlan(el) {
+    const nextItem = PLAN_ITEMS.find(p => !state.planChecks[p.id]);
+    const last = state.sessions[state.sessions.length - 1];
+    let oneStep = nextItem
+      ? `Next up: <strong>${esc(nextItem.title.split('(')[0].trim())}</strong>. ${esc(nextItem.note)}`
+      : 'All four daily pillars are checked off. Rest well and keep your next short brain round spaced out.';
+    if (last && last.drift && last.drift.tired) {
+      oneStep = 'Your last round showed a bit of fatigue. Take a short walk or water break before doing another round today.';
+    }
+
+    const last10 = state.sessions.slice(-10);
+    let sparkHtml = '<p class="card-p">Complete 2 quick rounds to see your trend line.</p>';
+    if (last10.length >= 2) {
+      const w = 320, h = 64;
+      const accs = last10.map(s => Math.max(0, Math.min(100, Number(s.accuracy) || 0)));
+      const min = Math.min(...accs, 40);
+      const max = Math.max(...accs, 100);
+      const span = max - min || 1;
+      const pts = accs.map((a, i) => {
+        const x = 8 + (i / (accs.length - 1)) * (w - 16);
+        const y = h - 10 - ((a - min) / span) * (h - 20);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      sparkHtml = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;display:block;">
+          <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+          ${accs.map((a, i) => {
+            const x = 8 + (i / (accs.length - 1)) * (w - 16);
+            const y = h - 10 - ((a - min) / span) * (h - 20);
+            return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
+          }).join('')}
+        </svg>
+        <div class="faint" style="font-size:12px;margin-top:4px;">Last ${accs.length} rounds accuracy (${accs[0]}% → ${accs[accs.length-1]}%)</div>
+      `;
+    }
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="eyebrow">Your One Next Step</div>
+        <p style="margin:0;font-size:15.5px;line-height:1.45;">${oneStep}</p>
+      </div>
+
+      <div class="check-list" style="margin-bottom:18px;">
+        ${PLAN_ITEMS.map(item => {
+          const done = !!state.planChecks[item.id];
+          return `
+            <label class="check-row ${done ? 'done' : ''}">
+              <input type="checkbox" data-plan="${item.id}" ${done ? 'checked' : ''} />
+              <div>
+                <div class="check-title">${item.title}</div>
+                <div class="check-note">${item.note}</div>
+              </div>
+            </label>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="card">
+        <h2 class="card-h">Recent Accuracy Trend</h2>
+        ${sparkHtml}
+      </div>
+
+      <details class="acc">
+        <summary>14 modifiable risk factors — 2024 Lancet report</summary>
+        <div class="acc-body">
+          <p style="margin-top:0;">Population-level estimates suggest up to ~45% of dementia cases may be modifiable. <strong>Caveat:</strong> Percentages overlap and are non-additive population averages — not individual guarantees.</p>
+          ${LANCET_14.map(f => `
+            <label class="factor-item" style="cursor:pointer;">
+              <span class="factor-left">
+                <input type="checkbox" data-lf="${f.id}" ${state.lancetChecks[f.id] ? 'checked' : ''} />
+                <span>${f.name} <span class="faint" style="font-size:12px;">(${f.stage})</span></span>
+              </span>
+              <span class="factor-pct">${f.pct}</span>
+            </label>
+          `).join('')}
+        </div>
+      </details>
+    `;
+
+    el.querySelectorAll('[data-plan]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        state.planChecks[cb.dataset.plan] = cb.checked;
+        saveState();
+        renderPlan(el);
+      });
+    });
+    el.querySelectorAll('[data-lf]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        state.lancetChecks[cb.dataset.lf] = cb.checked;
+        saveState();
+      });
+    });
+  }
+
+  /* =====================================================================
+     TAB 3: SCIENCE & SETTINGS
+     ===================================================================== */
+  function renderScience(el) {
+    el.innerHTML = `
+      <div class="card">
+        <h2 class="card-h">Preferences & Accessibility</h2>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Soft Sound Effects</div>
+            <div class="setting-desc">Gentle synthesized chimes (off by default)</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="sSound" ${state.sound ? 'checked' : ''}/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">High Contrast</div>
+            <div class="setting-desc">Stronger borders and outlines</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="sContrast" ${state.highContrast ? 'checked' : ''}/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Reduced Motion</div>
+            <div class="setting-desc">Minimize animations and transitions</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="sMotion" ${state.reducedMotion ? 'checked' : ''}/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Show Logic Choices Immediately</div>
+            <div class="setting-desc">Off by default to keep the Constructive Matching scaffold</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="sChoices" ${state.showChoicesImmediately ? 'checked' : ''}/><span class="slider"></span></label>
+        </div>
+        <div style="margin-top:14px;" class="chip-row">
+          <span class="chip">${isTouch ? 'Touch' : 'Pointer'} · Est. ${state.refreshHz} Hz display · Saved locally</span>
+        </div>
+        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-sm" id="expJson" type="button">Export JSON</button>
+          <button class="btn btn-sm" id="impJsonBtn" type="button">Import JSON</button>
+          <input type="file" id="impJsonInput" accept="application/json,.json" class="hidden" />
+          <button class="btn btn-sm" id="expCsv" type="button">Export CSV</button>
+          <button class="btn btn-sm ${confirmReset ? 'btn-danger' : ''}" id="resetBtn" type="button">
+            ${confirmReset ? 'Tap again to erase local data' : 'Reset Local Data'}
+          </button>
+        </div>
+        <div class="status-msg ${dataStatusErr ? 'err' : ''}" id="dataStatus" role="status" aria-live="polite">${esc(dataStatusMsg)}</div>
+      </div>
+
+      <details class="acc">
+        <summary>How the engine adapts to you</summary>
+        <div class="acc-body">
+          <p style="margin-top:0;"><strong>Optimal learning zone (~80–85%):</strong> Inspired by the "85% Rule" (Wilson et al., 2019 — ~15.87% optimal error rate), drills adjust difficulty using Levitt (1971) transformed up-down staircases (2-down/1-up converges at 70.7%; 3-down/1-up at 79.4%).</p>
+          <p><strong>Split-half fatigue drift:</strong> Every round compares your second half against your first half. If response pace slows more than 18% or accuracy drops more than 15 percentage points, the Coach Note suggests a short rest instead of pushing tired.</p>
+          <p><strong>Display-safe timing:</strong> Visual flash durations in Speed are measured with <code>requestAnimationFrame</code> and clamped safely above <code>2.5 × frame interval</code> and <code>45 ms</code> so frames are never silently dropped.</p>
+          <p style="margin-bottom:0;"><strong>Speed booster reminders:</strong> Inspired by the ACTIVE trial boosters (11 and 35 months), shortened gently to practical weekly check-ins for ongoing personal practice.</p>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary>Scientific sources & honest limits</summary>
+        <div class="acc-body">
+          <div class="cite-item"><strong>Coe et al. (2026)</strong>, <em>Alzheimer's &amp; Dementia (N Y)</em>, 12(1):e70197 — 20-year ACTIVE study follow-up: adaptive divided-attention speed training with booster sessions linked to 25% lower diagnosed dementia incidence vs no training; memory and reasoning groups showed no protective effect (without boosters, speed effect was not statistically significant).</div>
+          <div class="cite-item"><strong>WHO (2026)</strong>, <em>Risk reduction of cognitive decline and dementia: second edition</em> (July 15, 2026; ISBN 978-92-4-012355-7) — strong recommendation for physical activity &amp; tobacco cessation; strong recommendation against B/E/omega-3/multivitamin supplements without deficiency; conditional recs for cognitive stimulation/training, healthy balanced diet, hearing aids, social activity, air pollution reduction, and multidomain programs.</div>
+          <div class="cite-item"><strong>Baker et al. (2025)</strong>, <em>JAMA</em>, 334(8):681–691 — U.S. POINTER RCT (n=2,111, ages 60–79, 2 yrs): structured multidomain lifestyle (+0.243 SD/yr) vs self-guided (+0.213 SD/yr), diff +0.029 SD/yr (P=.008).</div>
+          <div class="cite-item"><strong>Livingston et al. (2024)</strong>, <em>The Lancet</em>, 404:572–628 — 14 modifiable dementia risk factors (up to 45% population-level risk, overlapping/non-additive).</div>
+          <div class="cite-item"><strong>Wilson et al. (2019)</strong>, <em>Nature Communications</em>, 10:4646 — "The Eighty Five Percent Rule for optimal learning" (~15.87% optimal error rate under Gaussian noise in binary classification).</div>
+          <div class="cite-item"><strong>Levitt (1971)</strong> — Transformed up-down adaptive staircase (2-down/1-up = 70.7%, 3-down/1-up = 79.4%).</div>
+          <div class="cite-item"><strong>Sala et al. (2019)</strong>, <em>Collabra: Psychology</em>; <strong>Melby-Lervåg, Redick &amp; Hulme (2016)</strong> — reliable near transfer, small-to-null far transfer from computerized brain training.</div>
+          <div class="cite-item"><strong>Carpenter, Just &amp; Shell (1990)</strong>, <em>Psychological Review</em>, 97(3):404–431; <strong>Vigneau et al. (2006)</strong>; <strong>Arendasy &amp; Sommer (2013)</strong> — constructive matching strategy outperforms response elimination on progressive matrices.</div>
+          <div class="cite-item"><strong>Tablet/CCT meta-analysis (2025)</strong>, <em>Behavioral Sciences</em>, 16(1):40 — 19 RCTs (n=1,013, age ≥55 with MCI), Hedges' g = 0.57 global cognition, wide prediction interval supporting personalization.</div>
+          <p class="faint" style="margin:12px 0 0;font-size:12.5px;">Educational &amp; personal fitness tool only — not a medical device, diagnostic test, or treatment.</p>
+        </div>
+      </details>
+    `;
+
+    el.querySelector('#sSound').addEventListener('change', e => { state.sound = e.target.checked; saveState(); if (state.sound) softTone(520, 80); });
+    el.querySelector('#sContrast').addEventListener('change', e => { state.highContrast = e.target.checked; saveState(); applyAppearance(); });
+    el.querySelector('#sMotion').addEventListener('change', e => { state.reducedMotion = e.target.checked; saveState(); applyAppearance(); });
+    el.querySelector('#sChoices').addEventListener('change', e => { state.showChoicesImmediately = e.target.checked; saveState(); });
+
+    el.querySelector('#expJson').addEventListener('click', () => {
+      download('neurolab-data.json', JSON.stringify(state, null, 2), 'application/json');
+      dataStatusMsg = 'Exported JSON backup.'; dataStatusErr = false;
+      renderScience(el);
+    });
+
+    const impInput = el.querySelector('#impJsonInput');
+    el.querySelector('#impJsonBtn').addEventListener('click', () => impInput.click());
+    impInput.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(String(r.result || ''));
+          if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.sessions) && !parsed.levels)) {
+            throw new Error('Invalid backup structure');
+          }
+          state = mergeState(parsed);
+          saveState();
+          applyAppearance();
+          dataStatusMsg = `Restored backup (${state.sessions.length} session${state.sessions.length === 1 ? '' : 's'}).`;
+          dataStatusErr = false;
+        } catch {
+          dataStatusMsg = 'Could not read that file as a valid NeuroLab JSON backup.';
+          dataStatusErr = true;
+        }
+        renderScience(el);
+      };
+      r.readAsText(f);
+    });
+
+    el.querySelector('#expCsv').addEventListener('click', () => {
+      const head = 'date,module,label,accuracy,metric,metricUnit,trials\n';
+      const rows = state.sessions.map(s => [
+        csvCell(s.date), csvCell(s.module), csvCell(s.label),
+        csvCell(s.accuracy), csvCell(s.metric), csvCell(s.metricUnit), csvCell(s.trials)
+      ].join(',')).join('\n');
+      download('neurolab-sessions.csv', head + rows, 'text/csv');
+      dataStatusMsg = 'Exported sessions CSV.'; dataStatusErr = false;
+      renderScience(el);
+    });
+
+    el.querySelector('#resetBtn').addEventListener('click', () => {
+      if (!confirmReset) {
+        confirmReset = true;
+        dataStatusMsg = ''; dataStatusErr = false;
+        renderScience(el);
+        later(() => {
+          if (confirmReset && currentTab === 'science') {
+            confirmReset = false;
+            renderScience(document.getElementById('view'));
+          }
+        }, 5000);
+      } else {
+        confirmReset = false;
+        state = DEFAULT_STATE();
+        saveState();
+        applyAppearance();
+        dataStatusMsg = 'All local data cleared.'; dataStatusErr = false;
+        renderScience(el);
+      }
+    });
+  }
+
+  function download(name, text, type) {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* =====================================================================
+     ZEN STAGE SHELL + ESCAPE HANDLING
+     ===================================================================== */
+  function makeZen(cueText, progressPct = 0) {
+    setZen(true);
+    const view = document.getElementById('view');
+    view.innerHTML = `
+      <div class="zen">
+        <div class="zen-progress"><div class="zen-progress-fill" id="zProg" style="width:${progressPct}%"></div></div>
+        <div class="zen-bar">
+          <div class="zen-cue" id="zCue"></div>
+          <button class="zen-exit" id="zExit" type="button">Exit<span class="kh">[Esc]</span></button>
+        </div>
+        <div class="zen-stage" id="zStage"></div>
+        <div class="zen-fb" id="zFb"></div>
+      </div>
+    `;
+    view.querySelector('#zCue').textContent = cueText;
+    view.querySelector('#zExit').addEventListener('click', () => showTab('train'));
+    return {
+      prog: (p) => { const f = document.getElementById('zProg'); if (f) f.style.width = `${Math.min(100, Math.max(0, p))}%`; },
+      cue:  (t) => { const c = document.getElementById('zCue'); if (c) c.textContent = t; },
+      stage: document.getElementById('zStage'),
+      fb: (text, kind = '') => {
+        const f = document.getElementById('zFb');
+        if (!f) return;
+        f.className = `zen-fb ${kind === 'ok' ? 'fb-ok' : kind === 'err' ? 'fb-err' : ''}`;
+        f.innerHTML = kind ? `<span class="fb-dot"></span><span>${esc(text)}</span>` : esc(text);
+      }
+    };
+  }
+
+  function formatMetricShort(r) {
+    if (r.metricUnit === 'ms') return `${r.metric}ms`;
+    if (r.metricUnit === 'avg ms') return `${r.metric}ms`;
+    if (r.metricUnit === 'deg') return `${r.metric}°`;
+    if (r.metricUnit === 'tier') return `L${r.metric}`;
+    return `${r.metric} ${r.metricUnit}`.trim();
+  }
+
+  function finishDrill({ module, label, accuracy, metric, metricUnit, trials, isSprint }) {
+    killAllTimers();
+    const drift = splitHalfDrift(trials);
+    const acc = Math.round(accuracy);
+    if (module === 'speed') state.lastBooster = new Date().toISOString();
+    const rec = {
+      date: new Date().toISOString(),
+      module, label, accuracy: acc, metric, metricUnit,
+      trials: trials.length, drift
+    };
+    state.sessions.push(rec);
+    saveState();
+
+    if (isSprint) {
+      sprintResults.push(rec);
+      if (sprintQueue.length > 0) {
+        const nextId = sprintQueue.shift();
+        const nextDrill = DRILLS.find(d => d.id === nextId);
+        const z = makeZen('Quick breather — next drill starts in a moment', 50);
+        bindEscToTrain();
+        z.stage.innerHTML = `
+          <div style="font-size:20px;font-weight:700;margin-bottom:8px;">Part 1 done (${acc}%)</div>
+          <p class="muted" style="margin:0 0 18px;">Up next: ${esc(nextDrill.title)} — ${esc(nextDrill.cue)}</p>
+          <button class="btn btn-primary btn-lg" id="nextNow" type="button">Start part 2</button>
+        `;
+        const go = () => launchDrill(nextId, true);
+        const t = later(go, 2800);
+        z.stage.querySelector('#nextNow').addEventListener('click', () => { clearTimeout(t); timers.delete(t); go(); });
+        return;
+      }
+    }
+
+    // End-of-session Coach Card
+    const finalAcc = isSprint
+      ? Math.round(sprintResults.reduce((s, r) => s + r.accuracy, 0) / sprintResults.length)
+      : acc;
+    const finalTrials = isSprint
+      ? sprintResults.reduce((s, r) => s + r.trials, 0)
+      : trials.length;
+    const anyTired = isSprint ? sprintResults.some(r => r.drift.tired) : drift.tired;
+
+    let title = 'Nice work — right in the sweet spot';
+    let s1 = `You finished at ${finalAcc}%, right in the ~78–88% optimal learning zone.`;
+    if (finalAcc > 90) {
+      title = 'Sharp round — nudging harder next time';
+      s1 = `You hit ${finalAcc}%, so the engine will gently raise the challenge next round.`;
+    } else if (finalAcc < 72) {
+      title = 'Good warm-up — easing pace next time';
+      s1 = `You got ${finalAcc}%, so the engine will ease the difficulty to keep you in the learning zone.`;
+    }
+    const tip = anyTired
+      ? 'Your pace slowed or accuracy dipped in the second half — take a short break before another round.'
+      : REAL_WORLD_TIPS[Math.floor(Math.random() * REAL_WORLD_TIPS.length)];
+
+    let metricDisplay = esc(metric);
+    let metricLabel = esc(metricUnit === 'ms' ? 'Flash ms' : metricUnit);
+    let metricCompact = false;
+    if (isSprint && sprintResults.length > 1) {
+      metricDisplay = sprintResults.map(r => `${esc(r.label.split(' ')[0])} ${esc(formatMetricShort(r))}`).join('<br>');
+      metricLabel = 'Drill metrics';
+      metricCompact = true;
+    }
+
+    const z = makeZen('Session complete', 100);
+    bindEscToTrain();
+    z.stage.innerHTML = `
+      <div class="eyebrow">${isSprint ? '3-Minute Check Complete' : esc(label) + ' Complete'}</div>
+      <h2 style="font-size:24px;margin:4px 0 6px;letter-spacing:-0.02em;">${esc(title)}</h2>
+      <div class="coach-nums tnum" style="width:100%;max-width:440px;">
+        <div class="coach-num-box"><div class="coach-num">${finalAcc}%</div><div class="coach-lbl">Accuracy</div></div>
+        <div class="coach-num-box"><div class="coach-num ${metricCompact ? 'compact' : ''}">${metricDisplay}</div><div class="coach-lbl">${metricLabel}</div></div>
+        <div class="coach-num-box"><div class="coach-num">${finalTrials}</div><div class="coach-lbl">Trials</div></div>
+      </div>
+      <p style="max-width:44ch;margin:0 0 22px;color:var(--text-muted);font-size:15px;">${esc(s1)} ${esc(tip)}</p>
+      <div class="zen-controls">
+        <button class="btn btn-primary" id="againBtn" type="button">Do another round</button>
+        <button class="btn" id="backTrainBtn" type="button">Back to Train</button>
+      </div>
+    `;
+    z.stage.querySelector('#againBtn').addEventListener('click', () => {
+      if (isSprint) {
+        sprintQueue = [...(GOALS[state.goal] || GOALS.sharp).sprint];
+        sprintResults = [];
+        launchDrill(sprintQueue.shift(), true);
+      } else {
+        launchDrill(module, false);
+      }
+    });
+    z.stage.querySelector('#backTrainBtn').addEventListener('click', () => showTab('train'));
+  }
+
+  function launchDrill(id, isSprint) {
+    killAllTimers();
+    if (id === 'speed') runSpeed(isSprint);
+    else if (id === 'memory') runMemory(isSprint);
+    else if (id === 'focus') runFocus(isSprint);
+    else if (id === 'space') runSpace(isSprint);
+    else if (id === 'logic') runLogic(isSprint);
+  }
+
+  /* =====================================================================
+     MODULE 1: SPEED — Quick eye check (Dual UFOV)
+     ===================================================================== */
+  function runSpeed(isSprint) {
+    const TOTAL = 8;
+    const minMs = minSafeFlash();
+    const startMs = state.goal === 'gentle' ? Math.max(550, state.levels.speed) : Math.max(minMs, state.levels.speed);
+    const stair = new Adaptive({ value: startMs, step: 35, min: minMs, max: 600, lowerIsHarder: true, downRule: 2 });
+    const z = makeZen('Focus on the center dot', 0);
+    const trials = [];
+    let i = 0, phase = 'idle', cur = null, t0 = 0;
+
+    const carSvg = `<svg viewBox="0 0 64 40" width="54" height="34" fill="var(--text)"><rect x="6" y="18" width="52" height="14" rx="5"/><path d="M16 18l6-10h20l6 10z"/><circle cx="18" cy="33" r="5" fill="var(--accent)"/><circle cx="46" cy="33" r="5" fill="var(--accent)"/></svg>`;
+    const truckSvg = `<svg viewBox="0 0 64 40" width="54" height="34" fill="var(--text)"><rect x="4" y="6" width="36" height="24" rx="3"/><path d="M40 16h12l8 8v6H40z"/><circle cx="16" cy="33" r="5" fill="var(--accent)"/><circle cx="48" cy="33" r="5" fill="var(--accent)"/></svg>`;
+
+    const onKey = (e) => {
+      if (e.repeat) return;
+      if (e.key === 'Escape') showTab('train');
+      if (phase === 'vehicle') {
+        if (e.key === 'ArrowLeft' || e.key === '1') pickVehicle('car');
+        if (e.key === 'ArrowRight' || e.key === '2') pickVehicle('truck');
+      } else if (phase === 'compass') {
+        const n = parseInt(e.key, 10);
+        if (n >= 1 && n <= 8) pickCompass(n - 1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    cleanupKey = () => window.removeEventListener('keydown', onKey);
+
+    function next() {
+      if (i >= TOTAL) {
+        state.levels.speed = Math.round(stair.value);
+        const acc = trials.filter(t => t.ok).length / trials.length * 100;
+        finishDrill({ module: 'speed', label: 'Speed', accuracy: acc, metric: Math.round(stair.value), metricUnit: 'ms', trials, isSprint });
+        return;
+      }
+      i++; phase = 'fix';
+      z.prog(((i - 1) / TOTAL) * 100);
+      z.cue(`Round ${i} of ${TOTAL} — focus on the center`);
+      z.fb('');
+      const vehicle = Math.random() < 0.5 ? 'car' : 'truck';
+      const sector = Math.floor(Math.random() * 8);
+      const distractors = stair.value < 290;
+      cur = { vehicle, sector, vOk: false, cOk: false };
+      z.stage.innerHTML = `<div style="width:12px;height:12px;border-radius:50%;background:var(--accent);"></div>`;
+
+      later(() => {
+        const r = 104;
+        const star = (sec, col) => {
+          const a = (sec * Math.PI * 2) / 8 - Math.PI / 2;
+          const x = 140 + Math.cos(a) * r, y = 140 + Math.sin(a) * r;
+          return `<circle cx="${x}" cy="${y}" r="13" fill="${col}"/>`;
+        };
+        const dists = distractors ? [0,1,2,3,4,5,6,7].filter(s => s !== sector && s % 2 === 0).map(s => {
+          const a = (s * Math.PI * 2) / 8 - Math.PI / 2;
+          const x = 140 + Math.cos(a) * r, y = 140 + Math.sin(a) * r;
+          return `<polygon points="${x},${y-9} ${x+8},${y+6} ${x-8},${y+6}" fill="var(--border-strong)"/>`;
+        }).join('') : '';
+
+        z.stage.innerHTML = `
+          <svg viewBox="0 0 280 280" style="width:min(280px,76vw);height:auto;">
+            <circle cx="140" cy="140" r="${r}" fill="none" stroke="var(--border)" stroke-dasharray="5 5"/>
+            ${dists}
+            ${star(sector, 'var(--accent)')}
+            <g transform="translate(108, 120)">${vehicle === 'car' ? carSvg : truckSvg}</g>
+          </svg>
+        `;
+        softTone(500, 45);
+        const start = performance.now();
+        const targetDur = stair.value;
+        function waitFlash(now) {
+          if (now - start >= targetDur) {
+            z.stage.innerHTML = `<svg viewBox="0 0 280 280" style="width:min(280px,76vw);height:auto;">${Array.from({length: 28}).map(() => `<rect x="${Math.random()*260}" y="${Math.random()*260}" width="18" height="18" fill="var(--border-strong)" opacity="0.5"/>`).join('')}</svg>`;
+            later(askVehicle, 180);
+          } else {
+            nextFrame(waitFlash);
+          }
+        }
+        nextFrame(waitFlash);
+      }, 400);
+    }
+
+    function askVehicle() {
+      phase = 'vehicle'; t0 = performance.now();
+      z.cue('Which shape was in the center?');
+      z.stage.innerHTML = `
+        <div class="zen-controls">
+          <button class="btn btn-lg" id="vCar" type="button">Car <span class="kh">[←]</span></button>
+          <button class="btn btn-lg" id="vTruck" type="button">Truck <span class="kh">[→]</span></button>
+        </div>
+      `;
+      z.stage.querySelector('#vCar').addEventListener('click', () => pickVehicle('car'));
+      z.stage.querySelector('#vTruck').addEventListener('click', () => pickVehicle('truck'));
+    }
+
+    function pickVehicle(v) {
+      if (phase !== 'vehicle') return;
+      cur.vOk = v === cur.vehicle;
+      phase = 'compass';
+      z.cue('Where was the teal dot?');
+      const btns = Array.from({length: 8}).map((_, idx) => {
+        const a = (idx * Math.PI * 2) / 8 - Math.PI / 2;
+        const left = 50 + Math.cos(a) * 40, top = 50 + Math.sin(a) * 40;
+        return `<button class="compass-btn" data-s="${idx}" style="left:${left}%;top:${top}%;" type="button">${idx + 1}</button>`;
+      }).join('');
+      z.stage.innerHTML = `<div class="compass-wrap">${btns}</div>`;
+      z.stage.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => pickCompass(Number(b.dataset.s))));
+    }
+
+    function pickCompass(sec) {
+      if (phase !== 'compass') return;
+      phase = 'idle';
+      cur.cOk = sec === cur.sector;
+      const ok = cur.vOk && cur.cOk;
+      const rt = Math.round(performance.now() - t0);
+      trials.push({ ok, rt });
+      stair.update(ok);
+      z.fb(ok ? 'Got both' : `Center: ${cur.vOk ? 'right' : 'missed'} · Dot: ${cur.cOk ? 'right' : '#' + (cur.sector + 1)}`, ok ? 'ok' : 'err');
+      softTone(ok ? 620 : 280, 75);
+      later(next, 450);
+    }
+    next();
+  }
+
+  /* =====================================================================
+     MODULE 2: MEMORY — Hold & recall (Tile Sequence + Match Back)
+     ===================================================================== */
+  function runMemory(isSprint) {
+    let sub = 'seq'; // 'seq' | 'nback'
+    const z = makeZen('Hold & recall', 0);
+
+    function renderChooser() {
+      killAllTimers();
+      bindEscToTrain();
+      z.prog(0); z.fb('');
+      z.stage.innerHTML = `
+        <div class="sub-pills">
+          <button class="${sub==='seq'?'active':''}" data-m="seq" type="button">Tile Sequence</button>
+          <button class="${sub==='nback'?'active':''}" data-m="nback" type="button">Match Back</button>
+        </div>
+        <p class="muted" style="max-width:38ch;margin:0 0 20px;">${sub==='seq' ? 'Watch tiles light up, then tap them back in the same order.' : 'Tap Match when the lit tile is in the same spot as a couple steps ago.'}</p>
+        <button class="btn btn-primary btn-lg" id="memGo" type="button">Start</button>
+      `;
+      z.stage.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { sub = b.dataset.m; renderChooser(); }));
+      z.stage.querySelector('#memGo').addEventListener('click', () => sub === 'seq' ? startSeq() : startNBack());
+    }
+
+    function startSeq() {
+      killAllTimers();
+      const ROUNDS = 5;
+      const startSpan = state.goal === 'gentle' ? Math.max(2, Math.min(4, state.levels.memorySpan || 3)) : Math.max(2, Math.min(7, state.levels.memorySpan || 3));
+      const stair = new Adaptive({ value: startSpan, step: 1, min: 2, max: 8, downRule: 2 });
+      const size = stair.value >= 6 ? 4 : 3;
+      const count = size * size;
+      const trials = [];
+      let round = 0, seq = [], input = [], accepting = false, t0 = 0;
+
+      bindEscToTrain();
+
+      z.stage.innerHTML = `<div class="mem-grid" id="mGrid" style="grid-template-columns:repeat(${size},1fr);">${Array.from({length:count}).map((_,idx)=>`<button class="mem-cell" data-c="${idx}" type="button" aria-label="Tile ${idx+1}"></button>`).join('')}</div>`;
+      const cells = z.stage.querySelectorAll('.mem-cell');
+      cells.forEach(btn => btn.addEventListener('click', () => {
+        if (!accepting) return;
+        const c = Number(btn.dataset.c);
+        const exp = seq[input.length];
+        input.push(c);
+        if (c === exp) {
+          btn.classList.add('ok'); softTone(440 + input.length * 45, 65);
+          later(() => btn.classList.remove('ok'), 200);
+          if (input.length === seq.length) {
+            accepting = false;
+            const rt = Math.round(performance.now() - t0);
+            trials.push({ ok: true, rt });
+            stair.update(true);
+            z.fb('Nice — got the sequence', 'ok');
+            later(nextRound, 600);
+          }
+        } else {
+          accepting = false; btn.classList.add('err'); softTone(260, 90);
+          later(() => btn.classList.remove('err'), 280);
+          const rt = Math.round(performance.now() - t0);
+          trials.push({ ok: false, rt });
+          stair.update(false);
+          z.fb('Close — easing length', 'err');
+          later(nextRound, 700);
+        }
+      }));
+
+      function nextRound() {
+        if (round >= ROUNDS) {
+          state.levels.memorySpan = Math.round(stair.value);
+          const acc = trials.filter(t => t.ok).length / trials.length * 100;
+          finishDrill({ module: 'memory', label: 'Tile Sequence', accuracy: acc, metric: Math.round(stair.value), metricUnit: 'tiles', trials, isSprint });
+          return;
+        }
+        round++; input = []; accepting = false;
+        z.prog(((round - 1) / ROUNDS) * 100);
+        const len = Math.round(stair.value);
+        z.cue(`Watch ${len} tiles (${round}/${ROUNDS})`);
+        z.fb('');
+        seq = [];
+        while (seq.length < len) {
+          const r = Math.floor(Math.random() * count);
+          if (seq[seq.length - 1] !== r) seq.push(r);
+        }
+        seq.forEach((cIdx, idx) => {
+          later(() => {
+            cells[cIdx].classList.add('lit'); softTone(360 + idx * 30, 85);
+            later(() => cells[cIdx].classList.remove('lit'), 380);
+          }, 420 + idx * 620);
+        });
+        later(() => {
+          accepting = true;
+          t0 = performance.now();
+          z.cue('Tap them back in order');
+        }, 420 + seq.length * 620);
+      }
+      nextRound();
+    }
+
+    function startNBack() {
+      killAllTimers();
+      const N = state.goal === 'gentle' ? 1 : Math.max(1, Math.min(4, state.levels.memoryN || 2));
+      const TOTAL = 12 + N;
+      const seq = [], trials = [];
+      let idx = 0, responded = false, respRt = 0, t0 = 0;
+
+      z.stage.innerHTML = `
+        <div class="mem-grid" style="grid-template-columns:repeat(3,1fr);">${Array.from({length:9}).map(()=>`<div class="mem-cell"></div>`).join('')}</div>
+        <div class="zen-controls"><button class="btn btn-primary btn-lg" id="nbMatch" type="button">Match <span class="kh">[Space]</span></button></div>
+      `;
+      const cells = z.stage.querySelectorAll('.mem-cell');
+      const press = () => {
+        if (responded || idx <= N) return;
+        responded = true;
+        respRt = Math.round(performance.now() - t0);
+        const hit = seq[idx - 1] === seq[idx - 1 - N];
+        z.fb(hit ? 'Match!' : 'Not a match', hit ? 'ok' : 'err');
+        softTone(hit ? 620 : 270, 70);
+      };
+      z.stage.querySelector('#nbMatch').addEventListener('click', press);
+      const onKey = (e) => {
+        if (e.repeat) return;
+        if (e.key === 'Escape') showTab('train');
+        if (e.key === ' ') { e.preventDefault(); press(); }
+      };
+      window.addEventListener('keydown', onKey);
+      cleanupKey = () => window.removeEventListener('keydown', onKey);
+
+      function step() {
+        if (idx > N) {
+          const isT = seq[idx - 1] === seq[idx - 1 - N];
+          trials.push({ ok: responded === isT, rt: responded ? respRt : 0 });
+        }
+        if (idx >= TOTAL) {
+          const acc = trials.filter(t => t.ok).length / trials.length * 100;
+          state.levels.memoryN = acc >= 86 ? Math.min(4, N + 1) : acc < 62 ? Math.max(1, N - 1) : N;
+          finishDrill({ module: 'memory', label: `Match ${N}-Back`, accuracy: acc, metric: state.levels.memoryN, metricUnit: 'N-level', trials, isSprint });
+          return;
+        }
+        responded = false;
+        respRt = 0;
+        z.fb('');
+        const c = (idx >= N && Math.random() < 0.35) ? seq[idx - N] : Math.floor(Math.random() * 9);
+        seq.push(c); idx++;
+        t0 = performance.now();
+        z.prog((idx / TOTAL) * 100);
+        z.cue(`Tap Match if same as ${N} ${N===1?'step':'steps'} ago`);
+        cells.forEach(x => x.classList.remove('lit'));
+        cells[c].classList.add('lit');
+        later(() => cells[c].classList.remove('lit'), 650);
+        later(step, 1950);
+      }
+      later(step, 400);
+    }
+
+    if (isSprint) startSeq();
+    else renderChooser();
+  }
+
+  /* =====================================================================
+     MODULE 3: FOCUS — Ignore clutter (Adaptive Flanker + Stroop + Quick Switch)
+     ===================================================================== */
+  function runFocus(isSprint) {
+    const TOTAL = isSprint ? 8 : 12;
+    const startTier = state.goal === 'gentle'
+      ? Math.max(1, Math.min(2, state.levels.focusTier || 2))
+      : Math.max(1, Math.min(5, state.levels.focusTier || 2));
+    const stair = new Adaptive({ value: startTier, step: 1, min: 1, max: 5, downRule: 2 });
+    const z = makeZen('Ignore clutter', 0);
+    const trials = [];
+    let i = 0, ans = null, t0 = 0, mode = 'flanker', lastSwitchTask = 'parity';
+
+    const COLORS = [
+      { name: 'RED',   hex: '#dc2626', shape: '●' },
+      { name: 'BLUE',  hex: '#2563eb', shape: '■' },
+      { name: 'GREEN', hex: '#059669', shape: '▲' },
+      { name: 'GOLD',  hex: '#d97706', shape: '◆' },
+    ];
+
+    function pick(v) {
+      if (ans === null) return;
+      const ok = v === ans;
+      const rt = Math.round(performance.now() - t0);
+      trials.push({ ok, rt });
+      stair.update(ok);
+      ans = null;
+      z.fb(ok ? 'Right' : 'Oops — ignore the distraction', ok ? 'ok' : 'err');
+      softTone(ok ? 600 : 270, 65);
+      const paceDelay = Math.max(260, 480 - Math.round(stair.value) * 35);
+      later(next, paceDelay);
+    }
+
+    const onKey = (e) => {
+      if (e.repeat) return;
+      if (e.key === 'Escape') showTab('train');
+      if (mode === 'flanker' || mode === 'switch') {
+        if (e.key === 'ArrowLeft') pick('L');
+        if (e.key === 'ArrowRight') pick('R');
+      } else {
+        const n = parseInt(e.key, 10);
+        if (n >= 1 && n <= 4) pick(n - 1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    cleanupKey = () => window.removeEventListener('keydown', onKey);
+
+    function next() {
+      if (i >= TOTAL) {
+        state.levels.focusTier = Math.round(stair.value);
+        const acc = trials.filter(t => t.ok).length / trials.length * 100;
+        const avgRt = Math.round(trials.reduce((s, t) => s + t.rt, 0) / trials.length);
+        finishDrill({ module: 'focus', label: 'Focus', accuracy: acc, metric: avgRt, metricUnit: 'avg ms', trials, isSprint });
+        return;
+      }
+      i++;
+      z.prog(((i - 1) / TOTAL) * 100);
+      z.fb('');
+      const tier = Math.round(stair.value);
+      const incongProb = 0.25 + tier * 0.13; // tier 1: 38% .. tier 5: 90%
+      const switchProb = 0.25 + tier * 0.13;
+      const flankerEnd = Math.ceil(TOTAL / 3);
+      const stroopEnd = Math.ceil((2 * TOTAL) / 3);
+      mode = i <= flankerEnd ? 'flanker' : i <= stroopEnd ? 'stroop' : 'switch';
+      const cong = Math.random() >= incongProb;
+
+      if (mode === 'flanker') {
+        z.cue(`Round ${i} of ${TOTAL} — tap the middle arrow (L${tier})`);
+        const c = Math.random() < 0.5 ? '←' : '→';
+        const f = cong ? c : (c === '←' ? '→' : '←');
+        const flankerCount = tier >= 4 ? 3 : 2;
+        const side = f.repeat(flankerCount);
+        ans = c === '←' ? 'L' : 'R';
+        z.stage.innerHTML = `
+          <div style="font-size:clamp(30px,8vw,46px);font-weight:700;letter-spacing:0.18em;margin:16px 0 26px;">${side}${c}${side}</div>
+          <div class="zen-controls">
+            <button class="btn btn-lg" id="fL" type="button">← Left <span class="kh">[←]</span></button>
+            <button class="btn btn-lg" id="fR" type="button">Right → <span class="kh">[→]</span></button>
+          </div>
+        `;
+        z.stage.querySelector('#fL').addEventListener('click', () => pick('L'));
+        z.stage.querySelector('#fR').addEventListener('click', () => pick('R'));
+      } else if (mode === 'stroop') {
+        z.cue(`Round ${i} of ${TOTAL} — tap the INK color, ignore the word (L${tier})`);
+        const w = Math.floor(Math.random() * 4);
+        const col = cong ? w : (w + 1 + Math.floor(Math.random() * 3)) % 4;
+        ans = col;
+        z.stage.innerHTML = `
+          <div style="font-size:clamp(42px,10vw,56px);font-weight:800;color:${COLORS[col].hex};margin:14px 0 24px;">${COLORS[w].name}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;">
+            ${COLORS.map((c, idx) => `<button class="btn btn-lg" data-c="${idx}" style="border-color:${c.hex};" type="button"><span style="color:${c.hex}">${c.shape}</span> ${c.name} <span class="kh">[${idx+1}]</span></button>`).join('')}
+          </div>
+        `;
+        z.stage.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => pick(Number(b.dataset.c))));
+      } else {
+        const task = Math.random() < switchProb ? (lastSwitchTask === 'parity' ? 'size' : 'parity') : lastSwitchTask;
+        lastSwitchTask = task;
+        const num = [1,2,3,4,6,7,8,9][Math.floor(Math.random() * 8)];
+        ans = task === 'parity' ? (num % 2 === 1 ? 'L' : 'R') : (num < 5 ? 'L' : 'R');
+        z.cue(`Round ${i} of ${TOTAL} — ${task === 'parity' ? 'ODD / EVEN' : 'LOW / HIGH'} (L${tier})`);
+        z.stage.innerHTML = `
+          <div class="eyebrow">${task === 'parity' ? 'ODD / EVEN' : 'LOW (<5) / HIGH (>5)'}</div>
+          <div class="tnum" style="font-size:64px;font-weight:800;margin:8px 0 22px;">${num}</div>
+          <div class="zen-controls">
+            <button class="btn btn-lg" id="sL" type="button">${task==='parity'?'Odd':'Low'} <span class="kh">[←]</span></button>
+            <button class="btn btn-lg" id="sR" type="button">${task==='parity'?'Even':'High'} <span class="kh">[→]</span></button>
+          </div>
+        `;
+        z.stage.querySelector('#sL').addEventListener('click', () => pick('L'));
+        z.stage.querySelector('#sR').addEventListener('click', () => pick('R'));
+      }
+      t0 = performance.now();
+    }
+    next();
+  }
+
+  /* =====================================================================
+     MODULE 4: SPACE — Mental turn (Mathematically verified chiral polyomino)
+     ===================================================================== */
+  function normPoly(pts) {
+    const mx = Math.min(...pts.map(p => p[0])), my = Math.min(...pts.map(p => p[1]));
+    return pts.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  }
+  const polySig = (pts) => normPoly(pts).map(p => `${p[0]},${p[1]}`).join('|');
+  const rot90 = (pts) => pts.map(([x, y]) => [-y, x]);
+  const flipX = (pts) => pts.map(([x, y]) => [-x, y]);
+
+  function makeChiralPoly(size = 6) {
+    for (let tries = 0; tries < 60; tries++) {
+      const cells = [[0, 0]], seen = new Set(['0,0']);
+      while (cells.length < size) {
+        const b = cells[Math.floor(Math.random() * cells.length)];
+        const d = [[1,0],[-1,0],[0,1],[0,-1]][Math.floor(Math.random() * 4)];
+        const nx = b[0] + d[0], ny = b[1] + d[1], k = `${nx},${ny}`;
+        if (!seen.has(k)) { seen.add(k); cells.push([nx, ny]); }
+      }
+      const rots = new Set();
+      let cur = cells;
+      for (let r = 0; r < 4; r++) { rots.add(polySig(cur)); cur = rot90(cur); }
+      let mir = flipX(cells), chiral = true;
+      for (let r = 0; r < 4; r++) {
+        if (rots.has(polySig(mir))) { chiral = false; break; }
+        mir = rot90(mir);
+      }
+      if (chiral) return normPoly(cells);
+    }
+    return [[0,0],[0,1],[0,2],[1,2],[1,3],[2,3]];
+  }
+
+  function polySvg(pts, deg, mirror) {
+    const n = normPoly(pts), sz = 22;
+    const w = (Math.max(...n.map(p => p[0])) + 1) * sz;
+    const h = (Math.max(...n.map(p => p[1])) + 1) * sz;
+    const rects = n.map(([x, y]) => `<rect x="${x*sz+1}" y="${y*sz+1}" width="${sz-2}" height="${sz-2}" rx="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"/>`).join('');
+    return `<svg viewBox="-78 -78 156 156"><g style="transition:transform 380ms ease;" transform="rotate(${deg}) scale(${mirror ? -1 : 1},1) translate(${-w/2},${-h/2})">${rects}</g></svg>`;
+  }
+
+  function runSpace(isSprint) {
+    const TOTAL = 8;
+    const angles = [45, 90, 135, 180, 225, 270];
+    const stair = new Adaptive({ value: Math.max(1, Math.min(angles.length, Math.round(state.levels.spaceDeg / 45))), step: 1, min: 1, max: angles.length, downRule: 2 });
+    const z = makeZen('Same shape or mirror flip?', 0);
+    const trials = [];
+    let i = 0, mirror = false, poly = null, deg = 90, t0 = 0, locked = false;
+
+    const onKey = (e) => {
+      if (e.repeat) return;
+      if (e.key === 'Escape') showTab('train');
+      if (e.key === 'ArrowLeft') pick(false);
+      if (e.key === 'ArrowRight') pick(true);
+    };
+    window.addEventListener('keydown', onKey);
+    cleanupKey = () => window.removeEventListener('keydown', onKey);
+
+    function pick(choseMirror) {
+      if (locked) return;
+      locked = true;
+      const ok = choseMirror === mirror;
+      trials.push({ ok, rt: Math.round(performance.now() - t0) });
+      stair.update(ok);
+      z.fb(ok ? 'Right' : (mirror ? 'That was a mirror flip' : 'Same shape, just turned'), ok ? 'ok' : 'err');
+      softTone(ok ? 620 : 270, 70);
+      const rightG = z.stage.querySelector('#rBox g');
+      if (rightG) rightG.setAttribute('transform', rightG.getAttribute('transform').replace(/rotate\([^)]+\)/, 'rotate(0)'));
+      later(next, 680);
+    }
+
+    function next() {
+      if (i >= TOTAL) {
+        const degSaved = angles[Math.max(0, Math.min(angles.length - 1, Math.round(stair.value) - 1))];
+        state.levels.spaceDeg = degSaved;
+        const acc = trials.filter(t => t.ok).length / trials.length * 100;
+        finishDrill({ module: 'space', label: 'Space', accuracy: acc, metric: degSaved, metricUnit: 'deg', trials, isSprint });
+        return;
+      }
+      i++; locked = false;
+      z.prog(((i - 1) / TOTAL) * 100);
+      z.fb('');
+      poly = makeChiralPoly(6);
+      mirror = Math.random() < 0.5;
+      const maxIdx = Math.max(0, Math.min(angles.length - 1, Math.round(stair.value) - 1));
+      deg = angles[Math.floor(Math.random() * (maxIdx + 1))];
+      z.cue(`Round ${i} of ${TOTAL} — rotated ${deg}°`);
+      z.stage.innerHTML = `
+        <div class="rot-pair">
+          <div class="rot-box">${polySvg(poly, 0, false)}</div>
+          <div class="rot-box" id="rBox">${polySvg(poly, deg, mirror)}</div>
+        </div>
+        <div class="zen-controls">
+          <button class="btn btn-lg" id="spSame" type="button">Same shape <span class="kh">[←]</span></button>
+          <button class="btn btn-lg" id="spMir" type="button">Mirror flip <span class="kh">[→]</span></button>
+        </div>
+      `;
+      z.stage.querySelector('#spSame').addEventListener('click', () => pick(false));
+      z.stage.querySelector('#spMir').addEventListener('click', () => pick(true));
+      t0 = performance.now();
+    }
+    next();
+  }
+
+  /* =====================================================================
+     MODULE 5: LOGIC — Missing piece (Procedural 3x3 Progressive Matrices)
+     Constructive Matching Scaffold: choices softly hidden until reveal.
+     ===================================================================== */
+  function drawShape(shape, fill, rot = 0) {
+    const f = fill === 'solid' ? 'var(--accent)' : fill === 'stripe' ? 'var(--accent-soft)' : 'none';
+    const st = 'var(--accent)';
+    let body = '';
+    if (shape === 'circle') body = `<circle cx="32" cy="32" r="16" fill="${f}" stroke="${st}" stroke-width="3"/>`;
+    else if (shape === 'square') body = `<rect x="17" y="17" width="30" height="30" rx="3" fill="${f}" stroke="${st}" stroke-width="3"/>`;
+    else if (shape === 'tri') body = `<polygon points="32,14 50,48 14,48" fill="${f}" stroke="${st}" stroke-width="3"/>`;
+    else if (shape === 'bar') body = `<rect x="28" y="10" width="8" height="44" rx="3" fill="${f}" stroke="${st}" stroke-width="2.5"/>`;
+    return `<g transform="rotate(${rot} 32 32)">${body}</g>`;
+  }
+  function cellSvg(spec) {
+    if (spec.kind === 'xor') {
+      const bars = spec.bars.map(b => {
+        if (b === 'T') return `<line x1="12" y1="14" x2="52" y2="14" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>`;
+        if (b === 'B') return `<line x1="12" y1="50" x2="52" y2="50" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>`;
+        if (b === 'L') return `<line x1="14" y1="12" x2="14" y2="52" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>`;
+        return `<line x1="50" y1="12" x2="50" y2="52" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>`;
+      }).join('');
+      return `<svg viewBox="0 0 64 64">${bars}</svg>`;
+    }
+    const items = Array.from({length: spec.count}).map((_, k) => {
+      const off = (k - (spec.count - 1) / 2) * 16;
+      const sc = spec.count === 1 ? 1 : spec.count === 2 ? 0.65 : 0.5;
+      return `<g transform="translate(${32 + off}, 32) scale(${sc}) translate(-32,-32)">${drawShape(spec.shape, spec.fill, spec.rot)}</g>`;
+    }).join('');
+    return `<svg viewBox="0 0 64 64">${items}</svg>`;
+  }
+
+  function makeMatrix(tier) {
+    const shapes = ['circle', 'square', 'tri'];
+    const fills = ['empty', 'stripe', 'solid'];
+    let grid = [], target = null, sig = (x) => JSON.stringify(x);
+
+    if (tier >= 4) {
+      const ALL = ['T', 'B', 'L', 'R'];
+      const xor = (a, b) => ALL.filter(x => a.includes(x) !== b.includes(x));
+      for (let r = 0; r < 3; r++) {
+        let b1, b2, b3;
+        do {
+          b1 = ALL.filter(() => Math.random() < 0.5);
+          b2 = ALL.filter(() => Math.random() < 0.5);
+          b3 = xor(b1, b2);
+        } while (b1.length === 0 || b2.length === 0 || b3.length === 0);
+        grid.push({ kind: 'xor', bars: b1 }, { kind: 'xor', bars: b2 }, { kind: 'xor', bars: b3 });
+      }
+      target = grid[8];
+      const opts = [target], seen = new Set([sig(target.bars.slice().sort())]);
+      while (opts.length < 4) {
+        const cand = ALL.filter(() => Math.random() < 0.55);
+        if (cand.length === 0) continue;
+        const k = sig(cand.slice().sort());
+        if (!seen.has(k)) { seen.add(k); opts.push({ kind: 'xor', bars: cand }); }
+      }
+      return { grid, target, opts: opts.sort(() => Math.random() - 0.5), hint: 'Each row combines the first two cells (keep bars in one, drop shared bars).' };
+    }
+
+    const rowOrder = shapes.slice().sort(() => Math.random() - 0.5);
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (tier === 1) grid.push({ kind: 'std', shape: rowOrder[r], fill: 'solid', count: c + 1, rot: 0 });
+        else if (tier === 2) grid.push({ kind: 'std', shape: rowOrder[(r + c) % 3], fill: fills[c], count: 1, rot: 0 });
+        else grid.push({ kind: 'std', shape: 'bar', fill: fills[r], count: c + 1, rot: (r * 45 + c * 45) % 180 });
+      }
+    }
+    target = grid[8];
+    const opts = [target], seen = new Set([sig(target)]);
+    while (opts.length < 4) {
+      const cand = {
+        kind: 'std',
+        shape: tier === 3 ? 'bar' : shapes[Math.floor(Math.random() * 3)],
+        fill: fills[Math.floor(Math.random() * 3)],
+        count: Math.floor(Math.random() * 3) + 1,
+        rot: tier === 3 ? [0, 45, 90, 135][Math.floor(Math.random() * 4)] : 0
+      };
+      const k = sig(cand);
+      if (!seen.has(k)) { seen.add(k); opts.push(cand); }
+    }
+    return { grid, target, opts: opts.sort(() => Math.random() - 0.5), hint: 'Spot how shape, shading, count, or angle change across each row.' };
+  }
+
+  function runLogic(isSprint) {
+    const TOTAL = 4;
+    const stair = new Adaptive({ value: Math.max(1, Math.min(4, state.levels.logicTier || 1)), step: 1, min: 1, max: 4, downRule: 2 });
+    const z = makeZen('Find the missing piece', 0);
+    const trials = [];
+    let i = 0, revealed = false, locked = false, cur = null, t0 = 0;
+
+    function choose(idx) {
+      if (!revealed || locked) return;
+      if (idx < 0 || idx >= cur.opts.length) return;
+      locked = true;
+      const btn = z.stage.querySelector(`[data-o="${idx}"]`);
+      const ok = JSON.stringify(cur.opts[idx]) === JSON.stringify(cur.target);
+      if (btn) btn.classList.add(ok ? 'ok' : 'err');
+      trials.push({ ok, rt: Math.round(performance.now() - t0) });
+      stair.update(ok);
+      z.fb(ok ? 'Right' : cur.hint, ok ? 'ok' : 'err');
+      softTone(ok ? 620 : 270, 75);
+      later(next, ok ? 650 : 1200);
+    }
+
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      t0 = performance.now();
+      renderCur();
+    }
+
+    const onKey = (e) => {
+      if (e.repeat) return;
+      if (e.key === 'Escape') { showTab('train'); return; }
+      if (e.key === ' ' && !revealed) { e.preventDefault(); reveal(); return; }
+      if (revealed && !locked) {
+        const n = parseInt(e.key, 10);
+        if (n >= 1 && n <= 4) choose(n - 1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    cleanupKey = () => window.removeEventListener('keydown', onKey);
+
+    function renderCur() {
+      z.stage.innerHTML = `
+        <div class="mx-grid">
+          ${cur.grid.slice(0, 8).map(c => `<div class="mx-cell">${cellSvg(c)}</div>`).join('')}
+          <div class="mx-cell missing">?</div>
+        </div>
+        ${!revealed ? `
+          <div style="margin-top:18px;max-width:340px;">
+            <button class="btn btn-primary btn-lg btn-block" id="revBtn" type="button">
+              I pictured it — show 4 choices <span class="kh">[Space]</span>
+            </button>
+          </div>
+        ` : `
+          <div class="mx-opts">
+            ${cur.opts.map((o, idx) => `<button class="mx-opt" data-o="${idx}" type="button" aria-label="Choice ${idx+1}">${cellSvg(o)}<span class="mx-key">${idx+1}</span></button>`).join('')}
+          </div>
+        `}
+      `;
+      const rb = z.stage.querySelector('#revBtn');
+      if (rb) rb.addEventListener('click', reveal);
+      z.stage.querySelectorAll('[data-o]').forEach(btn => btn.addEventListener('click', () => choose(Number(btn.dataset.o))));
+    }
+
+    function next() {
+      if (i >= TOTAL) {
+        state.levels.logicTier = Math.round(stair.value);
+        const acc = trials.filter(t => t.ok).length / trials.length * 100;
+        finishDrill({ module: 'logic', label: 'Logic', accuracy: acc, metric: Math.round(stair.value), metricUnit: 'tier', trials, isSprint });
+        return;
+      }
+      i++; locked = false;
+      revealed = !!state.showChoicesImmediately;
+      cur = makeMatrix(Math.round(stair.value));
+      z.prog(((i - 1) / TOTAL) * 100);
+      z.cue(`Puzzle ${i} of ${TOTAL} — Level ${Math.round(stair.value)}`);
+      z.fb('');
+      renderCur();
+      t0 = performance.now();
+    }
+    next();
+  }
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  showTab('train');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CardioCore — Pulse Engine</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#F6F5F0,#0A0C0E);--s1:light-dark(#FFF,#14171B);--s2:light-dark(#EAE8E0,#1E2228);
+  --ink:light-dark(#141619,#F2F4F7);--mut:light-dark(#646C77,#8B95A3);
+  --ln:light-dark(oklch(0% 0 0/.09),oklch(100% 0 0/.10));
+  --easy:light-dark(oklch(57% .13 182),oklch(76% .14 180));
+  --mod:light-dark(oklch(65% .16 70),oklch(80% .15 78));
+  --hard:light-dark(oklch(56% .22 18),oklch(69% .20 18));
+  --rest:light-dark(oklch(54% .02 250),oklch(68% .02 250));
+  --acc:var(--easy);--bpm:120;
+  --f:ui-sans-serif,system-ui,-apple-system,sans-serif;--m:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+[data-theme="light"]{color-scheme:light}[data-theme="dark"]{color-scheme:dark}
+[data-z="mod"]{--acc:var(--mod)}[data-z="hard"]{--acc:var(--hard)}[data-z="rest"]{--acc:var(--rest)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{
+  margin:0;min-height:100dvh;color:var(--ink);font:14.5px/1.45 var(--f);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(60vmax 44vmax at 50% 18%,color-mix(in oklch,var(--acc) 14%,transparent),transparent 70%),var(--bg);
+  transition:background .35s,color .25s;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.num{font:600 1em/1 var(--m);font-variant-numeric:tabular-nums}.mut{color:var(--mut)}.xs{font-size:12px}.b{font-weight:650}.hide{display:none!important}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:5px;flex-wrap:wrap}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+
+.app{max-width:480px;min-height:100dvh;margin:0 auto;padding:12px 16px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.mark{display:flex;align-items:center;gap:8px;font-weight:750;letter-spacing:-.03em}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--acc);animation:beat calc(60s / max(45,var(--bpm))) infinite ease-out}
+@keyframes beat{0%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in oklch,var(--acc) 55%,transparent)}35%{transform:scale(1.24);box-shadow:0 0 0 8px transparent}100%{transform:scale(1)}}
+@keyframes breathe{0%,100%{transform:scale(.93);opacity:.5}50%{transform:scale(1.07);opacity:1}}
+@media(prefers-reduced-motion:reduce){.dot,.halo{animation:none!important}}
+
+.p{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--s1);border:1px solid var(--ln);font-size:12px;font-weight:600;transition:border-color .15s,transform .1s}
+.p:hover{border-color:color-mix(in oklch,var(--ink) 30%,transparent)}.p:active{transform:scale(.96)}.p:disabled{opacity:.38;pointer-events:none}
+.p.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.p.acc{background:var(--acc);color:light-dark(#fff,#061010);border-color:transparent}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:var(--c,var(--acc));background:color-mix(in oklch,var(--c,var(--acc)) 14%,transparent)}
+
+.stage{display:flex;flex-direction:column;align-items:center;text-align:center;gap:11px}
+.dial{position:relative;width:min(278px,74vw);aspect-ratio:1;display:grid;place-items:center;cursor:pointer;user-select:none}
+.halo{position:absolute;inset:11%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in oklch,var(--acc) 22%,transparent),transparent 70%);animation:breathe calc(120s / max(45,var(--bpm))) infinite ease-in-out}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.core{position:relative;z-index:2;width:72%;display:flex;flex-direction:column;align-items:center;gap:4px}
+.big{font-size:clamp(34px,10vw,46px);font-weight:750;letter-spacing:-.04em}
+.why{max-width:42ch;font-size:12.5px;color:var(--mut);padding:8px 12px;border-radius:14px;background:color-mix(in oklch,var(--s1) 82%,transparent);border:1px solid var(--ln)}
+
+.dock,.box{padding:12px;border-radius:16px;background:var(--s1);border:1px solid var(--ln)}
+.dock{display:flex;flex-direction:column;gap:9px}
+.bar{height:5px;border-radius:99px;background:var(--s2);overflow:hidden;display:flex}.bar>i{display:block;height:100%;transition:width .3s}
+.orb{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;border-radius:9px}.wd:hover{background:var(--s2)}
+.wd.td{outline:1.5px solid var(--acc);outline-offset:1px}.wd.sel{background:var(--s2)}
+.wb{width:7px;height:26px;border-radius:99px;background:var(--s2);display:flex;flex-direction:column-reverse;overflow:hidden}.wb i{display:block;width:100%}
+
+dialog{width:min(510px,calc(100vw - 18px));max-height:min(86dvh,760px);margin:auto;padding:0;border:1px solid var(--ln);border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 24px 64px oklch(0% 0 0/.35);overflow:hidden}
+dialog::backdrop{background:oklch(0% 0 0/.46);backdrop-filter:blur(6px)}
+.dh{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:color-mix(in oklch,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.db{padding:12px 14px 18px;overflow-y:auto;max-height:calc(min(86dvh,760px) - 52px);display:flex;flex-direction:column;gap:10px}
+label.fl{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--mut);margin-bottom:3px}
+input,select{width:100%;padding:6px 8px;border-radius:9px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:13px var(--f);outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--ln)}th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--ln)}.pr:last-child{border-bottom:0}
+details summary{cursor:pointer;font-weight:650;font-size:12.5px;list-style:none;display:flex;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}details summary::after{content:'+';color:var(--mut)}details[open] summary::after{content:'−'}
+
+.toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:calc(100vw - 20px);padding:8px 12px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:12px;box-shadow:0 12px 32px oklch(0% 0 0/.3)}
+.toast button{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:650;background:color-mix(in oklch,var(--bg) 16%,transparent);color:inherit}
+@media(max-width:420px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast hide"></div>
+<script>
+(()=>{
+'use strict';
+
+/* 1. TABLES & SCHEMA (Single source of truth) */
+const K='cardiocore_v2_pulse',LB=2.20462262,ACT=['Walk','Run','Bike','Row','Stairs'],EN=['fresh','normal','tired','unwell'],TM=[15,30,45,60],DY=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const GOALS=[['longevity','Longevity',150],['endurance','Endurance',210],['vo2','VO2 Peak',210],['gentle','Gentle',120]];
+const FORM=[['tanaka','Tanaka 208−.7a',a=>208-.7*a],['nes','Nes 211−.64a',a=>211-.64*a],['gellish','Gellish 207−.7a',a=>207-.7*a],['gulati','Gulati 206−.88a',a=>206-.88*a],['fox','Fox 220−a',a=>220-a]];
+const P50={male:[46.5,39.7,35.3,29.2,24.6,20.6,17.6],female:[36.6,28.3,25.7,22.9,19.6,17.2,15.4]};
+const SCH={2:[1,5],3:[0,2,5],4:[0,2,4,5],5:[0,1,2,4,5],6:[0,1,2,4,5,6]};
+const DEMO=[[-27,1,32,4,134],[-25,2,40,4,129],[-23,1,38,8,162],[-21,0,45,3,112],[-19,1,30,4,133],[-17,3,25,6,148],[-15,2,45,4,131],[-13,1,38,8,161],[-11,0,35,3,110],[-9,1,35,4,136],[-7,2,42,4,130],[-5,1,38,8,163],[-3,0,30,3,111],[-2,2,30,4,128]];
+const NUM_SPEC={age:[15,95,34,0],rhr:[35,110,56,0],cooper:[400,6000,2550,0],rockMin:[5,45,15.5,2],rockHR:[40,230,132,0],waist:[50,160,83,1],pa:[0,45,15,1]};
+
+/* 2. CORE UTILS */
+const $=id=>document.getElementById(id),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rd=(v,d=1)=>Number.isFinite(v)?+v.toFixed(d):0;
+const num=(v,f)=>{const n=Number(v);return v!==''&&v!=null&&Number.isFinite(n)?n:f};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const okD=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+'T00:00:00Z'));
+const utc=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const addD=(s,n)=>{const d=new Date(utc(s)+n*864e5);return`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`};
+const diffD=(a,b)=>Math.round((utc(b)-utc(a))/864e5),monI=s=>(new Date(utc(s)).getUTCDay()+6)%7;
+const fmt=s=>{const n=Math.max(0,Math.round(s));return`${String(n/60|0).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`};
+const bkt=w=>w?.intensity==='hard'||num(w?.rpe,0)>=7?'hard':w?.intensity==='moderate'||num(w?.rpe,0)>=5?'moderate':'easy';
+const P=(lbl,act,cls='',extra='')=>`<button class="p ${cls}" data-a="${act}" ${extra}>${lbl}</button>`;
+const TAG=(lbl,z)=>`<span class="tag" style="--c:var(--${z})">${esc(lbl)}</span>`;
+
+/* 3. STATE & SANITIZATION */
+const defP=()=>({goal:'longevity',activity:'Run',daysPerWeek:4,age:34,sex:'male',weight:74,unit:'kg',rhr:56,hrMax:'',formula:'tanaka',fit:'cooper',cooper:2550,rockMin:15.5,rockHR:132,waist:83,pa:15,parq:{heart:false,chronic:false,acute:false}});
+const mkDemo=()=>DEMO.map(([d,a,m,r,h],i)=>({id:'d'+i,date:addD(iso(),d),activity:ACT[a],duration:m,rpe:r,avgHR:h,intensity:bkt({rpe:r})}));
+const initS=()=>({theme:'auto',sample:true,energy:'normal',time:30,swap:0,adv:false,steps:5400,stepsDate:iso(),p:defP(),w:mkDemo()});
+
+function cleanW(x,i=0){
+  if(!x||typeof x!=='object')return null;
+  const rpe=cl(Math.round(num(x.rpe,3)),1,10),hr=num(x.avgHR,NaN);
+  return{id:typeof x.id==='string'&&x.id.trim()?x.id.trim():`w_${Date.now()}_${i}`,date:okD(x.date)?x.date:iso(),activity:ACT.includes(x.activity)?x.activity:'Walk',duration:cl(Math.round(num(x.duration,30)),1,600),rpe,avgHR:hr>=35&&hr<=240?Math.round(hr):null,intensity:bkt({intensity:x.intensity,rpe})};
+}
+function cleanS(r){
+  const b=initS();if(!r||typeof r!=='object')return b;
+  const rp=r.p||r.profile||{},pq=rp.parq||{},unit=(rp.unit||rp.weightUnit)==='lb'?'lb':'kg';
+  const [lo,hi,df]=unit==='lb'?[66,550,163]:[30,250,74],cm=num(rp.hrMax??rp.hrMaxCustom,NaN),t=iso(),sd=okD(r.stepsDate)?r.stepsDate:t;
+  const p={...defP(),goal:GOALS.some(g=>g[0]===rp.goal)?rp.goal:'longevity',activity:[...ACT,'Mix'].includes(rp.activity)?rp.activity:'Run',daysPerWeek:cl(Math.round(num(rp.daysPerWeek,4)),2,6),sex:rp.sex==='female'?'female':'male',unit,weight:cl(rd(num(rp.weight??rp.weightKg,df),1),lo,hi),hrMax:cm>=100&&cm<=230?String(Math.round(cm)):'',formula:FORM.some(f=>f[0]===(rp.formula||rp.hrFormula))?(rp.formula||rp.hrFormula):'tanaka',fit:['cooper','rockport','uth','hunt'].includes(rp.fit||rp.fitnessMethod)?(rp.fit||rp.fitnessMethod):'cooper',parq:{heart:!!pq.heart,chronic:!!pq.chronic,acute:!!pq.acute}};
+  const alias={cooper:'cooperDist',rockMin:'rockportMin',rockHR:'rockportHR',waist:'huntWaist',pa:'huntPA'};
+  for(const[k,[a,z,d,dec]]of Object.entries(NUM_SPEC))p[k]=cl(rd(num(rp[k]??rp[alias[k]],d),dec),a,z);
+  return{theme:['light','dark','auto'].includes(r.theme)?r.theme:'auto',sample:Boolean(r.sample??r.sampleLoaded),energy:EN.includes(r.energy)?r.energy:'normal',time:TM.includes(+(r.time??r.timeAvail))?+(r.time??r.timeAvail):30,swap:Math.max(0,Math.round(num(r.swap??r.swapOffset,0))),adv:Boolean(r.adv??r.showAdvanced),steps:r.stepsDate&&sd!==t?0:cl(Math.round(num(r.steps??r.stepsToday,0)),0,1e5),stepsDate:t,p,w:Array.isArray(r.w||r.workouts)?(r.w||r.workouts).map(cleanW).filter(Boolean):b.w};
+}
+let S=(()=>{try{const r=localStorage.getItem(K);if(r)return cleanS(JSON.parse(r))}catch{}return initS()})();
+let lens=null,peekDay=null,draft={act:ACT[0],dur:30,cust:'',rpe:3,hr:''};
+const save=()=>{if(S.stepsDate!==iso()){S.steps=0;S.stepsDate=iso()}try{localStorage.setItem(K,JSON.stringify(S))}catch{}document.documentElement.dataset.theme=S.theme};
+
+/* 4. PHYSIOLOGY, LOAD & VO2 */
+const tgtMin=()=>(GOALS.find(g=>g[0]===S.p.goal)||GOALS[0])[2];
+const parqOn=()=>S.p.parq.heart||S.p.parq.chronic||S.p.parq.acute;
+const hrMax=(p=S.p)=>{const c=num(p.hrMax,0);return p.hrMax!==''&&c>=100&&c<=230?Math.round(c):Math.round((FORM.find(f=>f[0]===p.formula)||FORM[0])[2](p.age))};
+function zones(p=S.p){
+  const mx=hrMax(p),r=p.rhr,pk=[Math.round(mx*.85),Math.min(mx,Math.round(mx*.95))];
+  if(r>=35&&mx>r+30){const d=mx-r,e1=Math.round(r+.4*d),e2=Math.max(e1+1,Math.round(r+.59*d)),h1=Math.max(e2+1,Math.round(r+.6*d)),h2=Math.max(h1+1,Math.round(r+.84*d));return{m:'Karvonen %HRR',max:mx,easy:[e1,e2],hard:[h1,h2],peak:[Math.min(Math.max(h1,pk[0]),pk[1]-1),pk[1]]}}
+  const e1=Math.round(mx*.64),e2=Math.max(e1+1,Math.round(mx*.76)),h1=Math.max(e2+1,Math.round(mx*.77)),h2=Math.max(h1+1,Math.round(mx*.93));
+  return{m:'%HRmax',max:mx,easy:[e1,e2],hard:[h1,h2],peak:[Math.min(Math.max(h1,pk[0]),pk[1]-1),pk[1]]};
+}
+function trimp(w){if(!w?.avgHR||!S.p.rhr)return null;const h=cl((w.avgHR-S.p.rhr)/Math.max(30,hrMax()-S.p.rhr),0,1),[a,b]=S.p.sex==='female'?[.86,1.67]:[.64,1.92];return rd(w.duration*h*a*Math.exp(b*h),1)}
+function metrics(){
+  const t=iso(),tgt=tgtMin(),past=S.w.filter(w=>okD(w.date)&&w.date<=t),byD=new Map();
+  past.forEach(w=>byD.set(w.date,(byD.get(w.date)||0)+w.duration*w.rpe));
+  const hist=past.length?Math.max(1,diffD(past.reduce((m,w)=>w.date<m?w.date:m,t),t)+1):0;
+  const span=Math.min(84,hist),seed=tgt*3/7;let ac=seed,ch=seed;
+  for(let i=-(span-1);i<=0&&span;i++){const l=byD.get(addD(t,i))||0;ac=l*.25+ac*.75;ch=l*(2/29)+ch*(27/29)}
+  const ws=addD(t,-monI(t)),days=DY.map((_,i)=>addD(ws,i)),cw=S.w.filter(w=>w.date>=ws&&w.date<=days[6]);
+  let eM=0,mM=0,hM=0;cw.forEach(w=>{const k=bkt(w);k==='hard'?hM+=w.duration:k==='moderate'?mM+=w.duration:eM+=w.duration});
+  const l7=Array.from({length:7},(_,i)=>byD.get(addD(t,i-6))||0),wkLoad=l7.reduce((a,b)=>a+b,0),mn=wkLoad/7,sd=Math.sqrt(l7.reduce((a,b)=>a+(b-mn)**2,0)/6),mono=sd>.01?mn/sd:0;
+  let base4=0;if(hist){const win=Math.min(28,Math.max(7,hist));for(let i=-(win-1);i<=0;i++)base4+=byD.get(addD(t,i))||0;base4/=win/7}
+  const hD=past.filter(w=>bkt(w)==='hard').map(w=>w.date).sort(),r7=past.filter(w=>w.date>=addD(t,-6));
+  const t7=r7.reduce((a,w)=>a+w.duration,0),h7=r7.filter(w=>bkt(w)==='hard').reduce((a,w)=>a+w.duration,0);
+  return{ready:hist>=14,acwr:rd(span&&ch>1?ac/ch:1,2),wkLoad:Math.round(wkLoad),mono:rd(mono,2),strain:Math.round(wkLoad*mono),base4:Math.round(base4),eM,mM,hM,tot:eM+mM+hM,modEq:Math.round(eM+mM+2*hM),dHard:hD.length?Math.max(0,diffD(hD.at(-1),t)):99,hRatio:h7/Math.max(t7,tgt),days};
+}
+function vo2(){
+  const p=S.p,wLb=p.unit==='lb'?p.weight:p.weight*LB,mx=hrMax(p);
+  const M={
+    cooper:[(p.cooper-504.9)/44.73,'Cooper 12-min','r=0.897–0.90'],
+    rockport:[132.853-.0769*wLb-.3877*p.age+(p.sex==='male'?6.315:0)-3.2649*p.rockMin-.1565*p.rockHR,'Rockport 1-mi','SEE ±5.0'],
+    uth:[(p.sex==='female'?14.5:15.3)*(mx/p.rhr),'Uth–Sørensen HR','~6.8% err'],
+    hunt:[p.sex==='female'?74.736+.198*p.pa-.247*p.age-.259*p.waist-.114*p.rhr:100.27+.226*p.pa-.296*p.age-.369*p.waist-.155*p.rhr,'HUNT Non-Ex',`SEE ${p.sex==='female'?5.14:5.7}`]
+  }[p.fit];
+  const v=cl(rd(M[0],1),10,90),i=cl(Math.floor((p.age-20)/10),0,6),med=P50[p.sex][i];
+  return{v,lbl:M[1],note:M[2],dec:`${20+i*10}-${29+i*10}`,med,diff:rd(v-med,1)};
+}
+
+/* 5. ADAPTIVE PRESCRIPTION & 7-DAY PLAN */
+const curAct=()=>ACT[((S.p.activity==='Mix'?monI(iso())%ACT.length:Math.max(0,ACT.indexOf(S.p.activity)))+S.swap)%ACT.length];
+function steadyPh(dur,act,z){
+  const tot=Math.max(60,Math.round(dur*60)),wu=tot<540?Math.max(15,Math.round(tot*.15)):cl(Math.round(dur*.12),2,5)*60;
+  return[
+    {l:'Warm-up',s:wu,z:'easy',c:`Ease into ${act.toLowerCase()}`,b:`${Math.round(z.max*.55)}–${z.easy[0]} bpm`,bpm:Math.round((z.max*.55+z.easy[0])/2)},
+    {l:'Easy cruise',s:tot-2*wu,z:'easy',c:'Full sentences comfortably',b:`${z.easy[0]}–${z.easy[1]} bpm`,bpm:Math.round((z.easy[0]+z.easy[1])/2)},
+    {l:'Cool-down',s:wu,z:'rest',c:'Slow down & settle breath',b:`< ${z.easy[0]} bpm`,bpm:Math.round(z.max*.52)}
+  ];
+}
+function hiitPh(dur,act,z){
+  const tot=Math.max(300,Math.round(dur*60));
+  let[reps,wk,rc,tag]=dur<=15?[2,180,180,'2×3']:dur<=30?[3,240,180,'3×4']:[4,240,180,'4×4'];
+  let core=reps*wk+(reps-1)*rc;
+  if(tot<core+120){reps=2;wk=Math.max(60,(tot-120)/3|0);rc=Math.max(30,tot-120-2*wk);core=2*wk+rc;tag=`2×${Math.max(1,Math.round(wk/60))}`}
+  const rem=tot-core;let wu=cl(Math.round(rem*.5/60)*60,60,600);if(wu>rem-60)wu=Math.max(30,rem/2|0);
+  const aft=rem-wu,cd=aft>360?300:aft,fl=aft>360?aft-300:0;
+  const ph=[{l:'Warm-up',s:wu,z:'easy',c:`Warm up ${act.toLowerCase()}`,b:`${z.easy[0]}–${z.easy[1]} bpm`,bpm:Math.round((z.easy[0]+z.easy[1])/2)}];
+  for(let i=1;i<=reps;i++){
+    ph.push({l:`Peak ${i}/${reps}`,s:wk,z:'hard',c:'Few words only — strong rhythm',b:`${z.peak[0]}–${z.peak[1]} bpm`,bpm:Math.round((z.peak[0]+z.peak[1])/2)});
+    if(i<reps)ph.push({l:`Float ${i}/${reps}`,s:rc,z:'mod',c:'Keep moving gently — recover',b:`~${Math.round(z.max*.7)} bpm`,bpm:Math.round(z.max*.7)});
+  }
+  if(fl)ph.push({l:'Flush',s:fl,z:'easy',c:'Steady conversational finish',b:`${z.easy[0]}–${z.easy[1]} bpm`,bpm:Math.round((z.easy[0]+z.easy[1])/2)});
+  ph.push({l:'Cool-down',s:cd,z:'rest',c:'Easy pace until calm',b:`< ${z.easy[0]} bpm`,bpm:Math.round(z.max*.52)});
+  return{tag,ph};
+}
+function prescribe(){
+  const m=metrics(),z=zones(),act=curAct(),dur=S.time,g=S.p.goal,eBpm=`${z.easy[0]}–${z.easy[1]} bpm`,eP=Math.round((z.easy[0]+z.easy[1])/2);
+  if(S.energy==='unwell'){const d=Math.min(20,dur),b=`${Math.round(z.max*.5)}–${Math.round(z.max*.62)} bpm`;return{z:'rest',tag:'Rest & Recover',title:'Gentle Walk',act:'Walk',dur:d,rpe:2,bpm:b,pulse:Math.round(z.max*.55),why:'Marked unwell — skip intensity so immune & cardiac recovery come first.',ph:[{l:'Gentle walk',s:d*60,z:'rest',c:'Effortless — stop anytime',b,bpm:Math.round(z.max*.55)}]}}
+  if(parqOn())return{z:'easy',tag:'PAR-Q+ Capped',title:`Gentle ${act}`,act,dur,rpe:3,bpm:eBpm,pulse:eP,why:'Health screen flagged a caution — safely capped at gentle aerobic until cleared.',ph:steadyPh(dur,act,z)};
+  if(m.ready&&m.mono>2&&m.base4>0&&m.wkLoad>m.base4*1.15){const d=Math.min(25,dur),b=`${Math.round(z.max*.52)}–${Math.round(z.max*.65)} bpm`;return{z:'mod',tag:'Variety Reset',title:'Recovery Walk',act:'Walk',dur:d,rpe:2,bpm:b,pulse:Math.round(z.max*.58),why:'Recent days were too uniform with rising load — swap for a light walk.',ph:[{l:'Recovery walk',s:d*60,z:'mod',c:'Relaxed — full sentences',b,bpm:Math.round(z.max*.58)}]}}
+  const spike=m.ready&&m.acwr>1.35;
+  if(S.energy==='tired'||spike||(m.dHard<=1&&S.energy!=='fresh')){
+    const d=dur<=15?dur:Math.max(15,Math.round(dur*.85/5)*5);
+    const why=S.energy==='tired'?'Checked in tired — trimmed duration & kept conversational.':spike?'7-day load rose faster than 28-day baseline — keeping today easy.':`Hard day ${m.dHard===0?'earlier today':'yesterday'} — go light so fitness builds.`;
+    return{z:'easy',tag:'Easy Recovery',title:`Easy ${act}`,act,dur:d,rpe:3,bpm:eBpm,pulse:eP,why,ph:steadyPh(d,act,z)};
+  }
+  const canH=g!=='gentle'&&m.hRatio<.25&&((S.energy==='fresh'&&m.dHard>=2)||(S.energy==='normal'&&(g==='vo2'||g==='endurance')&&m.dHard>=3&&(!m.ready||m.acwr<=1.2)));
+  if(canH){
+    const iv=hiitPh(dur,act,z),wk=act==='Walk';
+    return{z:'hard',tag:`Intervals ${iv.tag}`,title:wk?`Uphill ${iv.tag} Walk`:`Norwegian ${iv.tag}`,act,dur,rpe:8,bpm:`${z.peak[0]}–${z.peak[1]} bpm`,pulse:Math.round((z.peak[0]+z.peak[1])/2),why:m.dHard>30?`Rested & ready for a controlled ${iv.tag} VO2 session.`:`${m.dHard}d since last hard day — prime window for ${iv.tag} peak work.`,ph:iv.ph};
+  }
+  return{z:'easy',tag:'Easy Aerobic',title:`Easy ${act}`,act,dur,rpe:3,bpm:eBpm,pulse:eP,why:m.dHard<99?`${m.dHard}d since last hard day — builds aerobic base near ~80/20 balance.`:'Conversational cardio builds mitochondrial base with minimal stress.',ph:steadyPh(dur,act,z)};
+}
+function plan7(){
+  const p=S.p,on=SCH[p.daysPerWeek]||SCH[4],hOk=!parqOn()&&p.goal!=='gentle',hI=hOk?(p.daysPerWeek===2?1:2):-1,lI=5;
+  const base=cl(Math.round(tgtMin()/(on.length+(hI>=0?.9:0)+.35)/5)*5,20,45),lng=cl(Math.round(base*1.35/5)*5,30,60),rec=cl(Math.round(base*.8/5)*5,20,35),hd=base>=40?45:30;
+  let mx=0;
+  return DY.map((d,i)=>{
+    if(!on.includes(i))return{d,act:'Rest',min:0,z:'rest',tag:'Rest',cue:'Full rest — aim ~7,000 casual steps & sleep.'};
+    const isH=i===hI,isL=i===lI,isR=!isH&&!isL&&(i===1||i===6);
+    const act=p.activity==='Mix'?ACT[mx++%ACT.length]:isR&&p.daysPerWeek>=5&&p.activity!=='Walk'?'Walk':isL&&p.activity==='Run'&&p.daysPerWeek>=4?'Bike':p.activity;
+    if(isH){const t=hd<=30?'3×4':'4×4';return{d,act,min:hd,z:'hard',tag:'Hard',cue:act==='Walk'?`Uphill ${t} brisk intervals.`:`Norwegian ${t} intervals (85–95% HRmax).`}}
+    return{d,act,min:isL?lng:isR?rec:base,z:'easy',tag:'Easy',cue:parqOn()?'Gentle pace (PAR-Q+ capped).':isL?'Long steady weekend cruise.':isR?'Light recovery movement.':'Conversational aerobic base.'};
+  });
+}
+
+/* 6. WALL-CLOCK IN-PLACE TIMER + WEB AUDIO */
+let T={on:false,run:false,done:false,mute:false,rec:null,i:0,remMs:0,elMs:0,last:0,bp:null,iv:null},ax=null;
+function beep(f=820,d=.11){if(T.mute)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ax=ax||new C();if(ax.state==='suspended')ax.resume();const o=ax.createOscillator(),g=ax.createGain(),t=ax.currentTime;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ax.destination);o.start(t);o.stop(t+d+.01)}catch{}}
+function startT(rec){clearInterval(T.iv);T={on:true,run:true,done:false,mute:T.mute,rec,i:0,remMs:rec.ph[0].s*1e3,elMs:0,last:Date.now(),bp:null,iv:setInterval(tick,200)};beep(660,.1);render()}
+function toggleT(){if(!T.on||T.done)return;if(T.run){tick();clearInterval(T.iv);T.run=false}else{T.run=true;T.last=Date.now();T.bp=null;beep(660,.08);clearInterval(T.iv);T.iv=setInterval(tick,200)}render()}
+function stopT(){clearInterval(T.iv);T.on=false;T.run=false;render()}
+function tick(){
+  if(!T.on||!T.run||T.done)return;
+  const now=Date.now();let dt=Math.max(0,now-T.last);T.last=now;if(!dt)return;
+  const ps=Math.ceil(T.remMs/1e3),pi=T.i;T.elMs+=dt;let ch=false;
+  while(dt>0&&!T.done){
+    if(dt<T.remMs){T.remMs-=dt;dt=0;const s=Math.ceil(T.remMs/1e3);if(s<=3&&s>=1&&T.bp!==s){T.bp=s;beep(520,.08)}}
+    else{dt-=T.remMs;if(T.i<T.rec.ph.length-1){T.i++;T.remMs=T.rec.ph[T.i].s*1e3;T.bp=null;ch=true}else{T.remMs=0;dt=0;T.run=false;T.done=true;clearInterval(T.iv);beep(1040,.35)}}
+  }
+  if(ch&&!T.done)beep(920,.2);
+  if(Math.ceil(T.remMs/1e3)!==ps||T.i!==pi||T.done)render();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.on&&T.run)tick()});
+
+/* 7. LOGGING & TOAST */
+let tmr=null;
+function toast(msg,undo,btns=[]){
+  const el=$('toast');el.innerHTML=`<span>${esc(msg)}</span>`;
+  btns.forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.onclick=fn;el.appendChild(b)});
+  if(undo){const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{undo();el.classList.add('hide')};el.appendChild(u)}
+  el.classList.remove('hide');clearTimeout(tmr);tmr=setTimeout(()=>el.classList.add('hide'),btns.length?7e3:4e3);
+}
+function logW({activity,duration,rpe,avgHR=null,intensity=null,date=iso()}){
+  const id='w_'+Date.now()+'_'+(Math.random()*999|0),rv=cl(Math.round(num(rpe,3)),1,10),dv=cl(Math.round(num(duration,30)),1,600),hr=num(avgHR,NaN);
+  S.w.push({id,date,activity,duration:dv,rpe:rv,avgHR:hr>=35&&hr<=240?Math.round(hr):null,intensity:bkt({intensity,rpe:rv})});
+  save();render();
+  const adj=nr=>{const x=S.w.find(k=>k.id===id);if(x){x.rpe=nr;x.intensity=bkt({rpe:nr});save();render()}};
+  toast(`Logged ${dv}m ${activity}`,()=>{S.w=S.w.filter(x=>x.id!==id);save();render()},[['Easy 3',()=>adj(3)],['Mod 5',()=>adj(5)],['Hard 8',()=>adj(8)]]);
+}
+
+/* 8. LIVING CHRONOGRAPH SVG + SINGLE-SURFACE RENDER */
+function dialSVG(ph,ai,pct){
+  const R=118,C=2*Math.PI*R,tot=ph.reduce((a,x)=>a+x.s,0)||1;let off=0;
+  const segs=ph.map((x,i)=>{
+    const len=x.s/tot*C,draw=Math.max(2,len-(ph.length>1?5:0)),act=T.on&&i===ai,pl=act?draw*pct:T.on&&(i<ai||T.done)?draw:0,sw=act?12:8,col=`var(--${x.z})`;
+    const s=`<circle cx="140" cy="140" r="${R}" fill="none" stroke="${col}" stroke-opacity="${T.on?(act?.24:.14):.38}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${draw} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 140 140)"/>`
+      +(pl?`<circle cx="140" cy="140" r="${R}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${pl} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 140 140)" style="transition:stroke-dasharray .25s linear"/>`:'');
+    off+=len;return s;
+  }).join('');
+  const tk=Array.from({length:24},(_,i)=>`<line x1="140" y1="6" x2="140" y2="${i%6?10:14}" stroke="var(--ln)" stroke-width="${i%6?1:1.8}" transform="rotate(${i*15} 140 140)"/>`).join('');
+  return`<svg viewBox="0 0 280 280" aria-hidden="true">${tk}${segs}</svg>`;
+}
+
+function render(){
+  const m=metrics(),rec=T.on?T.rec:prescribe(),tgt=tgtMin(),ph=T.on?T.rec.ph[T.i]:null,pl=plan7();
+  document.body.dataset.z=T.on?(T.done?'easy':ph.z):rec.z;
+  document.documentElement.style.setProperty('--bpm',T.on?ph.bpm:rec.pulse);
+  const remS=T.on?(T.done?0:Math.ceil(T.remMs/1e3)):0,pct=T.on&&ph.s?cl(1-remS/ph.s,0,1):0,left=T.on?remS+T.rec.ph.slice(T.i+1).reduce((a,b)=>a+b.s,0):rec.dur*60;
+  const wkP=cl(Math.round(m.modEq/tgt*100),0,100),tI=monI(iso());
+  const d7=m.days.map(d=>{let e=0,md=0,h=0;S.w.filter(w=>w.date===d).forEach(w=>{const k=bkt(w);k==='hard'?h+=w.duration:k==='moderate'?md+=w.duration:e+=w.duration});return{e,md,h,t:e+md+h}});
+  const mxD=Math.max(30,...d7.map(x=>x.t)),pk=peekDay!==null?pl[peekDay]:null;
+
+  $('app').innerHTML=`
+    <header class="row">
+      <div class="mark"><span class="dot"></span>CardioCore</div>
+      <div class="chips">
+        ${P(`Week <span class="num mut">${wkP}%</span>`,'lens:week')}
+        ${P('Bio','lens:me')}
+        ${P('+','lens:log','','title="Manual log"')}
+        ${P(S.theme==='dark'?'☾':S.theme==='light'?'☀':'◐','theme','','aria-label="Theme"')}
+      </div>
+    </header>
+
+    <section class="stage">
+      ${S.sample?`<div class="xs mut">28d sample · <button style="color:var(--acc);font-weight:650" data-a="fresh">Start fresh</button></div>`:''}
+      <button type="button" class="dial" data-a="${T.on?'t-play':'t-start'}">
+        <div class="halo"></div>
+        ${dialSVG(rec.ph,T.i,pct)}
+        <div class="core">
+          ${TAG(T.on?(T.done?'Complete':`${ph.l} · ${T.i+1}/${T.rec.ph.length}`):rec.tag,document.body.dataset.z)}
+          <div class="big num">${T.on?fmt(remS):`${rec.dur}m`}</div>
+          <div class="b" style="font-size:15.5px">${esc(T.on?ph.b:rec.title)}</div>
+          <div class="xs mut" style="max-width:26ch">${esc(T.on?(T.done?'Tap Finish below':ph.c):rec.bpm)}</div>
+          <div class="xs b" style="color:var(--acc);letter-spacing:.04em">${T.on?(T.done?'COMPLETE':T.run?'TAP TO PAUSE':'TAP TO RESUME'):'TAP RING TO START'}</div>
+        </div>
+      </button>
+
+      ${T.on?`
+        <div class="chips" style="justify-content:center">
+          ${P('Finish & Log','t-done','acc')}${P('Skip','t-skip','',T.done||T.i>=T.rec.ph.length-1?'disabled':'')}${P(T.mute?'Muted':'Sound','t-mute')}${P('Reset','t-reset')}${P('Exit','t-exit')}
+        </div>
+        <div class="xs mut num">Left ${fmt(left)} · Elapsed ${fmt(T.elMs/1e3)}</div>
+      `:`
+        <div class="why">${esc(rec.why)}</div>
+        <div class="chips" style="justify-content:center">
+          ${P(`Log ${rec.dur}m ${esc(rec.act)}`,'qlog','acc')}${P(`Swap · ${esc(rec.act)}`,'swap')}
+        </div>
+      `}
+    </section>
+
+    <section class="dock">
+      <div class="row xs"><span class="b num">${m.modEq}/${tgt} <span class="mut">active min</span></span><button class="mut num" data-a="step1k" title="Tap +1k steps">${S.steps.toLocaleString()}/7k steps +</button></div>
+      <div class="bar"><i style="width:${wkP}%;background:var(--acc)"></i></div>
+      <div class="orb">
+        ${d7.map((x,i)=>`<button class="wd ${i===tI?'td':''} ${peekDay===i?'sel':''}" data-a="peek:${i}" title="${DY[i]}: ${x.t}m">
+          <span class="wb">${x.e?`<i style="height:${x.e/mxD*100}%;background:var(--easy)"></i>`:''}${x.md?`<i style="height:${x.md/mxD*100}%;background:var(--mod)"></i>`:''}${x.h?`<i style="height:${x.h/mxD*100}%;background:var(--hard)"></i>`:''}</span>
+          <span class="xs mut">${DY[i][0]}</span>
+        </button>`).join('')}
+      </div>
+      ${pk?`<div class="row xs" style="padding:7px 9px;border-radius:10px;background:var(--s2)">
+        <span><span class="b">${pk.d}: ${esc(pk.act)}${pk.min?` ${pk.min}m`:''}</span> · <span class="mut">${esc(pk.cue)}</span></span>
+        ${pk.min?P('Done',`mark:${peekDay}`,'acc'):''}
+      </div>`:''}
+      <div class="row">
+        <div class="chips">${EN.map(e=>P(e[0].toUpperCase()+e.slice(1),`en:${e}`,S.energy===e?'on':'')).join('')}</div>
+        <div class="chips">${TM.map(t=>P(t+'m',`tm:${t}`,'num '+(S.time===t?'on':''))).join('')}</div>
+      </div>
+    </section>`;
+  if(lens)renderLens();
+}
+
+/* 9. UNIFIED TOP-LAYER LAB DIALOG */
+function openLens(n){lens=n;renderLens();const d=$('dlg');if(!d.open)d.showModal()}
+function closeLens(){lens=null;const d=$('dlg');if(d.open)d.close()}
+const field=(lbl,f,val,extra='',act='')=>`<div><label class="fl"><span>${lbl}</span>${act}</label><input data-f="${f}" value="${esc(val)}" ${extra}></div>`;
+
+function renderLens(){
+  const d=$('dlg');
+  if(lens==='week'){
+    const m=metrics(),tgt=tgtMin(),pl=plan7(),eP=m.tot?cl(Math.round(m.eM/m.tot*100),0,100):0,mP=m.tot?cl(Math.round(m.mM/m.tot*100),0,100-eP):0,hP=m.tot?Math.max(0,100-eP-mP):0;
+    const note=m.ready&&m.mono>2?'Days looked too similar — swap one for rest or a gentle walk.':!m.tot?'No sessions logged this week yet.':eP>=70?`Balanced polarized week (${eP}% easy). Ready for intervals when fresh.`:`Intensity-heavy week (${hP}% hard). Keep next 1–2 days easy.`;
+    const rec=S.w.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10),hrL=S.w.filter(w=>w.avgHR&&okD(w.date)&&w.date<=iso()).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+    d.innerHTML=`<div class="dh"><span class="b">Week & Science</span>${P('Done','close')}</div><div class="db">
+      <div class="box">
+        <div class="xs" style="margin-bottom:8px;font-size:13px">${esc(note)}</div>
+        <div class="row xs mut" style="margin-bottom:3px"><span>WHO 2020 Mod-Eq</span><span class="num" style="color:var(--ink)">${m.modEq}/${tgt}m</span></div>
+        <div class="bar" style="margin-bottom:8px"><i style="width:${cl(m.modEq/tgt*100,0,100)}%;background:var(--easy)"></i></div>
+        <div class="row xs mut" style="margin-bottom:3px"><span>Polarization (~80/20)</span><span class="num">${eP}/${mP}/${hP}%</span></div>
+        <div class="bar"><i style="width:${eP}%;background:var(--easy)"></i><i style="width:${mP}%;background:var(--mod)"></i><i style="width:${hP}%;background:var(--hard)"></i></div>
+      </div>
+      <div class="box row">
+        <div><div class="xs b">Daily Steps</div><div class="xs mut num">${S.steps.toLocaleString()} / 7,000 (Ding 2025)</div></div>
+        <div class="chips">${P('+1k','step1k','num')}<input type="number" data-f="steps" value="${S.steps}" min="0" max="100000" style="width:82px"></div>
+      </div>
+      <div class="box">
+        <div class="row xs" style="margin-bottom:4px"><span class="b">7-Day Plan</span><span class="mut">${S.p.daysPerWeek}d · ${esc(S.p.activity)}</span></div>
+        ${pl.map((p,i)=>`<div class="pr"><span class="xs"><span class="b mut num">${p.d}</span> <span class="b">${esc(p.act)}</span>${p.min?` <span class="mut num">${p.min}m</span>`:''}</span><div class="chips">${TAG(p.tag,p.z)}${p.min?P('Done',`mark:${i}`):''}</div></div>`).join('')}
+      </div>
+      <div class="box">
+        <div class="row xs" style="margin-bottom:4px"><span class="b">Recent</span>${P('+ Log','lens:log')}</div>
+        ${rec.length?rec.map(w=>`<div class="pr xs"><span><span class="mut num">${esc(w.date.slice(5))}</span> <span class="b">${esc(w.activity)}</span> <span class="mut num">${w.duration}m · RPE ${w.rpe}${w.avgHR?` · ${w.avgHR}bpm`:''}</span></span><button class="xs b" style="color:var(--hard)" data-a="del:${esc(w.id)}">Del</button></div>`).join(''):`<div class="xs mut">No workouts yet.</div>`}
+      </div>
+      <div class="box"><details ${S.adv?'open':''}><summary data-a="adv">Load Telemetry</summary>
+        <table style="margin-top:6px"><tr><th>Metric</th><th>Val</th><th>Note</th></tr>
+        <tr><td>7d sRPE</td><td class="num">${m.wkLoad}</td><td class="xs mut">Σ(min×RPE)</td></tr>
+        <tr><td>Monotony</td><td class="num">${m.mono}</td><td class="xs mut">Mean/SD; &gt;2 caution</td></tr>
+        <tr><td>Strain</td><td class="num">${m.strain}</td><td class="xs mut">Load×Monotony</td></tr>
+        <tr><td>EWMA ACWR</td><td class="num">${m.acwr}${m.ready?'':'*'}</td><td class="xs mut">${m.ready?'7/28d trend':'Calibrating <14d'}</td></tr>
+        <tr><td>TRIMP</td><td class="num">${hrL?trimp(hrL):'—'}</td><td class="xs mut">Latest HR session</td></tr></table>
+      </details></div>
+    </div>`;
+  } else if(lens==='me'){
+    const p=S.p,z=zones(p),v=vo2(),[wLo,wHi]=p.unit==='lb'?[66,550]:[30,250];
+    d.innerHTML=`<div class="dh"><span class="b">Bio, VO2 & Safety</span>${P('Done','close')}</div><div class="db">
+      <div class="box" style="display:flex;flex-direction:column;gap:9px">
+        <div class="chips">${GOALS.map(([k,l])=>P(l,`goal:${k}`,p.goal===k?'on':'')).join('')}</div>
+        <div class="chips">${[...ACT,'Mix'].map(a=>P(a,`pact:${a}`,p.activity===a?'on':'')).join('')}</div>
+        <div class="chips">${[2,3,4,5,6].map(n=>P(n+'d',`dpw:${n}`,'num '+(p.daysPerWeek===n?'on':''))).join('')}</div>
+        <div class="g3">
+          ${field('Age','age',p.age,'type="number" min="15" max="95"')}
+          <div><label class="fl">Sex</label><select data-f="sex"><option value="male" ${p.sex==='male'?'selected':''}>Male</option><option value="female" ${p.sex==='female'?'selected':''}>Female</option></select></div>
+          ${field(`Wt (${p.unit})`,'weight',p.weight,`type="number" step=".1" min="${wLo}" max="${wHi}"`,`<button type="button" style="color:var(--acc);font-weight:700" data-a="unit">→${p.unit==='kg'?'lb':'kg'}</button>`)}
+          ${field('RHR','rhr',p.rhr,'type="number" min="35" max="110"')}
+          ${field('Max HR','hrMax',p.hrMax,`type="number" min="100" max="230" placeholder="Auto ${z.max}"`)}
+          <div><label class="fl">Formula</label><select data-f="formula">${FORM.map(([k,l])=>`<option value="${k}" ${p.formula===k?'selected':''}>${l}</option>`).join('')}</select></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="row xs" style="margin-bottom:5px"><span class="b">HR Zones</span><span class="mut">${z.m} · Max ${z.max}</span></div>
+        <table>
+          <tr><td>${TAG('Easy','easy')}</td><td class="num">${z.easy[0]}–${z.easy[1]} bpm</td><td class="xs mut">RPE 3–4 · Sentences</td></tr>
+          <tr><td>${TAG('Hard','mod')}</td><td class="num">${z.hard[0]}–${z.hard[1]} bpm</td><td class="xs mut">RPE 5–7 · Few words</td></tr>
+          <tr><td>${TAG('Peak','hard')}</td><td class="num">${z.peak[0]}–${z.peak[1]} bpm</td><td class="xs mut">85–95% · 4×4</td></tr>
+        </table>
+      </div>
+      <div class="box">
+        <div class="xs b" style="margin-bottom:6px">VO2peak · FRIEND 2022</div>
+        <div class="chips" style="margin-bottom:8px">${[['cooper','Cooper'],['rockport','Rockport'],['uth','Uth HR'],['hunt','HUNT']].map(([k,l])=>P(l,`fit:${k}`,p.fit===k?'on':'')).join('')}</div>
+        <div class="g2" style="margin-bottom:8px">
+          ${p.fit==='cooper'?field('12-min m','cooper',p.cooper,'type="number" min="400" max="6000"'):''}
+          ${p.fit==='rockport'?field('Walk min','rockMin',p.rockMin,'type="number" step=".1" min="5" max="45"')+field('Finish HR','rockHR',p.rockHR,'type="number" min="40" max="230"'):''}
+          ${p.fit==='hunt'?field('Waist cm','waist',p.waist,'type="number" min="50" max="160"')+field('PA (0–45)','pa',p.pa,'type="number" min="0" max="45"'):''}
+        </div>
+        <div style="padding:9px;border-radius:10px;background:var(--s2)">
+          <div class="row"><span class="num" style="font-size:16px">${v.v} mL/kg/min</span>${TAG(`${v.diff>=0?'+':''}${v.diff} vs P50 (${v.med})`,v.diff>=0?'easy':'mod')}</div>
+          <div class="xs mut" style="margin-top:3px">${esc(v.lbl)} (${esc(v.note)}) · Treadmill ${v.dec}; cycling ~22% lower.</div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="xs b" style="margin-bottom:5px">PAR-Q+ 2025 Screen</div>
+        ${parqOn()?`<div class="xs" style="color:var(--hard);margin-bottom:6px">Capped at gentle easy — consult a clinician/QEP (ePARmed-X+) before vigorous work.</div>`:''}
+        ${[['heart','Heart condition, chest pain, or dizziness?'],['chronic','Chronic condition needing clearance?'],['acute','Fever, acute illness, or pregnancy?']].map(([k,q])=>`<div class="pr xs"><span>${q}</span><div class="chips">${P('Yes',`pq:${k}:1`,p.parq[k]?'on':'')}${P('No',`pq:${k}:0`,!p.parq[k]?'on':'')}</div></div>`).join('')}
+      </div>
+      <div class="box"><details><summary>Evidence & Citations</summary><div class="xs mut" style="margin-top:6px;line-height:1.5">WHO 2020 (150–300 mod-eq min/wk) · Ding 2025 (7k steps: −47% mortality) · Mandsager 2018 (CRF aHR 5.04) · FRIEND 2022 P50 · Tanaka/Nes/Gellish/Gulati/Fox HRmax (~10.8 bpm SE) · Helgerud 2007 4×4 · Seiler 2010 ~80/20 · Foster 1998 sRPE/Monotony/Strain · Banister TRIMP · Williams 2017 EWMA ACWR · Cooper/Rockport/Uth/HUNT · PAR-Q+ 2025.</div></details></div>
+      <div class="chips">
+        ${P('Export JSON','expJ')}<label class="p" style="cursor:pointer">Import JSON<input type="file" id="impF" accept=".json,application/json" class="hide"></label>${P('CSV','expC')}${P('Sample','demo')}${P('Clear','clear')}${P('Reset','reset','','style="color:var(--hard)"')}
+      </div>
+    </div>`;
+  } else if(lens==='log'){
+    d.innerHTML=`<div class="dh"><span class="b">Log Session</span>${P('Cancel','close')}</div><div class="db"><div class="box" style="display:flex;flex-direction:column;gap:9px">
+      <div class="chips">${ACT.map(a=>P(a,`da:${a}`,draft.act===a?'on':'')).join('')}</div>
+      <div class="chips">${TM.map(t=>P(t+'m',`dd:${t}`,'num '+(!draft.cust&&draft.dur===t?'on':''))).join('')}<input type="number" id="dC" placeholder="Custom" value="${esc(draft.cust)}" min="1" max="300" style="width:82px"></div>
+      <div class="g2">
+        <div><label class="fl">Effort</label><select id="dR">${[[2,'2 Very easy'],[3,'3 Easy'],[5,'5 Mod'],[7,'7 Hard'],[8,'8 Peak']].map(([v,l])=>`<option value="${v}" ${draft.rpe==v?'selected':''}>${l}</option>`).join('')}</select></div>
+        <div><label class="fl">Avg HR (opt)</label><input type="number" id="dH" placeholder="bpm" value="${esc(draft.hr)}" min="35" max="230"></div>
+      </div>
+      ${P('Save Session','saveL','acc','style="justify-content:center;padding:9px"')}
+    </div></div>`;
+  }
+}
+
+/* 10. SINGLE EVENT ROUTER */
+const dl=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const[c,a,b]=el.dataset.a.split(':');
+  if(c==='lens')openLens(a);
+  else if(c==='close')closeLens();
+  else if(c==='theme'){S.theme=S.theme==='auto'?'dark':S.theme==='dark'?'light':'auto';save();render()}
+  else if(c==='en'){S.energy=a;save();render()}
+  else if(c==='tm'){S.time=+a;save();render()}
+  else if(c==='swap'){S.swap++;save();render()}
+  else if(c==='peek'){peekDay=peekDay===+a?null:+a;render()}
+  else if(c==='qlog'){const r=prescribe();logW({activity:r.act,duration:r.dur,rpe:r.rpe,intensity:r.z==='hard'?'hard':'easy'})}
+  else if(c==='fresh'){const pw=S.w.slice(),ps=S.steps;S.w=[];S.steps=0;S.sample=false;save();render();toast('Started fresh',()=>{S.w=pw;S.steps=ps;S.sample=true;save();render()})}
+  else if(c==='t-start')startT(prescribe());
+  else if(c==='t-play')toggleT();
+  else if(c==='t-exit')stopT();
+  else if(c==='t-mute'){T.mute=!T.mute;render()}
+  else if(c==='t-reset')startT(T.rec);
+  else if(c==='t-skip'&&!T.done&&T.i<T.rec.ph.length-1){T.i++;T.remMs=T.rec.ph[T.i].s*1e3;T.bp=null;if(T.run)T.last=Date.now();render()}
+  else if(c==='t-done'){
+    const r=T.rec,s=T.elMs/1e3;
+    if(s<60&&!T.done)return toast('Under 1m elapsed:',null,[[`Log ${r.dur}m`,()=>{$('toast').classList.add('hide');stopT();logW({activity:r.act,duration:r.dur,rpe:r.rpe,intensity:r.z==='hard'?'hard':'easy'})}]]);
+    stopT();logW({activity:r.act,duration:T.done&&s<60?r.dur:Math.max(1,Math.round(s/60)),rpe:r.rpe,intensity:r.z==='hard'?'hard':'easy'});
+  }
+  else if(c==='step1k'){S.steps=cl(S.steps+1e3,0,1e5);S.stepsDate=iso();save();render()}
+  else if(c==='mark'){const p=plan7()[+a];if(p?.min)logW({activity:p.act,duration:p.min,rpe:p.z==='hard'?8:3,intensity:p.z==='hard'?'hard':'easy'})}
+  else if(c==='del'){const x=S.w.find(w=>w.id===a);if(!x)return;S.w=S.w.filter(w=>w.id!==a);save();render();toast(`Deleted ${x.activity}`,()=>{S.w.push(x);save();render()})}
+  else if(c==='adv'){S.adv=!S.adv;save()}
+  else if(c==='goal'){S.p.goal=a;save();render()}
+  else if(c==='pact'){S.p.activity=a;S.swap=0;save();render()}
+  else if(c==='dpw'){S.p.daysPerWeek=+a;save();render()}
+  else if(c==='fit'){S.p.fit=a;save();renderLens()}
+  else if(c==='pq'){S.p.parq[a]=b==='1';save();render()}
+  else if(c==='unit'){S.p.unit=S.p.unit==='kg'?'lb':'kg';S.p.weight=S.p.unit==='lb'?cl(rd(S.p.weight*LB,1),66,550):cl(rd(S.p.weight/LB,1),30,250);save();render()}
+  else if(c==='da'){draft.act=a;renderLens()}
+  else if(c==='dd'){draft.dur=+a;draft.cust='';renderLens()}
+  else if(c==='saveL'){const cu=num($('dC')?.value,0),rp=num($('dR')?.value,3),hr=$('dH')?.value||'',ac=draft.act,du=cu>=1?cu:draft.dur;draft={act:ACT[0],dur:30,cust:'',rpe:3,hr:''};closeLens();logW({activity:ac,duration:du,rpe:rp,avgHR:hr||null})}
+  else if(c==='expJ')dl(`cardiocore-${iso()}.json`,JSON.stringify(S,null,2),'application/json');
+  else if(c==='expC')dl(`cardiocore-${iso()}.csv`,[['date','activity','duration','rpe','avgHR','intensity'],...S.w.map(w=>[w.date,w.activity,w.duration,w.rpe,w.avgHR??'',bkt(w)])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');
+  else if(c==='demo'){S.w=mkDemo();S.steps=5400;S.stepsDate=iso();S.sample=true;save();render();toast('Loaded 28d sample')}
+  else if(c==='clear'){const pw=S.w.slice(),ps=S.sample;S.w=[];S.sample=false;save();render();toast('History cleared',()=>{S.w=pw;S.sample=ps;save();render()})}
+  else if(c==='reset'){const sp=JSON.stringify(S);S=initS();S.w=[];S.steps=0;S.sample=false;save();render();toast('Reset defaults',()=>{S=cleanS(JSON.parse(sp));save();render()})}
+});
+
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='impF'){const f=t.files?.[0];t.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(String(r.result||''));if(!j||!Array.isArray(j.w||j.workouts))return toast('Invalid backup');const sp=JSON.stringify(S);S=cleanS(j);save();render();toast('Imported backup',()=>{S=cleanS(JSON.parse(sp));save();render()})}catch{toast('Bad JSON')}};r.readAsText(f);return}
+  if(t.id==='dC')draft.cust=t.value;if(t.id==='dR')draft.rpe=+t.value;if(t.id==='dH')draft.hr=t.value;
+  const f=t.dataset.f;if(!f)return;const v=t.value;
+  if(f==='steps'){S.steps=cl(Math.round(num(v,0)),0,1e5);S.stepsDate=iso()}
+  else if(f==='sex')S.p.sex=v==='female'?'female':'male';
+  else if(f==='formula')S.p.formula=v;
+  else if(f==='weight'){const[lo,hi,df]=S.p.unit==='lb'?[66,550,163]:[30,250,74];S.p.weight=cl(rd(num(v,df),1),lo,hi)}
+  else if(f==='hrMax'){const n=num(v.trim(),NaN);S.p.hrMax=n>=100&&n<=230?String(Math.round(n)):''}
+  else if(NUM_SPEC[f]){const[a,z,d,dec]=NUM_SPEC[f];S.p[f]=cl(rd(num(v,d),dec),a,z)}
+  save();render();
+});
+
+$('dlg').addEventListener('close',()=>{lens=null});
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeLens()});
+window.addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.code==='Space'&&!lens){e.preventDefault();T.on?toggleT():startT(prescribe())}
+  else if(e.key==='Escape'&&T.on&&!lens)stopT();
+  else if(/^[wW]$/.test(e.key))openLens('week');
+  else if(/^[bBmM]$/.test(e.key))openLens('me');
+  else if(/^[lL]$/.test(e.key))openLens('log');
+  else if(/^[sS]$/.test(e.key)){S.swap++;save();render()}
+  else if(/^[tT]$/.test(e.key)){S.theme=S.theme==='auto'?'dark':S.theme==='dark'?'light':'auto';save();render()}
+});
+
+save();render();
+})();
+</script>
+</body>
+</html>

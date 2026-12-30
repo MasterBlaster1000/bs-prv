@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>BIOSPHERE // Unified Human OS</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:light-dark(#f5f4ef,#07080a);--s1:light-dark(#fff,#111318);--ln:light-dark(oklch(0 0 0/.1),oklch(1 0 0/.1));
+  --tx:light-dark(#111318,#f2f4f8);--mu:light-dark(#646974,#868e9c);
+  --ac:light-dark(oklch(.54 .16 175),oklch(.78 .15 175));--am:light-dark(oklch(.64 .17 65),oklch(.80 .15 75));
+  --rs:light-dark(oklch(.56 .21 22),oklch(.71 .19 22));--bpm:62;
+  --m:ui-monospace,"SF Mono",Menlo,monospace;--f:system-ui,-apple-system,sans-serif;
+}
+[data-theme="light"]{color-scheme:light}
+[data-state="warn"]{--ac:var(--am)}[data-state="alert"]{--ac:var(--rs)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100dvh;overflow:hidden;color:var(--tx);font:14px/1.4 var(--f);display:grid;place-items:center;
+  background:radial-gradient(62vmax 62vmax at 50% 48%,color-mix(in oklch,var(--ac) 13%,transparent),transparent 68%),var(--bg);
+  transition:background .5s;
+}
+button,input{font:inherit;color:inherit;background:none;border:0}button{cursor:pointer}
+.m{font-family:var(--m);font-variant-numeric:tabular-nums}.mu{color:var(--mu)}
+
+/* Top hairline telemetry */
+.hud{position:fixed;inset:12px 16px auto;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:10;font-size:11.5px}
+.pill{padding:5px 10px;border-radius:999px;background:color-mix(in oklch,var(--s1) 82%,transparent);border:1px solid var(--ln);backdrop-filter:blur(10px);transition:.15s}
+.pill:hover{border-color:var(--ac);color:var(--ac)}
+
+/* Orbital Synaptic Field */
+.field{position:relative;width:min(92vmin,580px);aspect-ratio:1;display:grid;place-items:center}
+.web{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.chord{fill:none;stroke:var(--ac);stroke-width:1.4;stroke-opacity:.55;stroke-dasharray:4 4;animation:flow 14s linear infinite}
+.chord.hot{stroke:var(--rs);stroke-opacity:.78;stroke-width:1.8}
+@keyframes flow{to{stroke-dashoffset:-80}}
+@keyframes pulse{0%,100%{transform:scale(.96);opacity:.5}50%{transform:scale(1.06);opacity:.95}}
+@media(prefers-reduced-motion:reduce){.chord,.aura{animation:none!important}}
+
+/* Central Synthesis Core */
+.core{
+  position:relative;z-index:3;width:44%;aspect-ratio:1;border-radius:50%;padding:16px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:radial-gradient(circle,color-mix(in oklch,var(--s1) 94%,transparent),color-mix(in oklch,var(--bg) 88%,transparent));
+  border:1px solid color-mix(in oklch,var(--ac) 38%,var(--ln));box-shadow:0 0 48px color-mix(in oklch,var(--ac) 14%,transparent);
+}
+.aura{position:absolute;inset:-10%;border-radius:50%;border:1px solid color-mix(in oklch,var(--ac) 28%,transparent);pointer-events:none;animation:pulse calc(120s / max(45,var(--bpm))) infinite ease-in-out}
+.verdict{font-size:clamp(12px,2.2vmin,14.5px);font-weight:700;letter-spacing:-.015em;line-height:1.25}
+.sub{font-size:clamp(10px,1.7vmin,11.5px);color:var(--mu);max-width:22ch}
+
+/* Orbital Engine Nodes */
+.node{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);z-index:4;
+  min-width:86px;padding:7px 11px;border-radius:999px;background:var(--s1);border:1px solid var(--ln);
+  display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.node:hover{transform:translate(-50%,-50%) scale(1.08);border-color:var(--ac);box-shadow:0 0 20px color-mix(in oklch,var(--ac) 24%,transparent)}
+.node.lit{border-color:color-mix(in oklch,var(--ac) 55%,transparent)}
+.node b{font:700 11px/1.1 var(--m);letter-spacing:.06em;text-transform:uppercase}
+.node small{font:600 10px/1.1 var(--m);color:var(--mu)}
+
+/* Unified Omnibar */
+.omni{
+  position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;
+  width:min(520px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
+  background:color-mix(in oklch,var(--s1) 88%,transparent);border:1px solid var(--ln);backdrop-filter:blur(14px);
+}
+.omni:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in oklch,var(--ac) 16%,transparent)}
+.omni input{flex:1;outline:none;font-size:13px}.omni kbd{font:700 10px var(--m);color:var(--mu);padding:2px 6px;border:1px solid var(--ln);border-radius:6px}
+.toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:var(--tx);color:var(--bg);font:600 11.5px var(--m);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.toast.on{opacity:1}
+
+/* Frameless Engine Portal */
+dialog{
+  width:100vw;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;background:var(--bg);color:var(--tx);overflow:hidden;
+  @starting-style{opacity:0;transform:scale(.98)}
+}
+dialog[open]{display:flex;flex-direction:column;transition:opacity .18s,transform .18s}
+.bar{height:34px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ln);background:var(--s1);font:600 11.5px var(--m)}
+iframe{flex:1;width:100%;border:0;background:var(--bg)}
+</style>
+</head>
+<body>
+
+<header class="hud">
+  <span class="m" style="font-weight:800;letter-spacing:.16em">BIOSPHERE</span>
+  <div style="display:flex;gap:6px">
+    <button class="pill m" id="bSync" title="Force cross-sync">SYNC</button>
+    <button class="pill m" id="bExp" title="Export unified vault">VAULT ↓</button>
+    <button class="pill m" id="bUnit">kg</button>
+    <button class="pill m" id="bTheme">◐</button>
+  </div>
+</header>
+
+<main class="field" id="field"></main>
+
+<div class="toast" id="toast"></div>
+<form class="omni" id="omni" autocomplete="off">
+  <span class="m" style="color:var(--ac)">&gt;_</span>
+  <input id="q" placeholder='Log to all engines: "6.2h sleep", "128/82", "500ml", "75kg", "8000 steps", "knees sore", "wired", or "@apex"'/>
+  <kbd>/</kbd>
+</form>
+
+<dialog id="portal">
+  <div class="bar">
+    <button id="pClose" style="color:var(--ac)">← BIOSPHERE [ESC]</button>
+    <span id="pTitle"></span>
+    <span id="pNote" class="mu"></span>
+  </div>
+  <iframe id="frame"></iframe>
+</dialog>
+
+<script>
+(()=>{
+'use strict';
+
+/* 1. ENGINE REGISTRY (Exact files + native localStorage keys) */
+const ENGINES=[
+  {id:'bio',    name:'Bio',    file:'biometric_engine_v2-1.html',           key:'bioengine_v2'},
+  {id:'health', name:'Helios', file:'health_engine_v2-1.html',              key:'helios_v2_minimal'},
+  {id:'steady', name:'Steady', file:'nutrition_hydration_engine_v2-1.html', key:'steady_app_v1'},
+  {id:'cardio', name:'Cardio', file:'cardio_engine_v2-2.html',              key:'cardiocore_v2_pulse'},
+  {id:'apex',   name:'APEX',   file:'strength_training_engine_v2-1.html',   key:'apex_kinetic_v3'},
+  {id:'kinetix',name:'Kinetix',file:'mobility_engine_v2-1.html',            key:'kinetix_v2_state'},
+  {id:'neuro',  name:'Neuro',  file:'mental_fitness_engine_v2-1.html',      key:'neurolab_simple_v1'},
+  {id:'psyche', name:'Psyche', file:'psychological_engine_v2-1.html',       key:'psychecore_calm_v2'}
+];
+const VK='bios_vault_v1', $=id=>document.getElementById(id), iso=()=>new Date().toISOString().slice(0,10);
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+/* 2. CANONICAL DATABASE (Single Source of Truth) */
+const defV=()=>({
+  theme:'dark',unit:'kg',hashes:{},
+  bio:{age:34,sex:'male',weightKg:76,heightCm:178,rhr:56,wake:'06:45'},
+  day:{date:iso(),sleepH:7.2,hrv:48,steps:5400,drinks:0,bp:null,pain:null,mood:.3,energy:'normal',load:2,sore:[],waterMl:0,kcal:0,protG:0,medCls:[],cogTired:false,moved:false}
+});
+let V=Object.assign(defV(),rd(VK)||{}), active=null, tmr=null;
+if(V.day.date!==iso())V.day={...defV().day,date:iso()};
+const saveV=()=>wr(VK,V);
+const say=m=>{const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tmr);tmr=setTimeout(()=>el.classList.remove('on'),2400)};
+
+/* 3. BI-DIRECTIONAL ADAPTERS: INGEST (Engine -> Vault) & PROJECT (Vault -> Engine) */
+const INGEST={
+  bio:s=>{
+    const h=s.histories?.[s.metricMode||'rmssd']||[], last=h[h.length-1];
+    if(s.wakeTime)V.bio.wake=s.wakeTime;
+    if(s.sex==='M'||s.sex==='F')V.bio.sex=s.sex==='M'?'male':'female';
+    if(last){
+      if(last.sleepH!=null)V.day.sleepH=last.sleepH;
+      if(last.hrv!=null)V.day.hrv=last.hrv;
+      if(last.rhr!=null)V.bio.rhr=last.rhr;
+      if(last.drinks!=null)V.day.drinks=last.drinks;
+      if(last.feeling)V.day.energy=last.feeling==='sharp'?'fresh':last.feeling==='okay'?'normal':last.feeling;
+    }
+  },
+  health:s=>{
+    V.day.medCls=[...new Set((s.meds||[]).map(m=>m.cls))];
+    const lat=t=>(s.readings||[]).filter(r=>r.type===t).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const bp=lat('bp'),sl=lat('sleep'),st=lat('steps'),pn=lat('pain'),wt=lat('weight');
+    if(bp)V.day.bp=`${bp.sys}/${bp.dia}`;
+    if(sl&&sl.date===iso())V.day.sleepH=sl.val;
+    if(st&&st.date===iso())V.day.steps=Math.max(V.day.steps,st.val);
+    if(pn&&pn.date===iso())V.day.pain=pn.val;
+    if(wt)V.bio.weightKg=wt.val;
+  },
+  steady:s=>{
+    if(s.profile){
+      V.bio.age=s.profile.age||V.bio.age; V.bio.sex=s.profile.sex||V.bio.sex;
+      V.bio.weightKg=s.profile.weightKg||V.bio.weightKg; V.bio.heightCm=s.profile.heightCm||V.bio.heightCm;
+      if(s.profile.wake)V.bio.wake=s.profile.wake;
+    }
+    const logs=(s.logs||[]).filter(l=>!l.date||l.date===iso());
+    V.day.waterMl=logs.reduce((a,x)=>a+(x.drinkMl||0),0);
+    V.day.kcal=Math.round(logs.reduce((a,x)=>a+(x.kcal||0),0));
+    V.day.protG=Math.round(logs.reduce((a,x)=>a+(x.p||0),0));
+  },
+  cardio:s=>{
+    if(s.energy)V.day.energy=s.energy;
+    if(s.stepsDate===iso()&&s.steps!=null)V.day.steps=Math.max(V.day.steps,s.steps);
+    if(s.p){V.bio.age=s.p.age||V.bio.age;V.bio.rhr=s.p.rhr||V.bio.rhr;V.bio.weightKg=s.p.unit==='lb'?+(s.p.weight/2.20462).toFixed(1):s.p.weight;}
+    if((s.w||[]).some(x=>x.date===iso()))V.day.moved=true;
+  },
+  apex:s=>{
+    if(s.bw)V.bio.weightKg=s.bw;
+    if(Array.isArray(s.sore))V.day.sore=s.sore;
+    if(s.energy)V.day.energy=s.energy==='beat'?'tired':s.energy==='fresh'?'fresh':'normal';
+    if((s.hist||[]).some(h=>h.d===iso()))V.day.moved=true;
+  },
+  kinetix:s=>{
+    if(s.wearable?.hrv)V.day.hrv=s.wearable.hrv;
+    if(s.wearable?.rhr)V.bio.rhr=s.wearable.rhr;
+    if(s.wearable?.sleep)V.day.sleepH=s.wearable.sleep;
+  },
+  neuro:s=>{
+    const last=(s.sessions||[]).at(-1);
+    if(last&&last.date?.startsWith(iso()))V.day.cogTired=!!last.drift?.tired;
+  },
+  psyche:s=>{
+    if(typeof s.x==='number')V.day.mood=+((s.x-.5)*2).toFixed(2);
+    if(s.load)V.day.load=s.load;
+  }
+};
+
+const PROJECT={
+  bio:s=>{
+    if(!s)return; s.theme=V.theme; s.wakeTime=V.bio.wake;
+    const h=s.histories?.[s.metricMode||'rmssd'];
+    if(h){
+      let row=h.find(r=>r.date===iso());
+      if(!row){row={date:iso(),sleepH:V.day.sleepH,hrv:V.day.hrv,rhr:V.bio.rhr,bedtime:'',feeling:'okay',drinks:V.day.drinks};h.push(row);}
+      else{row.sleepH=V.day.sleepH;row.hrv=V.day.hrv;row.rhr=V.bio.rhr;row.drinks=V.day.drinks;}
+    }
+    return s;
+  },
+  health:s=>{
+    if(!s)return; s.prefs={...s.prefs,dark:V.theme==='dark',units:V.unit==='lb'?'imperial':'metric'};
+    const up=(type,val)=>{if(val==null)return;const r=(s.readings||[]).find(x=>x.date===iso()&&x.type===type);if(r)r.val=val;else s.readings.push({id:'b_'+type,date:iso(),type,val});};
+    up('sleep',V.day.sleepH); up('steps',V.day.steps); up('weight',V.bio.weightKg);
+    return s;
+  },
+  steady:s=>{
+    if(!s)return; s.theme=V.theme; s.units=V.unit==='lb'?'us':'metric';
+    s.profile={...s.profile,age:V.bio.age,sex:V.bio.sex,weightKg:V.bio.weightKg,wake:V.bio.wake};
+    if(V.day.moved)s.ctx={...s.ctx,movement:s.ctx?.movement==='desk'?'gym':s.ctx?.movement};
+    return s;
+  },
+  cardio:s=>{
+    if(!s)return; s.theme=V.theme; s.energy=V.day.energy; s.steps=V.day.steps; s.stepsDate=iso();
+    s.p={...s.p,age:V.bio.age,sex:V.bio.sex,rhr:V.bio.rhr,unit:V.unit,weight:V.unit==='lb'?+(V.bio.weightKg*2.20462).toFixed(1):V.bio.weightKg};
+    return s;
+  },
+  apex:s=>{
+    if(!s)return; s.theme=V.theme; s.unit=V.unit; s.bw=V.bio.weightKg; s.sore=V.day.sore;
+    s.energy=(V.day.sleepH<6||V.day.energy==='tired'||V.day.energy==='unwell')?'beat':V.day.energy==='fresh'?'fresh':'good';
+    return s;
+  },
+  kinetix:s=>{
+    if(!s)return; s.theme=V.theme;
+    s.wearable={hrv:V.day.hrv,rhr:V.bio.rhr,sleep:V.day.sleepH};
+    s.flags={...s.flags,sleptPoorly:V.day.sleepH<6.5,highStress:V.day.load>=3||V.day.mood<-.25,sore:V.day.sore.length>0||(V.day.pain>=4),lowEnergy:V.day.energy==='tired'};
+    if(V.day.sore.includes('lb'))s.area='back'; else if(V.day.sore.includes('kn')){s.area='hips';s.prefs={...s.prefs,noFloor:true};} else if(V.day.sore.includes('sh'))s.area='neck';
+    return s;
+  },
+  neuro:s=>{
+    if(!s)return; s.theme=V.theme;
+    if(V.day.moved)s.planChecks={...s.planChecks,move:true};
+    return s;
+  },
+  psyche:s=>{
+    if(!s)return; s.theme=V.theme; s.load=V.day.load;
+    return s;
+  }
+};
+
+function syncFrom(id,force=false){
+  const e=ENGINES.find(x=>x.id===id); if(!e)return;
+  const raw=localStorage.getItem(e.key);
+  if(!raw||(!force&&raw===V.hashes[e.key]))return;
+  try{INGEST[id](JSON.parse(raw));V.hashes[e.key]=raw;saveV();}catch{}
+}
+function projectTo(id){
+  const e=ENGINES.find(x=>x.id===id), cur=rd(e.key);
+  if(!cur)return;
+  const next=PROJECT[id](cur);
+  if(next){const s=JSON.stringify(next);localStorage.setItem(e.key,s);V.hashes[e.key]=s;saveV();}
+}
+const syncAll=()=>{ENGINES.forEach(e=>syncFrom(e.id));ENGINES.forEach(e=>projectTo(e.id));render();};
+
+/* 4. CROSS-ENGINE SYNTHESIS & SYNAPTIC CHORDS */
+function synthesize(){
+  const d=V.day, chords=[], notes=[];
+  let state='ok', verdict='All 8 systems aligned', sub=`${d.sleepH}h sleep · ${d.hrv}ms HRV · ${d.steps.toLocaleString()} steps`;
+  if(d.medCls.includes('Beta-blocker')){
+    chords.push(['health','cardio',1],['health','bio',0]);
+    notes.push('Beta-blocker active: pace CardioCore by RPE, not HR zones.');
+  }
+  if(d.sleepH<6.2||d.drinks>=2){
+    state='warn'; verdict='Recovery cascade active';
+    sub=d.drinks>=2?'Alcohol suppresses HRV — Steady & APEX scaled':'Short sleep — Kinetix calm + APEX −5% load';
+    chords.push(['bio','apex',1],['bio','kinetix',0],['bio','steady',0],['bio','cardio',0]);
+  }
+  if(d.sore.length||d.pain>=5){
+    state='warn'; if(!notes.length)verdict='Joint shield engaged';
+    chords.push(['apex','kinetix',1],['health','kinetix',0]);
+  }
+  if(d.load>=3||d.mood<-.25||d.cogTired){
+    chords.push(['psyche','kinetix',0],['neuro','psyche',0]);
+    if(state==='ok'){state='warn';verdict='Cognitive load elevated';sub='Kinetix switched to cyclic sighing';}
+  }
+  if(d.moved){
+    chords.push(['cardio','steady',0],['apex','steady',0],['cardio','neuro',0]);
+  }
+  if(d.energy==='unwell'){state='alert';verdict='System rest override';sub='All training engines throttled to recovery';}
+  return{state,verdict,sub:notes[0]||sub,chords};
+}
+
+/* 5. RENDER ORBITAL MEMBRANE */
+function render(){
+  document.documentElement.dataset.theme=V.theme;
+  $('bUnit').textContent=V.unit;
+  const syn=synthesize();
+  document.documentElement.dataset.state=syn.state;
+  document.documentElement.style.setProperty('--bpm',V.bio.rhr||62);
+
+  const pos={}, lit=new Set(syn.chords.flatMap(([a,b])=>[a,b]));
+  const stat={
+    bio:`${V.day.sleepH}h · ${V.day.hrv}ms`,
+    health:V.day.bp||(V.day.medCls.length?`${V.day.medCls.length} meds`:'calm'),
+    steady:V.day.waterMl?`${(V.day.waterMl/1000).toFixed(1)}L`:`${V.bio.weightKg}${V.unit}`,
+    cardio:`${(V.day.steps/1000).toFixed(1)}k stp`,
+    apex:V.day.sore.length?`sore:${V.day.sore.join(',')}`:V.day.energy,
+    kinetix:V.day.sleepH<6.5?'sigh':'ready',
+    neuro:V.day.cogTired?'rest':'sharp',
+    psyche:`L${V.day.load} · ${V.day.mood>=0?'+':''}${V.day.mood}`
+  };
+
+  const nodes=ENGINES.map((e,i)=>{
+    const a=-Math.PI/2+(i/ENGINES.length)*Math.PI*2, r=41;
+    const x=50+r*Math.cos(a), y=50+r*Math.sin(a);
+    pos[e.id]=[x,y];
+    return`<button class="node ${lit.has(e.id)?'lit':''}" style="--x:${x}%;--y:${y}%" data-open="${e.id}">
+      <b>${e.name}</b><small>${stat[e.id]}</small></button>`;
+  }).join('');
+
+  const lines=syn.chords.map(([a,b,hot])=>{
+    const[x1,y1]=pos[a],[x2,y2]=pos[b];
+    return`<path class="chord ${hot?'hot':''}" d="M${x1} ${y1} Q 50 50 ${x2} ${y2}"/>`;
+  }).join('');
+
+  $('field').innerHTML=`
+    <svg class="web" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="41" fill="none" stroke="var(--ln)" stroke-width=".35" stroke-dasharray="1 2"/>
+      ${lines}
+    </svg>
+    <div class="core">
+      <div class="aura"></div>
+      <div class="m" style="font-size:10px;color:var(--ac);letter-spacing:.12em">SYNTHESIS</div>
+      <div class="verdict">${syn.verdict}</div>
+      <div class="sub">${syn.sub}</div>
+    </div>
+    ${nodes}`;
+}
+
+/* 6. PORTAL & UNIFIED OMNIBAR */
+function openEngine(id){
+  const e=ENGINES.find(x=>x.id===id); if(!e)return;
+  active=id; projectTo(id);
+  const go=()=>{
+    $('pTitle').textContent=e.name.toUpperCase();
+    $('pNote').textContent=`vault ↔ ${e.key}`;
+    $('frame').src=e.file;
+    $('portal').showModal();
+  };
+  document.startViewTransition?document.startViewTransition(go):go();
+}
+function closePortal(){
+  if(!active)return;
+  syncFrom(active,true); ENGINES.forEach(e=>e.id!==active&&projectTo(e.id));
+  active=null; $('frame').src='about:blank'; $('portal').close(); render();
+}
+
+$('field').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openEngine(b.dataset.open);});
+$('pClose').onclick=closePortal;
+$('portal').addEventListener('cancel',e=>{e.preventDefault();closePortal();});
+window.addEventListener('storage',e=>{const hit=ENGINES.find(x=>x.key===e.key);if(hit){syncFrom(hit.id,true);render();}});
+
+$('omni').addEventListener('submit',e=>{
+  e.preventDefault();
+  const s=$('q').value.trim(); if(!s)return; $('q').value='';
+  if(s.startsWith('@')){const hit=ENGINES.find(x=>x.id.startsWith(s.slice(1).toLowerCase())||x.name.toLowerCase().startsWith(s.slice(1).toLowerCase()));return hit?openEngine(hit.id):say('Unknown engine');}
+  let m;
+  if((m=s.match(/^(\d{2,3})\s*\/\s*(\d{2,3})$/))){V.day.bp=`${m[1]}/${m[2]}`;say(`BP ${V.day.bp} synced`);}
+  else if((m=s.match(/(\d+(?:\.\d+)?)\s*h/i))){V.day.sleepH=+m[1];say(`Sleep ${m[1]}h synced to all`);}
+  else if((m=s.match(/(\d{3,4})\s*ml/i))){V.day.waterMl+=+m[1];say(`+${m[1]}ml water`);}
+  else if((m=s.match(/(\d+(?:\.\d+)?)\s*(kg|lb)/i))){V.bio.weightKg=m[2].toLowerCase()==='lb'?+(+m[1]/2.20462).toFixed(1):+m[1];say(`Weight ${V.bio.weightKg}kg synced`);}
+  else if((m=s.match(/(\d{3,6})\s*steps?/i))){V.day.steps=+m[1];say(`${V.day.steps} steps synced`);}
+  else if(/knee|back|shoulder|wrist/i.test(s)){
+    const map={knee:'kn',back:'lb',shoulder:'sh',wrist:'wr'};
+    const k=Object.entries(map).find(([w])=>s.toLowerCase().includes(w))[1];
+    V.day.sore=V.day.sore.includes(k)?V.day.sore.filter(x=>x!==k):[...V.day.sore,k];
+    say(`Joint shield updated → APEX & Kinetix`);
+  }else if(/wired|stressed/i.test(s)){V.day.load=4;V.day.mood=-.5;say('High stress synced → Psyche & Kinetix');}
+  else if(/fresh|tired|unwell/i.test(s)){V.day.energy=s.match(/fresh|tired|unwell/i)[0].toLowerCase();say(`Energy → ${V.day.energy}`);}
+  else return say('Try: 6.5h sleep · 128/82 · 500ml · 75kg · knees sore · @apex');
+  saveV(); ENGINES.forEach(x=>projectTo(x.id)); render();
+});
+
+$('bTheme').onclick=()=>{V.theme=V.theme==='dark'?'light':'dark';saveV();ENGINES.forEach(e=>projectTo(e.id));render();};
+$('bUnit').onclick=()=>{V.unit=V.unit==='kg'?'lb':'kg';saveV();ENGINES.forEach(e=>projectTo(e.id));render();};
+$('bSync').onclick=()=>{syncAll();say('All 8 engines synchronized');};
+$('bExp').onclick=()=>{
+  const dump={vault:V,engines:Object.fromEntries(ENGINES.map(e=>[e.id,rd(e.key)]))};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(dump,null,2)],{type:'application/json'}));
+  Object.assign(document.createElement('a'),{href:u,download:`biosphere-${iso()}.json`}).click();
+  setTimeout(()=>URL.revokeObjectURL(u),500);
+};
+addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==$('q')&&!active){e.preventDefault();$('q').focus();}
+  if(e.key==='Escape'&&active)closePortal();
+});
+
+syncAll();
+})();
+</script>
+</body>
+</html>
