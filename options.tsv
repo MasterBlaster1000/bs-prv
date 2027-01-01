@@ -1,0 +1,23 @@
+group	value	label	selected
+sex	male	Male	1
+sex	female	Female	0
+pal	1.35	Mostly sitting (1.35)	0
+pal	1.50	Lightly active (1.50)	1
+pal	1.65	Moderately active (1.65)	0
+pal	1.80	Very active (1.80)	0
+horizon	12	12 wk	0
+horizon	26	6 mo	0
+horizon	52	1 yr	1
+horizon	156	3 yr	0
+bmrEq	auto	Auto (Mifflin 1990 / Cunningham 1991 if BF%)	1
+bmrEq	mifflin_exact	Mifflin-St Jeor 1990 (exact)	0
+bmrEq	mifflin_round	Mifflin-St Jeor 1990 (rounded)	0
+bmrEq	roza1984	Roza & Shizgal 1984 (Revised Harris-Benedict)	0
+bmrEq	cunningham1991	Cunningham 1991 / Katch-McArdle (370 + 21.6×LBM)	0
+bmrEq	cunningham1980	Cunningham 1980 (500 + 22×LBM)	0
+sweatSalt	25	Low sweater (~25 mmol/L ≈ 575 mg/L)	0
+sweatSalt	42	Average (~42 mmol/L ≈ 966 mg/L)	1
+sweatSalt	65	Salty sweater (~65 mmol/L ≈ 1,495 mg/L)	0
+bhiMode	simple	Simple 1:1 (default — calmest & easiest)	1
+bhiMode	lab_cap	Lab-adjusted, capped at 1.25× (conservative)	0
+bhiMode	lab_raw	Raw Maughan 2016 (ORS 1.54, Skim 1.58, Full 1.50)	0
