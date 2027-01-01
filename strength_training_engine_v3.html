@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-energy="good">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>APEX // Kinetic Strength</title>
+<link id="fav" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%2334d399'/></svg>"/>
+<style>
+:root{color-scheme:dark;--bg:light-dark(#f6f5f0,#090a0c);--s1:light-dark(#fff,#111318);--s2:light-dark(#eceae3,#181b22);--ln:light-dark(oklch(0 0 0/.09),oklch(1 0 0/.08));--ln2:light-dark(oklch(0 0 0/.18),oklch(1 0 0/.16));--tx:light-dark(#111318,#f2f3f5);--mu:light-dark(#5c606a,#8b92a1);--ac:light-dark(oklch(.56 .16 158),oklch(.78 .16 162));--ac-bg:color-mix(in oklch,var(--ac) 14%,transparent);--am:light-dark(oklch(.64 .16 70),oklch(.81 .15 80));--am-bg:color-mix(in oklch,var(--am) 14%,transparent);--rs:light-dark(oklch(.56 .2 24),oklch(.71 .18 22));--rs-bg:color-mix(in oklch,var(--rs) 14%,transparent);--mood:var(--ac);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,sans-serif}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-energy="beat"]{--mood:var(--am)}
+:root[data-energy="fresh"]{--mood:light-dark(oklch(.56 .16 195),oklch(.8 .15 190))}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(900px 420px at 50% -120px,color-mix(in oklch,var(--mood) 11%,transparent),transparent 70%),var(--bg);color:var(--tx);font:400 14.5px/1.45 var(--sans);min-height:100dvh;-webkit-font-smoothing:antialiased;transition:background .35s}
+button,input,select{font:inherit;color:inherit;background:none;border:none}
+button{cursor:pointer}
+.m{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mu{color:var(--mu)}
+.sm{font-size:11.5px}
+.hid{display:none!important}
+#restLine{position:fixed;inset:0 0 auto 0;height:2.5px;background:var(--ac);box-shadow:0 0 12px var(--ac);z-index:60;transform-origin:0 0;transform:scaleX(0);will-change:transform}
+#restLine.hold{background:var(--am);box-shadow:0 0 12px var(--am)}
+.wrap{max-width:640px;margin:0 auto;padding:14px 16px calc(108px + env(safe-area-inset-bottom))}
+header,.row,.acts{display:flex;align-items:center;gap:6px}
+header,.row{justify-content:space-between}
+header{margin-bottom:14px}
+.fw{flex-wrap:wrap}
+.hscroll{display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.hscroll .chip{flex:0 0 auto}
+.logo{display:flex;align-items:center;gap:8px;font:800 14px/1 var(--mono);letter-spacing:.18em}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mood);box-shadow:0 0 12px var(--mood);transition:background .3s}
+.seg{display:inline-flex;background:var(--s1);border:1px solid var(--ln);border-radius:999px;padding:3px;gap:2px}
+.seg button{padding:6px 13px;border-radius:999px;font:700 12px/1 var(--mono);letter-spacing:.06em;color:var(--mu);transition:.15s}
+.seg button.on{background:var(--tx);color:var(--bg)}
+.chip{min-height:31px;padding:0 10px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);font:600 12px/1 var(--mono);color:var(--mu);display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.chip:hover{border-color:var(--ln2);color:var(--tx)}
+.chip.on{background:var(--ac-bg);border-color:color-mix(in oklch,var(--ac) 48%,transparent);color:var(--ac)}
+.chip.am{background:var(--am-bg);border-color:color-mix(in oklch,var(--am) 48%,transparent);color:var(--am)}
+.chip.rs{background:var(--rs-bg);border-color:color-mix(in oklch,var(--rs) 48%,transparent);color:var(--rs)}
+.strip{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:14px;background:var(--s1);border:1px solid var(--ln)}
+.tok{flex:1 1 auto;min-height:38px;padding:0 10px;border-radius:10px;background:var(--s2);border:1px solid transparent;display:flex;align-items:center;justify-content:center;gap:5px;font:600 12.5px/1 var(--sans);transition:.15s}
+.tok:hover{border-color:var(--ln2)}
+.tok small{font:600 10px/1 var(--mono);color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.tok.en-beat{background:var(--am-bg);color:var(--am)}
+.tok.en-fresh{background:var(--ac-bg);color:var(--ac)}
+.stk{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:14px;transition:opacity .2s,transform .2s,border-color .15s;@starting-style{opacity:0;transform:translateY(5px)}}
+.card.sup{border-left:3px solid var(--mood)}
+.ban{padding:10px 13px;border-radius:12px;font-size:12.5px;border:1px solid var(--ln);background:var(--s1)}
+.ban.ac{background:var(--ac-bg);border-color:color-mix(in oklch,var(--ac) 40%,transparent)}
+.ban.am{background:var(--am-bg);border-color:color-mix(in oklch,var(--am) 40%,transparent)}
+.ex-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:9px}
+.ex-t{font-size:15.5px;font-weight:750;letter-spacing:-.015em}
+.ex-c{font-size:12px;color:var(--mu);margin-top:2px}
+.ramp,.badge{display:inline-block;margin-top:5px;padding:3px 8px;border-radius:7px;background:var(--s2);font:600 11px/1.3 var(--mono);color:var(--mu)}
+.badge{margin:0 5px 0 0;background:var(--ac-bg);color:var(--ac);vertical-align:middle}
+.pl{display:inline-flex;align-items:center;gap:1.5px;vertical-align:middle;margin-left:6px}
+.pl i{display:inline-block;width:3.5px;border-radius:1px}
+.swaps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:8px;border-radius:10px;background:var(--s2)}
+.srow{display:grid;grid-template-columns:22px 1fr 1fr 56px;gap:7px;align-items:center;padding:7px 2px;border-top:1px solid var(--ln);transition:background .15s}
+.srow.dn .idx{color:var(--ac)}
+.srow.dn .dial{opacity:.72}
+/* Pure-CSS Selectors L4 + :has() Reactive State Machine */
+section.card :nth-child(1 of .srow:not(.dn)){background:color-mix(in oklch,var(--mood) 6%,transparent);border-radius:10px}
+section.card:not(:has(.srow:not(.dn))){opacity:.62}
+main:not(:has(.chk.on)) .btn-go{opacity:.55}
+main:has(.chk.on) .btn-go{box-shadow:0 0 22px color-mix(in oklch,var(--ac) 34%,transparent)}
+/* Zero-JS Scroll-Driven Focus Optics */
+@supports(animation-timeline:view()){
+  @keyframes focus{0%,100%{opacity:.78;scale:.975}28%,72%{opacity:1;scale:1}}
+  section.card:has(.srow:not(.dn)){animation:focus linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+.idx{font:700 12px/1 var(--mono);color:var(--mu);text-align:center}
+.dial{display:grid;grid-template-columns:28px 1fr 28px;align-items:center;min-height:44px;border-radius:11px;background:var(--s2);border:1px solid var(--ln);touch-action:pan-y;user-select:none;cursor:ew-resize;overflow:hidden;transition:border-color .15s}
+.dial:hover,.dial.drag{border-color:var(--ac)}
+.dial i{font:700 15px/1 var(--mono);color:var(--mu);height:100%;display:grid;place-items:center;cursor:pointer}
+.dial i:active{background:var(--ln);color:var(--tx)}
+.dial .val{text-align:center;font:700 14px/1 var(--mono);cursor:text;padding:12px 0;white-space:nowrap}
+.dial .val small{font-size:10px;color:var(--mu);margin-left:2px;font-weight:500}
+.dial input{width:100%;text-align:center;font:700 14px/1 var(--mono);outline:none;padding:10px 0}
+.chk{min-height:44px;border-radius:11px;border:1px solid var(--ln2);background:var(--s2);font:700 12px/1 var(--mono);color:var(--mu);transition:.14s}
+.chk.on{background:var(--ac);border-color:var(--ac);color:#042416}
+.eff{grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:3px}
+.eff .chip{min-height:29px;flex:1;justify-content:center}
+.e1{font:600 11px/1 var(--mono);color:var(--mu);margin-left:auto}
+.pr{grid-column:2/-1;font:600 10.5px/1 var(--mono);color:var(--am);padding:1px 2px}
+.cue-ln{grid-column:1/-1;font-size:12px;padding:6px 9px;border-radius:8px;background:var(--ac-bg);color:var(--ac)}
+.cue-ln.rs{background:var(--rs-bg);color:var(--rs)}
+.cue-ln.am{background:var(--am-bg);color:var(--am)}
+.btn-go{width:100%;min-height:50px;border-radius:14px;background:var(--ac);color:#042416;font:800 14px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;transition:.15s}
+.btn-go:hover{filter:brightness(1.06)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.grid2{grid-template-columns:1fr}}
+.h2{font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mu);margin-bottom:9px}
+.inp,.txt,.sel{min-height:36px;padding:0 10px;border-radius:9px;background:var(--s2);border:1px solid var(--ln);font:600 12.5px/1 var(--mono)}
+.inp{width:80px;font:700 13px/1 var(--mono);text-align:center}
+.txt{width:100%;font-size:12px}
+.sel{max-width:155px;color:var(--tx)}
+.inp:focus,.txt:focus,.sel:focus{border-color:var(--ac);outline:none}
+.bar{height:6px;border-radius:99px;background:var(--s2);overflow:hidden;margin:6px 0 8px}
+.bar i{display:block;height:100%}
+.pitem{padding:9px 11px;border-radius:11px;background:var(--s2)}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh{cursor:grab;touch-action:none}
+.rh:active{cursor:grabbing}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.hist,.cite{border-top:1px solid var(--ln);padding:8px 0}
+.hist:first-child,.cite:first-child{border-top:none;padding-top:0}
+.cite{font-size:12px;color:var(--mu)}
+#restPill,#toast{position:fixed;left:50%;transform:translateX(-50%);z-index:55;background:var(--s1);border:1px solid var(--ln2);border-radius:999px;display:flex;align-items:center;gap:9px;box-shadow:0 12px 32px oklch(0 0 0/.4)}
+#restPill{bottom:calc(16px + env(safe-area-inset-bottom));padding:7px 10px 7px 15px;border-color:color-mix(in oklch,var(--ac) 50%,transparent)}
+#toast{top:14px;padding:9px 14px;font-size:12.5px;font-weight:600;max-width:calc(100% - 24px)}
+#toast button{color:var(--ac);font:800 12px/1 var(--mono);text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="restLine"></div>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="dot"></span>APEX</div>
+    <nav class="seg" aria-label="View">
+      <button id="vLift" class="on" data-act="view" data-v="lift">LIFT</button>
+      <button id="vPulse" data-act="view" data-v="pulse">PULSE</button>
+    </nav>
+    <div class="acts">
+      <button id="demoBtn" class="chip am hid" data-act="fresh">DEMO ×</button>
+      <button id="voiceBtn" class="chip" data-act="voice" title="Eyes-free voice spotter">🔊</button>
+      <button id="unitBtn" class="chip" data-act="unit">kg</button>
+      <button id="themeBtn" class="chip" data-act="theme" aria-label="Theme">◐</button>
+    </div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<div id="restPill" class="hid" role="status" aria-live="polite">
+  <span id="restClk" class="m" style="font-size:15px;font-weight:800;color:var(--ac)">2:00</span>
+  <span id="restNx" class="mu sm ell" style="max-width:140px">90s+ preserves reps</span>
+  <button class="chip" data-act="restAdd">+30s</button>
+  <button class="chip" data-act="restStop">Skip</button>
+</div>
+<div id="toast" class="hid" role="status">
+  <span id="toastTxt"></span>
+  <button id="toastUndo" class="hid" data-act="undo">Undo</button>
+</div>
+
+<!-- STRATUM 1: TYPED TSV TABLES (1-char muscle keys: c=chest,b=back,q=quads,g=glutes,d=delts,a=arms) -->
+<script type="text/tsv" id="t-ex">
+id	name	pat	gear	comp:n	bw:n	pri	sec:a	jnt:a	kg:n	cue
+back_squat	Back Squat	sq	g	1	0	q	g	lb,kn	60	Control the drop — deep stretch drives growth
+leg_press	Leg Press	sq	g	1	0	q	g		100	Hips glued, pause softly in deep stretch
+box_squat	Box Squat	sq	gd	1	0	q	g		50	Soft sit to parallel — kinder on knees
+goblet_squat	Goblet Squat	sq	gd	1	0	q	g	wr	20	Elbows inside knees, slow bottom stretch
+bulgarian_split	Split Squat	sq	gdb	1	0	q	g		12.5	Sink straight down for a deep quad stretch
+reverse_lunge	Reverse Lunge	sq	gdb	1	0	q	g		12.5	Step back softly — vertical shin saves knees
+bw_squat	Tempo Squat	sq	b	1	1	q	g		0	3s down, 1s bottom pause, crisp drive up
+rdl	Romanian Deadlift	hg	g	1	0	g	b	lb,wr	60	Hips back to a long, firm hamstring stretch
+hip_thrust	Hip Thrust	hg	gd	1	0	g			70	Ribs tucked, strong top pause — low back friendly
+leg_curl	Seated Leg Curl	hg	g	0	0	g			40	Control return to full stretch — seated loads harder
+db_rdl	Dumbbell RDL	hg	gd	1	0	g	b	lb	18	Weights close to legs until hamstrings stretch
+single_leg_rdl	Single-Leg RDL	hg	gdb	1	1	g			0	Slow hinge — deep stretch without back load
+glute_bridge	Glute Bridge	hg	gdb	1	1	g			0	Lower slow near floor, pause 1s at top
+bench_press	Bench Press	ps	g	1	0	c	d,a	sh,wr	50	Controlled touch — stretched pause matters most
+machine_chest_press	Machine Chest Press	ps	g	1	0	c	d,a		45	Smooth chest stretch; guided path spares joints
+incline_db_press	Incline DB Press	ps	gd	1	0	c	d,a	wr	17.5	Sink gently below chest into deep stretch
+neutral_db_press	Neutral DB Press	ps	gd	1	0	c	d,a		17.5	Palms facing — kinder on shoulders & wrists
+floor_press	DB Floor Press	ps	gd	1	0	c	a		16	Pause triceps softly on floor — shoulder-safe
+pushup	Push-Up	ps	bd	1	1	c	d,a	wr	0	Slow chest-to-floor stretch every rep
+incline_pushup	Elevated Push-Up	ps	bd	1	1	c	d,a		0	Hands elevated keep wrists & shoulders happy
+lat_pulldown	Lat Pulldown	pl	g	1	0	b	a	sh	45	Full overhead stretch at the top of each rep
+neutral_pulldown	Neutral Pulldown	pl	g	1	0	b	a		45	Elbows to hips, reach tall into lat stretch
+chest_supported_row	Chest-Supported Row	pl	g	1	0	b	a		40	Let shoulders protract forward for mid-back stretch
+cable_row	Seated Cable Row	pl	g	1	0	b	a		45	Controlled forward reach before pulling to ribs
+db_row	One-Arm DB Row	pl	gd	1	0	b	a		17.5	Hang low into a full lat stretch before rowing
+inverted_row	Inverted Row	pl	bg	1	1	b	a		0	Lower slow to straight arms for full back stretch
+towel_row	Doorway Towel Row	pl	b	1	1	b	a		0	Lean back with straight arms, pull chest smooth
+pullup	Pull-Up	pl	bg	1	1	b	a	sh	0	Drop into a full dead-hang stretch every rep
+lateral_raise	Lateral Raise	sh	gd	0	0	d			7.5	Raise slightly forward; slow lowering adds growth
+cable_lateral	Cable Lateral Raise	sh	g	0	0	d			5	Cross in front for high tension in bottom stretch
+rear_delt_fly	Rear-Delt Fly	sh	gdb	0	0	d	b		5	Softly meet hands in front for upper-back stretch
+pike_pushup	Pike Push-Up	sh	b	1	1	d	a	sh,wr	0	Lower forehead slightly ahead of hands slowly
+wall_slide	Wall Slide & Squeeze	sh	b	0	1	d	b		0	Tall upper back, slow slide — easy on sore shoulders
+tricep_pushdown	Cable Pushdown	ar	g	0	0	a			20	Full elbow bend at top before extending smooth
+overhead_tricep	Overhead Tricep Ext.	ar	gd	0	0	a		sh	12.5	Deep stretch behind head on every rep
+db_curl	Dumbbell Curl	ar	gd	0	0	a		wr	10	Extend arms fully into bottom stretch each rep
+hammer_curl	Hammer Curl	ar	gd	0	0	a			10	Neutral grip spares wrists & elbows
+cable_curl	Cable Curl	ar	g	0	0	a			17.5	Step forward so cable stretches biceps at bottom
+diamond_pushup	Close-Grip Push-Up	ar	b	1	1	a	c	wr	0	Elbows tucked close, lower slow into stretch
+chair_dip	Bench / Chair Dip	ar	bd	1	1	a	c	sh	0	Lower only to comfortable depth, press smooth
+towel_curl	Towel Iso-Curl	ar	b	0	1	a			0	Pull against towel tension at full elbow stretch
+</script>
+
+<script type="text/tsv" id="t-goal">
+id	l	cr:n	crg	ar:n	arg	cs:n	as:n	rc:n	ra:n	ef	cue
+muscle	Muscle	10	8–12	12	10–15	3	2	120	90	right	1–2 reps in reserve
+strength	Strength	5	3–6	8	6–10	3	2	150	90	right	2–3 crisp reps left
+fit	Stay Fit	10	8–12	12	10–15	2	2	120	90	easy	2–3 easy reps left
+</script>
+
+<script type="text/tsv" id="t-split">
+days:n	name	slots:a
+2	Full Body A	back_squat,bench_press,lat_pulldown,rdl,lateral_raise,tricep_pushdown
+2	Full Body B	hip_thrust,incline_db_press,cable_row,goblet_squat,db_curl,rear_delt_fly
+3	Full Body A	back_squat,bench_press,lat_pulldown,rdl,lateral_raise,tricep_pushdown
+3	Full Body B	rdl,incline_db_press,cable_row,goblet_squat,db_curl,rear_delt_fly
+3	Full Body C	leg_press,machine_chest_press,chest_supported_row,hip_thrust,lateral_raise,hammer_curl
+4	Upper A	bench_press,lat_pulldown,incline_db_press,cable_row,lateral_raise,tricep_pushdown
+4	Lower A	back_squat,rdl,leg_press,hip_thrust,leg_curl,db_curl
+4	Upper B	incline_db_press,chest_supported_row,machine_chest_press,neutral_pulldown,rear_delt_fly,hammer_curl
+4	Lower B	hip_thrust,goblet_squat,bulgarian_split,leg_curl,lateral_raise,tricep_pushdown
+5	Push	bench_press,incline_db_press,machine_chest_press,lateral_raise,tricep_pushdown,overhead_tricep
+5	Pull	lat_pulldown,cable_row,chest_supported_row,rear_delt_fly,db_curl,hammer_curl
+5	Legs	back_squat,rdl,leg_press,hip_thrust,leg_curl,bulgarian_split
+5	Upper	incline_db_press,neutral_pulldown,machine_chest_press,cable_row,lateral_raise,db_curl
+5	Lower	hip_thrust,goblet_squat,bulgarian_split,leg_curl,reverse_lunge,tricep_pushdown
+</script>
+
+<script type="text/tsv" id="t-cite">
+t	r	d
+Fractional volume (1/0.5)	Pelland et al. (2026), Sports Med 56(2):481–505	doi:10.1007/s40279-025-02344-w
+Per-session cap (~10–11 hyp, ~2–4 str)	Remmert et al. (2026), Sports Med	doi:10.1007/s40279-026-02590-6
+Proximity to failure	Robinson et al. (2024), Sports Med 54(9):2209–2231	doi:10.1007/s40279-024-02069-2
+Stretched-position tension	Wolf et al. (2025), PeerJ 13:e18904	doi:10.7717/peerj.18904
+Rest 90s+	Singer et al. (2024), Front Sports Act Living 6:1429789	doi:10.3389/fspor.2024.1429789
+Load & multi-set	Currier et al. (2023), Br J Sports Med 57(18):1211–1220	doi:10.1136/bjsports-2023-106807
+Reactive deload	Coleman et al. (2024), PeerJ 12:e16777	doi:10.7717/peerj.16777
+Protein (~1.6 g/kg/d)	Morton et al. (2018), Br J Sports Med 52(6):376–384	doi:10.1136/bjsports-2017-097608
+Longevity & Banister	Momma et al. (2022), BJSM 56(13):755–763; Banister (1991) impulse-response (τ₁=42d, τ₂=7d).	
+Load curve	Tuchscherer / RTS RPE-%1RM table + personal fiber scalar κ.	
+</script>
+
+<script type="text/tsv" id="t-demo">
+d	n	en	ex:a
+2026-11-30	Full Body A	good	back_squat:60:10:3,bench_press:50:10:3,lat_pulldown:45:10:3,rdl:60:10:2
+2026-12-02	Full Body B	good	rdl:62.5:10:3,incline_db_press:17.5:10:3,cable_row:45:10:3,goblet_squat:20:12:2
+2026-12-04	Full Body C	fresh	leg_press:100:10:3,machine_chest_press:45:10:3,chest_supported_row:40:10:3,hip_thrust:70:10:2
+2026-12-07	Full Body A	good	back_squat:62.5:10:3,bench_press:52.5:10:3,lat_pulldown:47.5:10:3,rdl:65:10:2
+2026-12-09	Full Body B	good	rdl:65:10:3,incline_db_press:17.5:10:3,cable_row:47.5:10:3,goblet_squat:22.5:12:2
+2026-12-11	Full Body C	good	leg_press:105:10:3,machine_chest_press:47.5:10:3,chest_supported_row:42.5:10:3,hip_thrust:75:10:2
+2026-12-14	Full Body A	beat	back_squat:60:10:3,bench_press:50:10:3,lat_pulldown:45:10:3,rdl:62.5:10:2
+2026-12-16	Full Body B	good	rdl:67.5:10:3,incline_db_press:20:10:3,cable_row:50:10:3,goblet_squat:22.5:12:2
+2026-12-19	Full Body C	fresh	leg_press:110:10:3,machine_chest_press:50:10:3,chest_supported_row:45:10:3,hip_thrust:77.5:10:2
+2026-12-21	Full Body A	good	back_squat:65:10:3,bench_press:55:10:3,lat_pulldown:50:10:3,rdl:70:10:2
+2026-12-23	Full Body B	good	rdl:70:10:3,incline_db_press:20:10:3,cable_row:52.5:10:3,goblet_squat:25:12:2
+2026-12-28	Full Body A	fresh	back_squat:67.5:10:3,bench_press:57.5:10:3,lat_pulldown:52.5:10:3,rdl:72.5:10:2
+</script>
+
+<!-- STRATUM 2: MINIMALIST YAML CONFIG -->
+<script type="text/yaml" id="y-cfg">
+key: apex_kinetic_v3
+ver: 3
+rts: [100,97.8,95.5,93.9,92.2,90.7,89.2,87.8,86.3,85,83.7,82.4,81.1,79.9,78.6,77.4,76.2,75.1,73.9,72.3,70.7,69.4,68,66.7,65.3,64,62.6,61.3,59.9,58.6]
+bb: [back_squat,box_squat,rdl,hip_thrust,bench_press]
+uni: [bulgarian_split,reverse_lunge,single_leg_rdl,db_row]
+pats: [sq,hg,ps,pl,sh,ar]
+eff:
+  easy: [7,3,Easy,0.75]
+  right: [8.5,1.5,Right,1]
+  hard: [9.5,0,Hard,1.25]
+def:
+  v: 3
+  rev: 0
+  view: lift
+  unit: kg
+  theme: dark
+  small: 0
+  voice: 0
+  goal: muscle
+  time: 40
+  gear: gym
+  days: 3
+  wave: ""
+  plan: ""
+  tgt: []
+  cEx: {}
+  sore: []
+  bw: 78
+  hBase: 45
+  energy: good
+  swaps: {}
+  demo: 0
+  day: 0
+  selLift: null
+  sess: null
+  doneMsg: ""
+  hist: []
+demo:
+  selLift: back_squat
+  day: 1
+cyc:
+  goal: [muscle,strength,fit]
+  time: [20,40,60]
+  gear: [gym,db,bw]
+  energy: [beat,good,fresh]
+  days: [2,3,4,5]
+  wave: ["","DUP","RAMP","WAVE:12>8>5"]
+tlim:
+  20: 3
+  40: 4
+  60: 6
+r:
+  cap: 10
+  maxEx: 6
+  strCap: 4
+  sec: 0.5
+  beatM: 0.95
+  supRest: 45
+  dlWin: 3
+  dlBeat: 2
+  dlPts: 3
+  dlDip: -0.03
+  fatDrop: 0.06
+  hrGate: 115
+  dlLifts: [back_squat,bench_press,rdl,lat_pulldown,incline_db_press]
+  band: [5,13]
+  rMax: 18
+  lonD: 2
+  prot: 1.6
+  bwMin: 20
+  bwMax: 300
+  restAdd: 30
+  toastMs: 4000
+  scrubPx: 14
+  altN: 3
+  histN: 12
+  chipN: 8
+u:
+  lb: 2.20462
+  sLb: 5
+  sKg: 2.5
+  sSm: 1.25
+l:
+  gear:
+    gym: Gym
+    db: Dumbbells
+    bw: Bodyweight
+  en:
+    beat: Beat
+    good: Good
+    fresh: Fresh
+  jnt:
+    sh: Shoulders
+    lb: Lower Back
+    kn: Knees
+    wr: Wrists
+  mus:
+    c: Chest
+    b: Back
+    q: Quads
+    g: Glutes
+    d: Delts
+    a: Arms
+presets:
+  pb: "Push:ps4x5,ps3x10,sh3x15~ar3x12;Pull:pl4x6,pl3x10,b3x12~ar3x12;Legs:sq4x5,hg3x8,q3x12~g3x12"
+  fast20: "Upper ~:ps3x10~pl3x10,sh2x15~ar2x12;Lower ~:sq3x8~hg3x10,q2x12~g2x12"
+msg:
+  m_beat: Dialed volume & load back ~5% with CNS axial offload so you rebound stronger.
+  m_fresh: Feeling sharp — added a top set where it pays off.
+  m_good: Target {cue} · drag numbers to scrub, tap to edit, ♪ for 3-1-1 stretch tempo.
+  trim: Trimmed extra sets — >10 fractional sets/muscle/visit mostly adds fatigue.
+  dlBeat: You felt beat in most recent sessions — a lighter week helps you rebound stronger.
+  dlDip: "{name} dipped ≥3% recently — a lighter week restores snap."
+  dlOk: No forced deload — keep progressing while snap stays high.
+  lon: 2+ d/wk cuts all-cause mortality 10–17% (peak 30–60m/wk). Only 19.7% EU & 31% US adults meet it.
+  c_easy_bw: Felt easy — +1 rep on remaining sets.
+  c_easy: Felt easy — bumped next sets +{step} {unit}.
+  c_hard: At limit — hold load (+{rest}s rest auto-added).
+  c_right: On target — aim +{step} {unit} next session if crisp.
+</script>
+
+<!-- STRATUM 3: STRICT MICRO-SCHEMA DSL (~87% smaller than JSON Schema AST) -->
+<script type="application/json" id="j-sch">{"_":{"ef":"easy|right|hard","en":"beat|good|fresh"},"v":"3","rev":"0..","view":"lift|pulse","unit":"kg|lb","theme":"dark|light","small":"0|1","voice":"0|1","goal":"muscle|strength|fit","time":"20|40|60","gear":"gym|db|bw","days":"2|3|4|5","wave":"$","plan":"$","tgt":["0..20"],"cEx":{"*":"$"},"sore":["sh|lb|kn|wr"],"bw":"20..300f","hBase":"0..300","energy":"@en","swaps":{"*":"$"},"demo":"0|1","day":"0..","selLift":"$?","doneMsg":"$","sess":{"?":{"name":"$","trim":"$","ex":[{"baseId":"$","id":"$","rg":"$","rest":"0..","last":"$","open":"0|1","sup":"0..","evo":"$","stag":"0|1","s":[{"w":"0..f","r":"1..","dn":"0|1","e":"@ef","n":"$"}]}]}},"hist":[{"id":"$","d":"^\\d{4}-\\d{2}-\\d{2}$","n":"$","en":"@en","ex":[{"id":"$","s":[{"w":"0..f","r":"1..","e":"@ef"}]}]}]}</script>
+
+<script>
+// 1. PURE CODECS & MICRO-SCHEMA VALIDATOR
+const tsv=s=>{
+  const[h,...rs]=s.trim().split(/\r?\n/),cs=h.split('\t').map(c=>c.split(':'));
+  return rs.filter(Boolean).map(l=>{const vs=l.split('\t');return Object.fromEntries(cs.map(([k,t],i)=>{const v=vs[i]??'';return[k,t==='n'?+v:t==='a'?(v?v.split(','):[]):v]}))});
+};
+const scal=v=>{
+  v=v.trim();
+  if(v==='{}')return{};
+  if(v[0]==='['&&v.at(-1)===']'){const s=v.slice(1,-1).trim();return s?s.split(',').map(scal):[]}
+  if((v[0]==='"'&&v.at(-1)==='"')||(v[0]==="'"&&v.at(-1)==="'"))return v.slice(1,-1);
+  return v==='true'?true:v==='false'?false:v==='null'?null:/^-?\d+(\.\d+)?$/.test(v)?+v:v;
+};
+const yml=s=>{
+  const o={},st=[{i:-1,o}];
+  for(const r of s.split(/\r?\n/)){
+    if(/^\s*(#|$)/.test(r))continue;
+    const i=r.search(/\S/),m=r.trim().match(/^([^:]+):(?:\s*(.*))?$/);if(!m)continue;
+    while(st.length>1&&st.at(-1).i>=i)st.pop();
+    const k=m[1].trim(),v=(m[2]??'').trim(),p=st.at(-1).o;
+    if(v==='')st.push({i,o:p[k]={}});else p[k]=scal(v);
+  }
+  return o;
+};
+const valid=(v,sc,r=sc,p='$')=>{
+  if(typeof sc==='string'){
+    if(sc[0]==='@')return valid(v,r._[sc.slice(1)],r,p);
+    if(sc==='$')return typeof v==='string'?null:p;
+    if(sc==='$?')return v===null||typeof v==='string'?null:p;
+    if(sc[0]==='^')return typeof v==='string'&&new RegExp(sc).test(v)?null:p;
+    if(sc.includes('..')){
+      const fl=sc.endsWith('f'),[a,b]=(fl?sc.slice(0,-1):sc).split('..');
+      return typeof v==='number'&&Number.isFinite(v)&&(fl||Number.isInteger(v))&&(a===''||v>=+a)&&(b===''||v<=+b)?null:p;
+    }
+    return sc.split('|').map(x=>/^-?\d+(\.\d+)?$/.test(x)?+x:x).includes(v)?null:p;
+  }
+  if(Array.isArray(sc)){
+    if(!Array.isArray(v))return p;
+    for(let i=0;i<v.length;i++){const e=valid(v[i],sc[0],r,`${p}[${i}]`);if(e)return e}
+    return null;
+  }
+  if(sc['?'])return v===null?null:valid(v,sc['?'],r,p);
+  if(!v||typeof v!=='object'||Array.isArray(v))return p;
+  if(sc['*']){for(const[k,x]of Object.entries(v)){const e=valid(x,sc['*'],r,`${p}.${k}`);if(e)return e}return null}
+  for(const k of Object.keys(sc))if(k!=='_'&&!Object.hasOwn(v,k))return`${p}.${k}:req`;
+  for(const[k,x]of Object.entries(v)){if(k==='_'||!Object.hasOwn(sc,k))return`${p}.${k}:extra`;const e=valid(x,sc[k],r,`${p}.${k}`);if(e)return e}
+  return null;
+};
+
+// 2. PURE DOMAIN KERNEL (Zero DOM / Zero Storage / Zero Globals)
+const mkKernel=(C,D,sch)=>{
+  const{rts:RTS,eff:EFF,r:R,u:U,l:L,msg:M,bb:BB,uni:UNI,pats:PATS}=C;
+  const tlim=Object.entries(C.tlim).map(([k,v])=>[+k,v]).sort((a,b)=>a[0]-b[0]);
+  const mus=Object.entries(L.mus),musKeys=mus.map(([k])=>k);
+  const rank={easy:0,right:1,hard:2};
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tpl=(k,m)=>M[k].replace(/\{(\w+)\}/g,(_,x)=>m[x]??'');
+  const iso=(ms=Date.now())=>new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const sortHist=h=>h.sort((a,b)=>a.d.localeCompare(b.d));
+  const hasDone=s=>!!s.sess?.ex?.some(e=>e.s.some(x=>x.dn));
+
+  // 1-Line Clone-Vector Custom Exercise Lookup
+  const getEx=(s,id)=>{
+    if(D.ex[id])return D.ex[id];
+    const tId=s?.cEx?.[id],t=tId&&D.ex[tId];
+    return t?{...t,id,name:id,custom:1,tpl:tId}:null;
+  };
+  const allEx=s=>{
+    const out=[...D.exList];
+    for(const[nm,tId]of Object.entries(s?.cEx||{})){
+      const t=D.ex[tId];if(t&&!D.ex[nm])out.push({...t,id:nm,name:nm,custom:1,tpl:tId});
+    }
+    return out;
+  };
+  const baseKey=(s,id)=>getEx(s,id)?.tpl||id;
+  const isUni=(s,id)=>UNI.includes(baseKey(s,id));
+  const isBB=(s,id)=>BB.includes(baseKey(s,id));
+
+  // Smooth strictly monotonic RTS curve with continuous exponential tail (exact inverse in wE1)
+  const rtsPct=(ar,rpe)=>{
+    const x=(ar+(10-rpe)-1)*2;
+    if(x<=0)return RTS[0];
+    if(x<RTS.length-1){const i=Math.floor(x),f=x-i;return RTS[i]+(RTS[i+1]-RTS[i])*f}
+    const tail=RTS[RTS.length-1],ratio=tail/RTS[RTS.length-2];
+    return Math.max(15,tail*Math.pow(ratio,x-(RTS.length-1)));
+  };
+  const e1rm=(w,r,e='right',k=1)=>{
+    if(!w||!r)return 0;
+    const[rpe]=EFF[e]||EFF.right,ar=Math.max(1,1+(r-1)*k);
+    return w/(rtsPct(ar,rpe)/100);
+  };
+  const wE1=(m,r,e='right',k=1)=>{
+    if(!m)return 0;
+    const[rpe]=EFF[e]||EFF.right,ar=Math.max(1,1+(r-1)*k);
+    return m*(rtsPct(ar,rpe)/100);
+  };
+  const step=(s,ex)=>s.unit==='lb'?U.sLb:(s.small&&ex&&!ex.comp?U.sSm:U.sKg);
+  const disp=(s,kg,ex)=>{if(!kg||kg<=0)return 0;const st=step(s,ex),v=s.unit==='lb'?kg*U.lb:kg;return+(Math.round(v/st)*st).toFixed(2)};
+  const e1Num=(s,kg)=>{if(!kg||kg<=0)return 0;const v=s.unit==='lb'?kg*U.lb:kg;return+v.toFixed(1)};
+  const toKg=(s,d)=>{const n=+d;return!Number.isFinite(n)||n<=0?0:(s.unit==='lb'?n/U.lb:n)};
+  const rnd=(s,kg,ex)=>{if(!kg||kg<=0)return 0;const st=s.unit==='lb'?U.sLb/U.lb:step(s,ex);return Math.max(0,Math.round(kg/st)*st)};
+  const fmtW=(s,kg,ex)=>ex?.bw&&(!kg||kg<=0)?'BW':`${disp(s,kg,ex)} ${s.unit}`;
+
+  const fiberK=s=>{
+    const by={};let sum=0,n=0;
+    for(const h of s.hist)for(const e of h.ex)for(const x of e.s)if(x.w>0)(by[e.id]??=[]).push({t:Date.parse(h.d),w:x.w,r:x.r,e:x.e});
+    for(const arr of Object.values(by))for(let i=1;i<arr.length;i++){
+      const a=arr[i-1],b=arr[i];if(Math.abs(a.r-b.r)<3||Math.abs(a.t-b.t)>21*864e5)continue;
+      const hi=a.r>b.r?a:b,lo=a.r>b.r?b:a,rat=e1rm(lo.w,lo.r,lo.e,1)/e1rm(hi.w,hi.r,hi.e,1);
+      if(rat>.7&&rat<1.3){sum+=rat;n++}
+    }
+    return n?+Math.min(1.15,Math.max(.85,sum/n)).toFixed(2):1;
+  };
+
+  const banister=s=>{
+    if(!s.hist.length)return{f:0,a:0,r:0,tag:'Baseline',pts:[]};
+    const imps=s.hist.map(h=>({t:Date.parse(h.d),w:h.ex.reduce((a,e)=>a+e.s.reduce((b,x)=>b+(EFF[x.e]?.[3]||1),0),0)/10}));
+    const lastT=Math.max(Date.parse(iso()),...imps.map(x=>x.t)),pts=[];
+    for(let d=13;d>=0;d--){
+      const T=lastT-d*864e5;let f=0,a=0;
+      for(const x of imps){const dt=(T-x.t)/864e5;if(dt>=0){f+=x.w*Math.exp(-dt/42);a+=x.w*Math.exp(-dt/7)}}
+      pts.push({f,a,r:f-1.8*a});
+    }
+    const c=pts.at(-1);
+    return{...c,tag:c.r>.35&&c.f>1.1?'Peak':c.r<-.35?'Fatigued':'Building',pts};
+  };
+
+  const plates=(s,kg,ex)=>{
+    if(!isBB(s,ex.id))return[];
+    const lb=s.unit==='lb',bar=lb?45:20,tot=disp(s,kg,ex);
+    if(tot<=bar)return[];
+    let side=(tot-bar)/2;
+    const spec=lb?[[45,'#ef4444',16],[35,'#eab308',15],[25,'#22c55e',14],[10,'#e5e7eb',12],[5,'#3b82f6',10],[2.5,'#71717a',8]]
+                 :[[25,'#ef4444',16],[20,'#3b82f6',16],[15,'#eab308',14],[10,'#22c55e',13],[5,'#e5e7eb',11],[2.5,'#52525b',9],[1.25,'#a1a1aa',7]];
+    const out=[];
+    for(const[w,c,h]of spec)while(side>=w-1e-4&&out.length<8){out.push([w,c,h]);side-=w}
+    return out;
+  };
+
+  const okG=(s,e)=>e&&e.gear.includes(s.gear[0]);
+  const okJ=(s,e,exSore=[])=>e&&!e.jnt.some(j=>s.sore.includes(j)||exSore.includes(j));
+
+  // Polymorphic Resolver: exact id | custom clone | 2-char pattern | 1-char muscle + per-day swap
+  const res=(s,bid,used,day=s.day,exSore=[])=>{
+    const pool=allEx(s),free=e=>!used||!used.has(e.id);
+    const swId=s.swaps?.[`${day}:${bid}`]||s.swaps?.[bid];
+    if(swId){const sw=getEx(s,swId);if(sw&&okG(s,sw)&&okJ(s,sw,exSore)&&free(sw))return sw}
+    if(PATS.includes(bid)){
+      return pool.find(e=>e.pat===bid&&okG(s,e)&&okJ(s,e,exSore)&&free(e))
+        ||pool.find(e=>e.pat===bid&&okG(s,e)&&free(e))
+        ||(used?null:pool.find(e=>e.pat===bid&&okG(s,e))||D.exList[0]);
+    }
+    if(musKeys.includes(bid)){
+      return pool.find(e=>e.pri===bid&&okG(s,e)&&okJ(s,e,exSore)&&free(e))
+        ||pool.find(e=>e.pri===bid&&okG(s,e)&&free(e))
+        ||(used?null:pool.find(e=>e.pri===bid&&okG(s,e))||D.exList[0]);
+    }
+    const b=getEx(s,bid)||D.exList[0];
+    if(okG(s,b)&&okJ(s,b,exSore)&&free(b))return b;
+    return pool.find(e=>e.pat===b.pat&&okG(s,e)&&okJ(s,e,exSore)&&free(e))
+      ||pool.find(e=>e.pat===b.pat&&okG(s,e)&&free(e))
+      ||pool.find(e=>e.pri===b.pri&&okG(s,e)&&okJ(s,e,exSore)&&free(e))
+      ||pool.find(e=>e.pri===b.pri&&okG(s,e)&&free(e))
+      ||(used?null:pool.find(e=>e.pat===b.pat&&okG(s,e)&&okJ(s,e,exSore))||pool.find(e=>e.pat===b.pat&&okG(s,e))||b);
+  };
+  const alts=(s,ex,used)=>allEx(s).filter(e=>e.pat===ex.pat&&e.id!==ex.id&&okG(s,e)&&(!used||!used.has(e.id))).sort((a,b)=>okJ(s,b)-okJ(s,a)).slice(0,R.altN);
+  const lim=t=>(tlim.find(([m])=>t<=m)||tlim.at(-1))[1];
+
+  // Parametric 1-Line Wave Periodization (unlocks dormant fiberK via rep variation)
+  const waveInfo=s=>{
+    const w=(s.wave||'').trim(),idx=s.hist.length;
+    if(!w)return{tag:'Steady',compR:0,isoR:0,setMod:0,allSets:0,loadMod:1,deload:0};
+    if(w==='DUP'){
+      const[cr,ar,lbl]=[[5,8,'DUP Heavy'],[10,12,'DUP Growth'],[15,15,'DUP Metab']][idx%3];
+      return{tag:lbl,compR:cr,isoR:ar,setMod:0,allSets:0,loadMod:1,deload:0};
+    }
+    if(w==='RAMP'){
+      const wk=Math.floor(idx/Math.max(1,s.days))%4;
+      return[
+        {tag:'RAMP W1',compR:0,isoR:0,setMod:0,allSets:0,loadMod:1,deload:0},
+        {tag:'RAMP W2 +1',compR:0,isoR:0,setMod:1,allSets:0,loadMod:1,deload:0},
+        {tag:'RAMP W3 MRV',compR:0,isoR:0,setMod:1,allSets:1,loadMod:1,deload:0},
+        {tag:'RAMP W4 DL',compR:0,isoR:0,setMod:0,allSets:0,loadMod:.9,deload:1}
+      ][wk];
+    }
+    if(w.toUpperCase().startsWith('WAVE:')){
+      const seq=w.slice(5).split(/[>,\/\-]+/).map(Number).filter(n=>n>=1&&n<=30);
+      if(seq.length){
+        const ph=Math.floor(idx/Math.max(1,s.days))%seq.length,r=seq[ph];
+        return{tag:`WAVE ${r}r (${ph+1}/${seq.length})`,compR:r,isoR:Math.min(20,r+2),setMod:0,allSets:0,loadMod:1,deload:0};
+      }
+    }
+    return{tag:'Steady',compR:0,isoR:0,setMod:0,allSets:0,loadMod:1,deload:0};
+  };
+
+  // Kinetic Genome Micro-DSL Parser: Day:slot,slot~antagonist;Day2:...
+  const parsePlan=str=>{
+    if(!str||!str.trim())return null;
+    const days=[];
+    str.split(';').map(x=>x.trim()).filter(Boolean).forEach((seg,di)=>{
+      const ci=seg.indexOf(':');
+      const name=ci>0?seg.slice(0,ci).trim():`Day ${di+1}`;
+      const body=ci>0?seg.slice(ci+1).trim():seg;
+      const slots=[];let supC=0;
+      body.split(',').map(x=>x.trim()).filter(Boolean).forEach(grp=>{
+        const parts=grp.split('~').map(x=>x.trim()).filter(Boolean);
+        const sup=parts.length>1?++supC:0;
+        parts.forEach(tok=>{
+          let raw=tok,efOv='',sOv=0,rOv=0,rMax=0;
+          const em=raw.match(/@([erh012])$/i);
+          if(em){efOv=({e:'easy',r:'right',h:'hard',0:'easy',1:'right',2:'hard'})[em[1].toLowerCase()]||'';raw=raw.slice(0,em.index).trim()}
+          const sm=raw.match(/(\d+)x(\d+)(?:-(\d+))?$/i);
+          if(sm){sOv=Math.min(R.maxEx,Math.max(1,+sm[1]));rOv=Math.min(50,Math.max(1,+sm[2]));rMax=sm[3]?Math.min(50,+sm[3]):0;raw=raw.slice(0,sm.index).trim()}
+          if(raw)slots.push({raw,sOv,rOv,rMax,efOv,sup});
+        });
+      });
+      if(slots.length)days.push({name,slots});
+    });
+    return days.length?days:null;
+  };
+
+  // Inverse-Radar "Sculpt-to-Plan" Greedy Residual-Vector Synthesizer (6 integers -> full split)
+  const synthSplit=(s,tgtArr)=>{
+    const rem=Object.fromEntries(musKeys.map((k,i)=>[k,tgtArr[i]??0]));
+    const g=D.goals[s.goal],pool=allEx(s).filter(e=>okG(s,e)&&okJ(s,e));
+    const days=Array.from({length:s.days},(_,i)=>({name:`Sculpt ${String.fromCharCode(65+i)}`,slots:[],mc:{},pats:new Set(),pris:new Set()}));
+    const maxR=lim(s.time);
+    for(let round=0;round<maxR;round++){
+      for(let di=0;di<days.length;di++){
+        const d=days[di],prev=di>0?days[di-1]:null;
+        let best=null,bestSc=0.1;
+        for(const e of pool){
+          if(d.slots.some(sl=>sl.raw===e.id))continue;
+          const sets=e.comp?g.cs:g.as;
+          if((d.mc[e.pri]||0)+sets>R.cap)continue;
+          const pNeed=rem[e.pri]||0,sNeed=e.sec.reduce((a,m)=>a+Math.max(0,rem[m]||0)*R.sec,0);
+          if(pNeed<=0&&sNeed<0.5)continue;
+          let sc=Math.min(Math.max(0,pNeed),sets)*1.45+Math.min(sNeed,sets)*0.85;
+          if(pNeed<=0)sc-=1.2;
+          if(d.pats.has(e.pat))sc-=1.8;
+          if(prev&&s.days>=3&&prev.pris.has(e.pri))sc-=0.6;
+          if(e.comp&&round<2)sc+=0.35;
+          if(sc>bestSc){bestSc=sc;best=e}
+        }
+        if(!best)continue;
+        const sets=best.comp?g.cs:g.as;
+        d.slots.push({raw:best.id,sOv:0,rOv:0,rMax:0,efOv:'',sup:0});
+        d.mc[best.pri]=(d.mc[best.pri]||0)+sets;
+        d.pats.add(best.pat);d.pris.add(best.pri);
+        rem[best.pri]-=sets;best.sec.forEach(m=>{if(m in rem)rem[m]-=sets*R.sec});
+      }
+    }
+    const nonEmpty=days.filter(d=>d.slots.length);
+    return nonEmpty.length?nonEmpty:days.map((d,i)=>({name:d.name,slots:(D.splits[s.days][i]||D.splits[3][0]).slots.slice(0,maxR).map(raw=>({raw,sOv:0,rOv:0,rMax:0,efOv:'',sup:0}))}));
+  };
+
+  const getSplits=s=>{
+    const parsed=parsePlan(s.plan);
+    if(parsed)return{mode:'genome',days:parsed};
+    if(s.tgt?.length===6)return{mode:'sculpt',days:synthSplit(s,s.tgt)};
+    const base=(D.splits[s.days]||D.splits[C.def.days]).map(sp=>({
+      name:sp.name,slots:sp.slots.map(raw=>({raw,sOv:0,rOv:0,rMax:0,efOv:'',sup:0}))
+    }));
+    return{mode:'std',days:base};
+  };
+
+  const exportGenome=s=>{
+    const{days}=getSplits(s),g=D.goals[s.goal];
+    return days.map((d,di)=>{
+      const used=new Set(),toks=[];
+      const src=s.plan?d.slots:d.slots.slice(0,lim(s.time));
+      src.forEach(sl=>{
+        const ex=res(s,sl.raw,used,di);if(!ex)return;
+        used.add(ex.id);
+        const n=sl.sOv||(ex.comp?g.cs:g.as),r=sl.rOv||(ex.comp?g.cr:g.ar);
+        toks.push(`${ex.id}${n}x${r}${sl.rMax?`-${sl.rMax}`:''}${sl.efOv?`@${sl.efOv[0]}`:''}`);
+      });
+      return`${d.name}:${toks.join(',')}`;
+    }).join(';');
+  };
+
+  const ser=(s,id,k=fiberK(s))=>{
+    const pts=[];
+    for(const h of s.hist){
+      const sets=h.ex.filter(x=>x.id===id).flatMap(x=>x.s);
+      if(!sets.length)continue;
+      let b=sets[0],be=e1rm(b.w,b.r,b.e,k);
+      for(const x of sets){const v=e1rm(x.w,x.r,x.e,k);if(v>be){be=v;b=x}}
+      if(be>0)pts.push({d:h.d,s:b,e1:be});
+    }
+    return pts;
+  };
+  const last=(s,id,k)=>ser(s,id,k).at(-1)||null;
+  const bestE1=(s,id,k)=>Math.max(0,...ser(s,id,k).map(p=>p.e1));
+
+  // Telemetry-Driven Evolutionary Detectors
+  const hadFatPrune=(s,id,k)=>{
+    const hits=[];
+    for(let i=s.hist.length-1;i>=0&&hits.length<2;i--){
+      const sets=s.hist[i].ex.filter(x=>x.id===id).flatMap(x=>x.s);
+      if(sets.length<2)continue;
+      let ePeak=0,pRank=-1,dropped=0;
+      for(const x of sets){
+        if(x.w<=0)continue;
+        const v=e1rm(x.w,x.r,x.e,k);
+        if(v>ePeak){ePeak=v;pRank=rank[x.e]}
+        else if(ePeak>0&&rank[x.e]>=pRank&&(1-v/ePeak)>=R.fatDrop)dropped=1;
+      }
+      hits.push(dropped);
+    }
+    return hits.length===2&&hits[0]&&hits[1];
+  };
+  const isStagnant=(s,id,k)=>{
+    const pts=ser(s,id,k).filter(p=>p.s.e==='right'||p.s.e==='hard');
+    if(pts.length<3)return 0;
+    const a=pts.at(-3).e1,b=pts.at(-2).e1,c=pts.at(-1).e1;
+    return a>0&&(c-a)/a<0.005&&c<=Math.max(a,b)*1.005?1:0;
+  };
+
+  const deload=s=>{
+    const rc=s.hist.slice(-R.dlWin);
+    if(rc.length>=R.dlBeat&&rc.filter(x=>x.en==='beat').length>=R.dlBeat)return M.dlBeat;
+    const k=fiberK(s);
+    for(const id of R.dlLifts){
+      const p=ser(s,id,k);
+      if(p.length>=R.dlPts){
+        const pv=Math.max(p.at(-3).e1,p.at(-2).e1),cu=p.at(-1).e1;
+        if(pv>0&&(cu-pv)/pv<=R.dlDip)return tpl('dlDip',{name:getEx(s,id)?.name||'Main lift'});
+      }
+    }
+    return'';
+  };
+  const wkDays=(s,now=Date.now())=>{const cut=iso(now-7*864e5);return new Set(s.hist.filter(h=>h.d>=cut).map(h=>h.d)).size};
+  const wkSets=s=>{
+    const c=Object.fromEntries(mus.map(([k])=>[k,0])),g=D.goals[s.goal],{mode,days}=getSplits(s);
+    days.forEach((sp,di)=>{
+      const mc={},used=new Set();
+      (mode==='genome'?sp.slots:sp.slots.slice(0,lim(s.time))).forEach(sl=>{
+        const ex=res(s,sl.raw,used,di);if(!ex)return;
+        used.add(ex.id);
+        let n=sl.sOv||(ex.comp?g.cs:g.as);
+        if(s.goal==='strength'&&!sl.sOv&&ex.comp&&n>R.strCap)n=R.strCap;
+        const cu=mc[ex.pri]||0;
+        if(cu+n>R.cap)n=Math.max(1,Math.floor(R.cap-cu));
+        mc[ex.pri]=cu+n;ex.sec.forEach(m=>mc[m]=(mc[m]||0)+n*R.sec);
+        c[ex.pri]+=n;ex.sec.forEach(m=>{if(m in c)c[m]+=n*R.sec});
+      });
+    });
+    return c;
+  };
+  const note=(s,ex,e)=>tpl(e==='easy'?(ex.bw?'c_easy_bw':'c_easy'):e==='hard'?'c_hard':'c_right',{step:step(s,ex),unit:s.unit,rest:R.restAdd});
+
+  // Superset-Aware Next Up Resolver
+  const nextUp=(s,fromEi=-1,fromSi=-1)=>{
+    const exs=s.sess?.ex||[];
+    if(fromEi>=0&&exs[fromEi]?.sup){
+      const sup=exs[fromEi].sup;
+      for(let i=0;i<exs.length;i++){
+        if(i===fromEi||exs[i].sup!==sup)continue;
+        const idx=exs[i].s.findIndex(x=>!x.dn);
+        if(idx>=0&&idx<=fromSi){
+          const ex=getEx(s,exs[i].id),st=exs[i].s[idx];
+          return{txt:`~ ${ex.name} ${fmtW(s,st.w,ex)} × ${st.r}`,supHit:1};
+        }
+      }
+    }
+    for(const it of exs){
+      const st=it.s.find(x=>!x.dn);
+      if(st){const ex=getEx(s,it.id);return{txt:`${ex.name} ${fmtW(s,st.w,ex)} × ${st.r}`,supHit:0}}
+    }
+    return{txt:'Session complete',supHit:0};
+  };
+
+  const mkExEntry=(s,baseId,ex,n,g,k,opts={})=>{
+    const ls=last(s,ex.id,k),wv=waveInfo(s);
+    const tR=opts.rOv||(ex.comp?(wv.compR||g.cr):(wv.isoR||g.ar));
+    const ef=opts.efOv||g.ef;
+    const rg=opts.rOv?(opts.rMax?`${opts.rOv}–${opts.rMax}`:`${opts.rOv}`):(wv.compR?`${tR}`:(ex.comp?g.crg:g.arg));
+    const loadM=(s.energy==='beat'?R.beatM:1)*(wv.loadMod||1);
+    let w=ex.bw?0:ex.kg,r=tR;
+    if(ls&&!ex.bw&&ls.s.w>0){
+      const b=wE1(ls.e1,tR,ef,k);
+      w=rnd(s,(ls.s.e==='easy'&&tR===ls.s.r?Math.max(ls.s.w+toKg(s,step(s,ex)),b):b)*loadM,ex);
+    }else if(ls&&ex.bw)r=Math.max(5,ls.s.r+(ls.s.e==='easy'?1:0));
+    else if(loadM<1&&!ex.bw)w=rnd(s,w*loadM,ex);
+    return{baseId,id:ex.id,rg,rest:ex.comp?g.rc:g.ra,last:ls?`${fmtW(s,ls.s.w,ex)} × ${ls.s.r}`:'',open:0,
+      sup:opts.sup||0,evo:opts.evo||'',stag:opts.stag?1:0,
+      s:Array.from({length:n},()=>({w,r,dn:0,e:ef,n:''}))};
+  };
+
+  const build=(s,di=s.day)=>{
+    const{mode,days}=getSplits(s),day=((di%days.length)+days.length)%days.length;
+    const{name,slots}=days[day],g=D.goals[s.goal],mc={},tr=[],k=fiberK(s),used=new Set(),exs=[];
+    const wv=waveInfo(s),ban=banister(s),cnsOff=ban.r<-.35||s.energy==='beat';
+    const exSore=cnsOff&&!s.sore.includes('lb')?['lb']:[];
+    let freed=0;
+    const src=mode==='genome'?slots:slots.slice(0,lim(s.time));
+    for(const sl of src){
+      const baseEx=res(s,sl.raw,used,day,[]);
+      const ex=exSore.length?res(s,sl.raw,used,day,exSore):baseEx;
+      if(!ex)continue;
+      used.add(ex.id);
+      let evo='';
+      if(exSore.length&&baseEx&&ex.id!==baseEx.id)evo='🧬 CNS offload (axial → supported)';
+      let n=sl.sOv||(ex.comp?g.cs:g.as);
+      if(wv.deload)n=Math.max(1,Math.ceil(n*.5));
+      else if(wv.setMod&&(wv.allSets||exs.length<2))n=Math.min(R.maxEx,n+wv.setMod);
+      if(s.energy==='beat'&&!wv.deload)n=Math.max(1,n-1);
+      if(s.energy==='fresh'&&ex.comp&&exs.length===0&&!wv.deload)n=Math.min(R.maxEx,n+1);
+      if(s.goal==='strength'&&!sl.sOv&&ex.comp&&n>R.strCap)n=R.strCap;
+      if(hadFatPrune(s,ex.id,k)&&n>1){n--;freed++;evo=evo?`${evo} · −1 set fatigue-pruned`:'🧬 −1 set (2× fatigue drop)'}
+      else if(freed>0&&n<R.maxEx&&(mc[ex.pri]||0)+n+1<=R.cap){n++;freed--;evo=evo?`${evo} · +1 reallocated`:'🧬 +1 set reallocated'}
+      const cu=mc[ex.pri]||0;
+      if(cu+n>R.cap){const al=Math.max(1,Math.floor(R.cap-cu));if(al<n){n=al;tr.push(ex.pri)}}
+      mc[ex.pri]=cu+n;ex.sec.forEach(m=>mc[m]=(mc[m]||0)+n*R.sec);
+      const stag=isStagnant(s,ex.id,k);
+      exs.push(mkExEntry(s,sl.raw,ex,n,g,k,{rOv:sl.rOv,rMax:sl.rMax,efOv:sl.efOv,sup:sl.sup,evo,stag}));
+    }
+    return{day,sess:{name,trim:tr.length?M.trim:'',ex:exs}};
+  };
+
+  const demoState=(rev=1)=>{
+    const s=structuredClone(C.def);
+    s.demo=1;s.rev=rev;s.selLift=C.demo.selLift;
+    const maxMs=Math.max(...D.demo.map(r=>Date.parse(r.d))),now=Date.now();
+    s.hist=D.demo.map((r,i)=>{
+      const diff=Math.round((Date.parse(r.d)-maxMs)/864e5);
+      return{id:'dm'+i,d:iso(now+(diff-1)*864e5),n:r.n,en:r.en,ex:r.ex.map(t=>{const[id,w,rp,n]=t.split(':');return{id,s:Array.from({length:+n},()=>({w:+w,r:+rp,e:'right'}))}})};
+    });
+    return Object.assign(s,build(s,C.demo.day));
+  };
+
+  const toCsv=s=>{
+    const rs=[['Date','Workout','Energy','Exercise','WeightKg','Reps','Effort']];
+    s.hist.forEach(h=>h.ex.forEach(e=>e.s.forEach(x=>rs.push([h.d,h.n,h.en,getEx(s,e.id)?.name||e.id,x.w,x.r,x.e]))));
+    return rs.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  };
+
+  const slim=s=>Object.fromEntries(Object.entries(s).filter(([k,v])=>k==='v'||(k!=='sess'&&JSON.stringify(v)!==JSON.stringify(C.def[k]))));
+  const slimPlan=s=>{
+    const o={days:s.days};
+    if(s.plan)o.plan=s.plan;
+    if(s.tgt?.length===6)o.tgt=s.tgt;
+    if(s.wave)o.wave=s.wave;
+    if(Object.keys(s.cEx||{}).length)o.cEx=s.cEx;
+    return o;
+  };
+  const normSess=c=>{
+    if(c.sess?.ex)c.sess.ex=c.sess.ex.map(x=>({sup:0,evo:'',stag:0,...x}));
+    return c;
+  };
+
+  const imp=(raw,cur)=>{
+    try{
+      const d=typeof raw==='string'?JSON.parse(raw):raw;let c;
+      if(Array.isArray(d?.hist)||d?.v===C.ver)c=normSess({...structuredClone(C.def),...d,v:C.ver});
+      else if(Array.isArray(d?.history))c=normSess({...structuredClone(cur),v:C.ver,hist:d.history.map(h=>({id:String(h.id),d:String(h.date),n:String(h.dayName),en:h.energy,ex:h.exercises.map(x=>({id:x.id,s:x.sets.map(y=>({w:+y.weightKg,r:Math.round(+y.reps),e:y.effort}))}))}))});
+      else return{err:'Unrecognized backup.'};
+      const e=valid(c,sch);if(e)return{err:`Schema rejected (${e})`};
+      sortHist(c.hist);c.rev=Math.max(cur.rev||0,c.rev||0)+1;
+      return{s:Object.assign(c,c.sess?{}:build(c,c.day))};
+    }catch{return{err:'Could not parse backup.'}}
+  };
+
+  const impPlan=(raw,cur)=>{
+    try{
+      let p;
+      try{p=typeof raw==='string'?JSON.parse(raw):raw}catch{p={plan:String(raw)}}
+      const c=structuredClone(cur);
+      if(typeof p.plan==='string')c.plan=p.plan.trim();
+      if(Array.isArray(p.tgt)&&(p.tgt.length===0||p.tgt.length===6))c.tgt=p.tgt.map(n=>Math.min(20,Math.max(0,Math.round(+n||0))));
+      if(typeof p.wave==='string')c.wave=p.wave.trim();
+      if(p.cEx&&typeof p.cEx==='object'&&!Array.isArray(p.cEx)){
+        c.cEx={...c.cEx};
+        for(const[k,v]of Object.entries(p.cEx))if(D.ex[v])c.cEx[k.replace(/[;,~:@]/g,'').trim()]=v;
+      }
+      if(C.cyc.days.includes(+p.days))c.days=+p.days;
+      const e=valid(c,sch);if(e)return{err:`Plan rejected (${e})`};
+      c.rev=(cur.rev||0)+1;
+      return{s:Object.assign(c,build(c,0))};
+    }catch{return{err:'Invalid plan link.'}}
+  };
+
+  const ACT={
+    view:(s,a)=>(s.view=a.v,[s,[['vt'],['top',0]]]),
+    theme:s=>(s.theme=s.theme==='dark'?'light':'dark',[s]),
+    unit:s=>(s.unit=s.unit==='kg'?'lb':'kg',[s]),
+    small:s=>(s.small^=1,[s]),
+    voice:s=>(s.voice^=1,[s,[['toast',`Voice spotter ${s.voice?'ON':'OFF'}.`]]]),
+    clearDone:s=>(s.doneMsg='',[s]),
+    cyc:(s,a,pv)=>{
+      if(a.k==='day')Object.assign(s,build(s,s.day+1));
+      else{const q=C.cyc[a.k];s[a.k]=q[(q.indexOf(s[a.k])+1)%q.length];if(a.k==='gear')s.swaps={};Object.assign(s,build(s,s.day))}
+      const fx=[['vt']];
+      if(hasDone(pv))fx.push(['toast','Session rebuilt — tap Undo to restore sets.',pv]);
+      return[s,fx];
+    },
+    rppgRes:(s,a,pv)=>{
+      const base=s.hBase||45,rm=Math.round(Math.min(300,Math.max(5,a.rmssd)));
+      const en=rm<base*.8?'beat':rm>base*1.15?'fresh':'good';
+      const cl=Math.min(base*1.5,Math.max(base*.5,rm));
+      s.hBase=Math.round(base*.85+cl*.15);s.energy=en;Object.assign(s,build(s,s.day));
+      return[s,[['vt'],['toast',`rPPG ${a.bpm} bpm · RMSSD ${rm}ms → ${L.en[en]}`,hasDone(pv)?pv:null]]];
+    },
+    days:(s,a,pv)=>{
+      s.days=+a.v;Object.assign(s,build(s,0));
+      return[s,hasDone(pv)?[['toast','Split updated — tap Undo to restore sets.',pv]]:[]];
+    },
+    joint:(s,a,pv)=>{
+      s.sore=s.sore.includes(a.v)?s.sore.filter(x=>x!==a.v):[...s.sore,a.v];
+      Object.assign(s,build(s,s.day));
+      return[s,hasDone(pv)?[['toast','Joint shield updated — tap Undo to restore sets.',pv]]:[]];
+    },
+    setTgt:(s,a,pv)=>{
+      const cnt=wkSets(pv),cur=s.tgt?.length===6?[...s.tgt]:musKeys.map(k=>Math.round(cnt[k]||0));
+      cur[a.idx]=Math.min(R.rMax,Math.max(0,Math.round(a.val)));
+      s.tgt=cur;s.plan='';Object.assign(s,build(s,0));
+      return[s,[['toast',`Sculpted ${L.mus[musKeys[a.idx]]} → ${cur[a.idx]} sets/wk.`,hasDone(pv)?pv:null]]];
+    },
+    clearTgt:(s,_,pv)=>{s.tgt=[];Object.assign(s,build(s,0));return[s,[['vt'],['toast','Returned to standard split.',pv]]]},
+    setPlan:(s,a,pv)=>{
+      const p=String(a.v||'').trim();
+      if(p&&!parsePlan(p))return[pv,[['toast','Invalid genome syntax (use Day:ps4x5,sh3x15~ar3x12).']]];
+      s.plan=p;if(p)s.tgt=[];Object.assign(s,build(s,0));
+      return[s,[['vt'],['toast',p?'Kinetic Genome plan applied.':'Cleared custom genome.',pv]]];
+    },
+    freezeGenome:(s,_,pv)=>{
+      s.plan=exportGenome(s);s.tgt=[];Object.assign(s,build(s,0));
+      return[s,[['toast','Frozen into editable Kinetic Genome.',pv]]];
+    },
+    setWave:(s,a,pv)=>{
+      s.wave=String(a.v||'').trim();Object.assign(s,build(s,s.day));
+      return[s,[['vt'],['toast',`Wave → ${waveInfo(s).tag}`,hasDone(pv)?pv:null]]];
+    },
+    addCEx:(s,a,pv)=>{
+      const nm=String(a.name||'').replace(/[;,~:@]/g,'').trim(),t=a.tpl;
+      if(!nm||!D.ex[t])return[pv,[['toast','Enter a lift name and pick a template.']]];
+      s.cEx[nm]=t;
+      return[s,[['toast',`Cloned "${nm}" from ${D.ex[t].name}.`,pv]]];
+    },
+    delCEx:(s,a,pv)=>{
+      delete s.cEx[a.v];Object.assign(s,build(s,s.day));
+      return[s,[['toast',`Removed "${a.v}".`,pv]]];
+    },
+    loadDay:(s,a,pv)=>{
+      Object.assign(s,build(s,+a.v));s.doneMsg='';s.view='lift';
+      const fx=[['vt'],['top',0]];
+      if(hasDone(pv))fx.push(['toast','Loaded day — tap Undo to restore prior sets.',pv]);
+      return[s,fx];
+    },
+    lift:(s,a)=>(s.selLift=a.v,[s]),
+    openSwap:(s,a)=>(s.sess.ex[a.ei].open^=1,[s]),
+    swap:(s,a,pv)=>{
+      const it=s.sess.ex[a.ei],nx=getEx(s,a.v),g=D.goals[s.goal],k=fiberK(s);
+      if(!nx)return[pv];
+      s.swaps[`${s.day}:${it.baseId}`]=a.v;
+      s.sess.ex[a.ei]=mkExEntry(s,it.baseId,nx,it.s.length,g,k,{sup:it.sup});
+      return[s,[['vt'],['toast',`Swapped (Day ${s.day+1}) → ${nx.name}`,pv]]];
+    },
+    evolve:(s,a,pv)=>{
+      const it=s.sess.ex[a.ei],ex=getEx(s,it.id),g=D.goals[s.goal],k=fiberK(s);
+      const used=new Set(s.sess.ex.map(x=>x.id)),al=alts(s,ex,used);
+      if(al.length){
+        const nx=al[0];s.swaps[`${s.day}:${it.baseId}`]=nx.id;
+        s.sess.ex[a.ei]=mkExEntry(s,it.baseId,nx,it.s.length,g,k,{sup:it.sup,evo:`🧬 Evolved from stagnant ${ex.name}`});
+        return[s,[['vt'],['toast',`🧬 Evolved → ${nx.name}`,pv]]];
+      }
+      const curR=it.s[0]?.r||10,nxR=curR<=8?curR+4:Math.max(5,curR-4);
+      it.rg=`${nxR}`;it.stag=0;it.evo=`🧬 Rep-wave evolved (${curR}→${nxR}r)`;
+      const ls=last(s,ex.id,k);
+      it.s.forEach(st=>{if(!st.dn){st.r=nxR;if(ls&&!ex.bw)st.w=rnd(s,wE1(ls.e1,nxR,st.e,k),ex)}});
+      return[s,[['vt'],['toast',`🧬 Rep wave shifted to ${nxR} reps.`,pv]]];
+    },
+    done:(s,a,pv)=>{
+      const it=s.sess.ex[a.ei],st=it.s[a.si],ex=getEx(s,it.id);
+      if(st.dn){st.dn=0;st.n='';return[s,[['toast','Set unchecked.',pv]]]}
+      st.dn=1;st.e=st.e||D.goals[s.goal].ef;st.n=note(s,ex,st.e);
+      const hasRem=s.sess.ex.some(e=>e.s.some(x=>!x.dn));
+      if(!hasRem)return[s,[['vbtReset'],['stopRest'],['toast','All sets done — tap Finish & Log Session.']]];
+      const nx=nextUp(s,a.ei,a.si),rSec=nx.supHit?Math.min(R.supRest,Math.round(it.rest*.45)):it.rest;
+      return[s,[['vbtReset'],['rest',rSec,nx.txt]]];
+    },
+    eff:(s,a,pv)=>{
+      const it=s.sess.ex[a.ei],st=it.s[a.si],ex=getEx(s,it.id),dkg=toKg(s,step(s,ex));
+      const prevE=pv.sess.ex[a.ei].s[a.si].e;
+      st.e=a.v;st.n=note(s,ex,a.v);
+      for(let i=a.si+1;i<it.s.length;i++){
+        const nx=it.s[i];if(nx.dn)continue;
+        if(a.v==='easy')ex.bw?nx.r=st.r+1:nx.w=rnd(s,st.w+dkg,ex);
+        else if(a.v==='hard'||(a.v==='right'&&prevE==='easy')){nx.w=st.w;nx.r=Math.max(1,st.r)}
+      }
+      return[s,a.v==='hard'&&prevE!=='hard'?[['restAdd',R.restAdd,`${a.ei}:${a.si}`]]:[]];
+    },
+    addSet:(s,a,pv)=>{
+      const it=s.sess.ex[a.ei],ex=getEx(s,it.id);
+      if(it.s.length>=R.maxEx)return[pv,[['toast',`Capped at ${R.maxEx} sets — extra sets mostly add fatigue.`]]];
+      const l=it.s.at(-1)||{w:ex.kg,r:10,e:D.goals[s.goal].ef};
+      it.s.push({w:l.w,r:l.r,dn:0,e:l.e,n:''});
+      return[s];
+    },
+    dial:(s,a)=>{
+      const st=s.sess.ex[a.ei]?.s[a.si],n=+a.v;
+      if(!st||!Number.isFinite(n))return[s];
+      if(a.kind==='w')st.w=Math.min(1000,Math.max(0,toKg(s,n)));
+      else st.r=Math.min(200,Math.max(1,Math.round(n)));
+      return[s,a.defer?[['deferDraw']]:[]];
+    },
+    bw:(s,a)=>{
+      const n=+a.v;
+      if(!Number.isFinite(n))return[s];
+      s.bw=Math.min(R.bwMax,Math.max(R.bwMin,toKg(s,n)||C.def.bw));
+      return[s];
+    },
+    finish:(s,_,pv)=>{
+      const dn=s.sess.ex.map(x=>({id:x.id,s:x.s.filter(y=>y.dn).map(({w,r,e})=>({w,r,e}))})).filter(x=>x.s.length);
+      if(!dn.length)return[pv,[['toast','Check off at least one set first.']]];
+      const k=fiberK(s);let hl='Session logged.';
+      for(const e of dn){
+        const pr=last(s,e.id,k),cu=Math.max(...e.s.map(y=>e1rm(y.w,y.r,y.e,k)));
+        if(pr&&cu>pr.e1+.5){hl=`${getEx(s,e.id)?.name} e1RM +${e1Num(s,cu-pr.e1)} ${s.unit}`;break}
+      }
+      s.hist.push({id:'l'+Date.now(),d:iso(),n:s.sess.name,en:s.energy,ex:dn});
+      sortHist(s.hist);
+      s.demo=0;const dw=wkDays(s);
+      s.doneMsg=`Saved! ${hl} · ${dw} lifting ${dw===1?'day':'days'} this week.`;
+      Object.assign(s,build(s,s.day+1));
+      return[s,[['stopRest'],['vt'],['top',1]]];
+    },
+    delHist:(s,a,pv)=>(s.hist=s.hist.filter(h=>h.id!==a.v),[s,[['toast','Workout deleted.',pv]]]),
+    seed:(_,__,pv)=>[demoState((pv.rev||0)+1),[['stopRest'],['vt'],['toast','4-week demo loaded.']]],
+    fresh:s=>(Object.assign(s,{demo:0,hist:[],swaps:{},plan:'',tgt:[],wave:'',cEx:{},doneMsg:'',selLift:null}),Object.assign(s,build(s,0)),[s,[['stopRest'],['vt'],['toast','Fresh Day 1 ready.']]]),
+    expJson:(_,__,pv)=>[pv,[['dl',JSON.stringify(pv),`apex-${iso()}.json`,'application/json'],['toast','Compact JSON exported.']]],
+    expCsv:(_,__,pv)=>[pv,[['dl',toCsv(pv),`apex-${iso()}.csv`,'text/csv'],['toast','CSV exported.']]],
+    expQuine:(_,__,pv)=>[pv,[['quine',pv]]],
+    copyUrl:(_,__,pv)=>[pv,[['syncUrl',slim(pv)]]],
+    copyPlanUrl:(_,__,pv)=>[pv,[['syncPlan',slimPlan(pv)]]],
+    impJson:(_,a,pv)=>{const r=imp(a.raw,pv);return r.err?[pv,[['toast',r.err]]]:[r.s,[['vt'],['toast',a.msg||'Backup verified & imported.']]]},
+    impPlan:(_,a,pv)=>{const r=impPlan(a.raw,pv);return r.err?[pv,[['toast',r.err]]]:[r.s,[['vt'],['toast','Custom plan overlaid — your vault & e1RMs preserved.',pv]]]},
+    tempo:(_,a,pv)=>{const it=pv.sess?.ex[a.ei],st=it?.s.find(x=>!x.dn)||it?.s[0];return[pv,[['tempo',a.v,it?.id,st?.r||10]]]},
+    sKnock:(_,__,pv)=>[pv,[['sKnock']]],
+    sVbt:(_,__,pv)=>[pv,[['sVbt']]],
+    sHr:(_,__,pv)=>[pv,[['sHr']]],
+    sRppg:(_,__,pv)=>[pv,[['sRppg']]],
+    sWhistle:(_,__,pv)=>[pv,[['sWhistle']]],
+    restore:(_,a,pv)=>{const r=structuredClone(a.s);r.rev=Math.max(pv.rev||0,r.rev||0)+1;return[r]},
+    restAdd:(_,__,pv)=>[pv,[['restAdd',R.restAdd]]],
+    restStop:(_,__,pv)=>[pv,[['stopRest']]]
+  };
+
+  const reduce=(pv,a)=>{
+    const f=ACT[a.t];if(!f)return[pv];
+    const[ns,fx=[]]=f(structuredClone(pv),a,pv);
+    if(ns!==pv&&a.t!=='restore')ns.rev=Math.max(pv.rev||0,ns.rev||0)+1;
+    return[ns,fx];
+  };
+  return{C,D,mus,musKeys,esc,tpl,iso,sortHist,getEx,allEx,e1rm,wE1,step,disp,e1Num,toKg,rnd,fmtW,isUni,isBB,res,alts,lim,waveInfo,getSplits,ser,bestE1,fiberK,banister,plates,deload,wkDays,wkSets,nextUp,build,demoState,normSess,reduce};
+};
+
+// 3. PURE VIEW TEMPLATES
+const mkView=K=>{
+  const{C,D,mus,esc,tpl}=K,{r:R,u:U,l:L,msg:M,eff:EFF}=C;
+
+  const radar=(cnt,tgt)=>{
+    const cx=120,cy=102,rad=62,[lo,hi]=R.band,mx=R.rMax;
+    const pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI/3,r=rad*Math.min(v,mx)/mx;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+    const pl=vs=>vs.map((v,i)=>pt(i,v).map(n=>n.toFixed(1)).join(',')).join(' ');
+    const vs=mus.map(([k])=>cnt[k]||0),hasT=tgt?.length===6;
+    return`<svg id="rSvg" viewBox="0 0 240 204" style="width:100%;max-width:260px;display:block;margin:0 auto;user-select:none">
+      <polygon points="${pl(mus.map(()=>hi))}" fill="var(--ac-bg)" stroke="var(--ln)" stroke-dasharray="2 3"/>
+      <polygon points="${pl(mus.map(()=>lo))}" fill="var(--s1)" stroke="var(--ln)"/>
+      ${mus.map((_,i)=>{const[x,y]=pt(i,mx);return`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ln)"/>`}).join('')}
+      ${hasT?`<polygon id="rTgt" points="${pl(tgt)}" fill="none" stroke="var(--am)" stroke-width="1.5" stroke-dasharray="3 2"/>`:''}
+      <polygon id="rPoly" points="${pl(vs)}" fill="color-mix(in oklch,var(--ac) 28%,transparent)" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/>
+      ${mus.map(([k,lb],i)=>{
+        const v=cnt[k]||0,hv=hasT?tgt[i]:v,[x,y]=pt(i,hv),[lx,ly]=pt(i,mx+4.2),col=v<lo?'var(--am)':v>hi?'var(--rs)':'var(--ac)';
+        return`<text x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="var(--tx)">${lb} <tspan id="rLbl-${i}" fill="${col}" font-weight="700">${v}</tspan></text>
+          <circle class="rh" data-ri="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="transparent"/>
+          <circle id="rDot-${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${hasT?'var(--am)':col}" stroke="var(--s1)" stroke-width="1.5" style="pointer-events:none"/>`;
+      }).join('')}
+    </svg>`;
+  };
+
+  const chart=(s,pts,ex)=>{
+    if(!pts.length)return'<div class="mu sm">Finish a workout to plot your strength curve.</div>';
+    const W=560,H=154,pL=12,pR=12,pT=18,pB=24;
+    const vs=pts.map(p=>K.e1Num(s,p.e1)),mn=Math.min(...vs)*.96,mx=Math.max(...vs)*1.04||mn+10;
+    const X=i=>pL+(pts.length===1?(W-pL-pR)/2:i/(pts.length-1)*(W-pL-pR));
+    const Y=v=>H-pB-((v-mn)/(mx-mn||1))*(H-pT-pB);
+    const d=vs.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    return`<div style="position:relative">
+      <div id="cTip" class="m hid" style="position:absolute;top:0;right:0;background:var(--s2);border:1px solid var(--ln2);border-radius:9px;padding:5px 9px;font-size:11px;pointer-events:none"></div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">
+        <path d="${d} L${X(vs.length-1).toFixed(1)},${H-pB} L${X(0).toFixed(1)},${H-pB} Z" fill="var(--ac-bg)"/>
+        <path d="${d}" fill="none" stroke="var(--ac)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        ${vs.map((v,i)=>{const p=pts[i],tip=`${p.d}|${K.fmtW(s,p.s.w,ex)}×${p.s.r}|${v} ${s.unit}`;return`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="5" fill="var(--s1)" stroke="var(--ac)" stroke-width="2.2" style="cursor:pointer" data-tip="${esc(tip)}"/>`}).join('')}
+        <text x="${pL}" y="${H-5}" font-size="10.5" font-family="var(--mono)" fill="var(--mu)">${esc(pts[0].d)}</text>
+        <text x="${W-pR}" y="${H-5}" font-size="10.5" font-family="var(--mono)" fill="var(--mu)" text-anchor="end">${esc(pts.at(-1).d)}</text>
+      </svg>
+    </div>`;
+  };
+
+  const spark=pts=>{
+    if(pts.length<2)return'';
+    const W=140,H=34,vs=pts.map(p=>p.r),mn=Math.min(-0.5,...vs),mx=Math.max(0.5,...vs);
+    const Y=v=>H-4-((v-mn)/(mx-mn||1))*(H-8),z=Y(0).toFixed(1);
+    const d=vs.map((v,i)=>`${i?'L':'M'}${(i/(vs.length-1)*W).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    return`<svg viewBox="0 0 ${W} ${H}" style="width:110px;height:28px;display:block"><line x1="0" y1="${z}" x2="${W}" y2="${z}" stroke="var(--ln2)" stroke-dasharray="2 2"/><path d="${d}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linecap="round"/></svg>`;
+  };
+
+  const lift=(s,lv)=>{
+    const ss=s.sess,g=D.goals[s.goal],dl=K.deload(s),mood=tpl('m_'+s.energy,{cue:g.cue}),fk=K.fiberK(s),wv=K.waveInfo(s);
+    const rank={easy:0,right:1,hard:2},sessUsed=new Set(ss.ex.map(x=>x.id)),{mode}=K.getSplits(s);
+    return`<div class="stk">
+      ${s.doneMsg?`<div class="ban ac"><div style="font-weight:700;margin-bottom:7px">${esc(s.doneMsg)}</div><div class="acts"><button class="chip on" data-act="view" data-v="pulse">Inspect Pulse</button><button class="chip" data-act="clearDone">Dismiss</button></div></div>`:''}
+      ${dl?`<div class="ban am"><b>Lighter week suggested:</b> ${esc(dl)}</div>`:''}
+      <div class="strip" title="Tap any token to cycle live">
+        <button class="tok" data-act="cyc" data-k="goal"><small>Goal</small>${g.l}</button>
+        <button class="tok" data-act="cyc" data-k="time"><small>Min</small><span class="m">${s.time}</span></button>
+        <button class="tok" data-act="cyc" data-k="gear"><small>Gear</small>${L.gear[s.gear]}</button>
+        <button class="tok" data-act="cyc" data-k="day"><small>Day</small>${esc(ss.name)}</button>
+        <button class="tok ${s.wave?'en-fresh':''}" data-act="cyc" data-k="wave"><small>Wave</small>${esc(wv.tag)}</button>
+        <button class="tok en-${s.energy}" data-act="cyc" data-k="energy"><small>Feel</small>${L.en[s.energy]}</button>
+      </div>
+      <div class="acts fw">
+        <button class="chip ${lv.knock?'on':''}" data-act="sKnock" title="Double-knock bench to log active set">🤜 Knock</button>
+        <button class="chip ${lv.vbt?'on':''}" data-act="sVbt" title="Phone/stack concentric velocity tracker">⚡ <span data-live="vbt">${esc(lv.vbtTxt||'VBT')}</span></button>
+        <button class="chip ${lv.hrOn?'on':''}" data-act="sHr" title="BLE Heart-Rate bio-autoregulated rest gate">♥ <span data-live="hr">${lv.hr?lv.hr+' bpm':(lv.hrOn?'HR…':'HR')}</span></button>
+        <button class="chip ${lv.rppg?'am':''}" data-act="sRppg" title="12s fingertip camera HRV readiness scan">◉ <span data-live="rppg">${lv.rppg?'Scan…':'rPPG'}</span></button>
+        <button class="chip ${lv.whistle?'on':''}" data-act="sWhistle" title="Whistle to log set or +30s rest">∿ Whistle</button>
+        ${mode!=='std'?`<span class="chip on" style="margin-left:auto" data-act="view" data-v="pulse">${mode==='genome'?'🧬 Genome':'⬡ Sculpted'}</span>`:''}
+      </div>
+      <div class="mu sm" style="padding:0 4px">${esc(mood)}</div>
+      ${ss.trim?`<div class="ban am sm">${esc(ss.trim)}</div>`:''}
+      ${ss.ex.map((it,ei)=>{
+        const ex=K.getEx(s,it.id)||D.exList[0],al=K.alts(s,ex,sessUsed),bE1=K.bestE1(s,ex.id,fk);
+        const wCur=(it.s.find(x=>!x.dn)||it.s[0])?.w||0,pls=K.plates(s,wCur,ex);
+        let ramp='';
+        if(ei===0&&ex.comp&&!ex.bw&&wCur>0){
+          const bar=K.isBB(s,ex.id)?(s.unit==='lb'?45:20):0,workD=K.disp(s,wCur,ex),steps=[];
+          for(const[p,r]of[[.5,5],[.72,3],[.88,1]]){
+            const dw=Math.max(bar,K.disp(s,wCur*p,ex));
+            if(dw>0&&dw<workD&&!steps.some(x=>x[0]===dw))steps.push([dw,r]);
+          }
+          ramp=steps.map(([dw,r])=>`${dw}×${r}`).join(' · ');
+        }
+        let fatStop=0;
+        if(it.s.some(x=>!x.dn)){
+          let ePeak=0,peakRank=-1;
+          for(const x of it.s){
+            if(!x.dn||x.w<=0)continue;
+            const v=K.e1rm(x.w,x.r,x.e,fk);
+            if(v>ePeak){ePeak=v;peakRank=rank[x.e]}
+            else if(ePeak>0&&rank[x.e]>=peakRank){
+              const drop=1-v/ePeak;
+              if(drop>=R.fatDrop)fatStop=Math.max(fatStop,Math.round(drop*100));
+            }
+          }
+        }
+        return`<section class="card ${it.sup?'sup':''}" style="view-transition-name:ex-${ei}">
+          <div class="ex-h">
+            <div>
+              <div class="ex-t">${it.sup?`<span class="badge">~S${it.sup}</span>`:''}${esc(ex.name)} <span class="m mu sm" style="font-weight:500">${esc(it.rg)}</span>${pls.length?`<span class="pl" title="Per side (${s.unit}): ${pls.map(p=>p[0]).join('+')}">${pls.map(p=>`<i style="height:${p[2]}px;background:${p[1]}"></i>`).join('')}</span>`:''}</div>
+              <div class="ex-c">${it.last?`<b class="m">${esc(it.last)}</b> · `:''}${esc(ex.cue)}</div>
+              ${ramp?`<span class="ramp">Ramp: ${ramp} ${s.unit}</span>`:''}
+              ${it.evo?`<div class="cue-ln" style="margin-top:6px">${esc(it.evo)}</div>`:''}
+            </div>
+            <div class="acts">
+              ${it.stag?`<button class="chip am" data-act="evolve" data-ei="${ei}" title="Flat e1RM over 3 sessions — mutate lift or rep wave">🧬 Evolve</button>`:''}
+              <button class="chip ${lv.tempoId===it.id?'on':''}" data-act="tempo" data-ei="${ei}" data-v="${esc(ex.name)}" title="${K.isUni(s,ex.id)?'Stereo L→R unilateral 3-1-1 stretch tempo':'3s eccentric · 1s AM stretch · 1s drive'}">♪ ${K.isUni(s,ex.id)?'L/R':'3-1-1'}</button>
+              ${al.length?`<button class="chip" data-act="openSwap" data-ei="${ei}" aria-label="Swap">⇄</button>`:''}
+            </div>
+          </div>
+          ${it.open?`<div class="swaps">${al.map(a=>`<button class="chip" data-act="swap" data-ei="${ei}" data-v="${esc(a.id)}">${esc(a.name)}</button>`).join('')}</div>`:''}
+          ${fatStop?`<div class="cue-ln am" style="margin-bottom:8px">⚡ −${fatStop}% intra-session fatigue stop — stimulus captured, skip remaining sets.</div>`:''}
+          ${it.s.map((st,si)=>{
+            const est=K.e1rm(st.w,st.r,st.e,fk),wt=ex.bw&&st.w===0?'BW':`${K.disp(s,st.w,ex)}<small>${s.unit}</small>`;
+            let pr='';
+            if(!st.dn&&bE1>0&&st.w>0){
+              const tgt=bE1*1.005,prW=K.rnd(s,K.wE1(tgt,st.r,st.e,fk),ex);
+              if(est>=tgt)pr='⚡ PR pace';
+              else if(K.e1rm(st.w,st.r+1,st.e,fk)>=tgt)pr='⚡ +1 rep = PR';
+              else if(prW>st.w&&prW-st.w<=K.toKg(s,K.step(s,ex)*2))pr=`⚡ ${K.disp(s,prW,ex)}${s.unit} = PR`;
+            }
+            return`<div class="srow ${st.dn?'dn':''}">
+              <div class="idx">${si+1}</div>
+              <div class="dial" data-scrub="w" data-ei="${ei}" data-si="${si}"><i data-step="-1">−</i><span class="val">${wt}</span><i data-step="1">+</i></div>
+              <div class="dial" data-scrub="r" data-ei="${ei}" data-si="${si}"><i data-step="-1">−</i><span class="val">${st.r}<small>rep</small></span><i data-step="1">+</i></div>
+              <button class="chk ${st.dn?'on':''}" data-act="done" data-ei="${ei}" data-si="${si}">${st.dn?'✓':'SET'}</button>
+              ${pr?`<div class="pr">${pr}</div>`:''}
+              ${st.dn?`<div class="eff">${Object.entries(EFF).map(([k,v])=>`<button class="chip ${st.e===k?(k==='hard'?'rs':'on'):''}" data-act="eff" data-ei="${ei}" data-si="${si}" data-v="${k}">${v[2]}</button>`).join('')}${est>0?`<span class="e1">e1RM ${K.e1Num(s,est)}${s.unit}</span>`:''}</div>${st.n?`<div class="cue-ln ${st.e==='hard'?'rs':''}">${esc(st.n)}</div>`:''}`:''}
+            </div>`;
+          }).join('')}
+          <div class="row" style="margin-top:6px"><button class="chip" data-act="addSet" data-ei="${ei}">+ Set</button><span class="m mu sm">${it.sup?`~ ${R.supRest}s superset · `:''}Rest ${it.rest}s</span></div>
+        </section>`;
+      }).join('')}
+      <button class="btn-go" data-act="finish">Finish &amp; Log Session</button>
+    </div>`;
+  };
+
+  const pulse=s=>{
+    const cnt=K.wkSets(s),dw=K.wkDays(s),dl=K.deload(s),prot=Math.round(((s.bw||C.def.bw)*R.prot)/5)*5;
+    const fk=K.fiberK(s),ban=K.banister(s),{mode,days:sp}=K.getSplits(s),lm=K.lim(s.time),okLon=dw>=R.lonD;
+    const lifts=[...new Set(s.hist.slice().reverse().flatMap(h=>h.ex.map(e=>e.id)))],sel=lifts.includes(s.selLift)?s.selLift:(lifts[0]||null);
+    let top=null;
+    lifts.forEach(id=>{const p=K.ser(s,id,fk);if(p.length>=2){const df=p.at(-1).e1-p[0].e1;if(!top||df>top.df)top={id,df,from:p[0].d}}});
+    const head=top&&top.df>.5?`${K.getEx(s,top.id)?.name||top.id} est. 1RM +${K.e1Num(s,top.df)} ${s.unit} since ${top.from}.`
+      :s.hist.length?`${s.hist.length} sessions logged — trend sharpens with a few more workouts.`:'Log your first session in LIFT to unlock trajectory.';
+    const cExEntries=Object.entries(s.cEx||{});
+
+    return`<div class="stk">
+      <div class="card">
+        <div class="row"><div class="h2" style="color:var(--ac);margin:0">Trajectory</div><span class="m mu sm" title="Auto-calibrated RTS fiber scalar (use DUP/WAVE to calibrate)">κ=${fk.toFixed(2)} · HRV ${s.hBase||45}ms</span></div>
+        <div style="font-size:17px;font-weight:750;letter-spacing:-.015em;margin:6px 0 11px">${esc(head)}</div>
+        ${lifts.length?`<div class="hscroll" style="margin-bottom:10px">${lifts.map(id=>`<button class="chip ${sel===id?'on':''}" data-act="lift" data-v="${esc(id)}">${esc(K.getEx(s,id)?.name||id)}</button>`).join('')}</div>${chart(s,K.ser(s,sel,fk),K.getEx(s,sel))}`:''}
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="row"><div class="h2" style="margin:0">Sculpt Muscle Web</div><span class="m mu sm">drag dots</span></div>
+          ${radar(cnt,s.tgt)}
+          <div class="row" style="margin-top:4px">
+            <span class="mu sm">Shaded ${R.band[0]}–${R.band[1]} sets</span>
+            <div class="acts">
+              ${s.tgt?.length===6?`<button class="chip" data-act="freezeGenome">→ Genome</button><button class="chip rs" data-act="clearTgt">Reset</button>`:''}
+            </div>
+          </div>
+        </div>
+        <div class="stk">
+          <div class="card">
+            <div class="row">
+              <div><div class="h2" style="margin-bottom:3px">Banister Readiness</div><div class="m" style="font-weight:800;color:${ban.tag==='Fatigued'?'var(--am)':'var(--ac)'}">${ban.tag} <span class="mu sm">(${ban.r>=0?'+':''}${ban.r.toFixed(2)})</span></div></div>
+              ${spark(ban.pts)}
+            </div>
+          </div>
+          <div class="card">
+            <div class="row"><div class="h2" style="margin:0">Longevity Floor</div><span class="m" style="font-weight:800;color:${okLon?'var(--ac)':'var(--am)'}">${dw}/${R.lonD}+ d/wk</span></div>
+            <div class="bar"><i style="width:${Math.min(100,(dw/R.lonD)*100)}%;background:${okLon?'var(--ac)':'var(--am)'}"></i></div>
+            <div class="mu sm">${esc(M.lon)}</div>
+          </div>
+          <div class="card">
+            <div class="row">
+              <div><div class="h2" style="margin-bottom:3px">Protein (~${R.prot} g/kg)</div><div class="m" style="font-size:17px;font-weight:800">${prot} g/day</div></div>
+              <div class="acts"><input class="inp" type="number" id="bwInp" value="${Math.round(s.unit==='lb'?(s.bw||C.def.bw)*U.lb:(s.bw||C.def.bw))}" aria-label="Bodyweight"/><span class="m mu">${s.unit}</span></div>
+            </div>
+          </div>
+          <div class="ban ${dl?'am':'ac'} sm">${esc(dl||M.dlOk)}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:10px"><div class="h2" style="margin:0">Kinetic Genome, Wave &amp; Custom Clones</div><button class="chip on" data-act="copyPlanUrl" title="Vault-safe #p= overlay link">Share Plan #p=</button></div>
+        <div class="acts fw" style="margin-bottom:8px">
+          <span class="mu sm">Wave:</span>
+          ${C.cyc.wave.map(w=>`<button class="chip ${s.wave===w?'on':''}" data-act="setWave" data-v="${esc(w)}">${esc(w||'Steady')}</button>`).join('')}
+        </div>
+        <div class="row" style="gap:6px;margin-bottom:8px">
+          <input id="planInp" class="txt" value="${esc(s.plan)}" placeholder="Day:ps4x5,ps3x10,sh3x15~ar3x12;Pull:pl4x6,b3x12~ar3x12" aria-label="Kinetic Genome DSL"/>
+          <button class="chip on" data-act="applyPlan">Apply</button>
+        </div>
+        <div class="acts fw" style="margin-bottom:10px">
+          <button class="chip" data-act="setPlan" data-v="${esc(C.presets.pb)}">Powerbuild ~</button>
+          <button class="chip" data-act="setPlan" data-v="${esc(C.presets.fast20)}">20m Supersets ~</button>
+          <button class="chip" data-act="freezeGenome">Freeze Current</button>
+          ${s.plan?`<button class="chip rs" data-act="setPlan" data-v="">Clear</button>`:''}
+        </div>
+        <div class="row" style="gap:6px;padding-top:9px;border-top:1px solid var(--ln)">
+          <input id="cexName" class="txt" placeholder="Clone lift (e.g. Belt Squat)" aria-label="Custom exercise name"/>
+          <select id="cexTpl" class="sel" aria-label="Template exercise">${D.exList.map(e=>`<option value="${esc(e.id)}">≈ ${esc(e.name)}</option>`).join('')}</select>
+          <button class="chip" data-act="addCEx">+ Clone</button>
+        </div>
+        ${cExEntries.length?`<div class="acts fw" style="margin-top:8px">${cExEntries.map(([nm,tid])=>`<button class="chip on" data-act="delCEx" data-v="${esc(nm)}" title="Tap to remove">${esc(nm)} ≈ ${esc(D.ex[tid]?.name||tid)} ×</button>`).join('')}</div>`:''}
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:10px"><div class="h2" style="margin:0">Plan &amp; Joint Shields (${mode})</div><div class="acts">${C.cyc.days.map(d=>`<button class="chip ${s.days===d?'on':''}" data-act="days" data-v="${d}">${d}d</button>`).join('')}</div></div>
+        <div class="acts fw" style="margin-bottom:10px">
+          <span class="mu sm">Sore?</span>
+          ${Object.entries(L.jnt).map(([k,lb])=>`<button class="chip ${s.sore.includes(k)?'rs':''}" data-act="joint" data-v="${k}">${lb}</button>`).join('')}
+          <button class="chip ${s.small?'on':''}" data-act="small" style="margin-left:auto">${U.sSm}kg ${s.small?'ON':'OFF'}</button>
+        </div>
+        <div class="stk" style="gap:7px">${sp.map((x,i)=>{
+          const used=new Set(),nms=[];
+          for(const sl of (mode==='genome'?x.slots:x.slots.slice(0,lm))){const ex=K.res(s,sl.raw,used,i);if(ex){used.add(ex.id);nms.push((sl.sup?'~':'')+esc(ex.name))}}
+          return`<div class="row pitem"><div style="min-width:0"><div style="font-weight:700;font-size:13.5px">${esc(x.name)}</div><div class="mu sm ell">${nms.join(' · ')}</div></div><button class="chip" data-act="loadDay" data-v="${i}">Load</button></div>`;
+        }).join('')}</div>
+      </div>
+
+      <div class="card">
+        <div class="h2">History (${s.hist.length})</div>
+        ${s.hist.length?s.hist.slice().reverse().slice(0,R.histN).map(h=>`<details class="hist" data-hid="${esc(h.id)}"><summary class="row"><span style="font-weight:700;font-size:13.5px">${esc(h.n)}</span><span class="m mu sm">${esc(h.d)} · ${h.ex.reduce((a,e)=>a+e.s.length,0)} sets · ${esc(h.en)} ▾</span></summary><div style="padding-top:8px">${h.ex.map(e=>{
+          const ex=K.getEx(s,e.id),b=e.s.reduce((best,x)=>{const vx=K.e1rm(x.w,x.r,x.e,fk),vb=K.e1rm(best.w,best.r,best.e,fk);return vx>vb||(vx===vb&&x.r>best.r)?x:best},e.s[0]);
+          return`<div class="row mu sm" style="padding:3px 0"><span>${esc(ex?.name||e.id)} (${e.s.length}×)</span><span class="m">${b?K.fmtW(s,b.w,ex)+' × '+b.r:''}</span></div>`;
+        }).join('')}<button class="chip rs" style="margin-top:6px" data-act="delHist" data-v="${esc(h.id)}">Delete</button></div></details>`).join(''):'<div class="mu sm">No sessions logged yet.</div>'}
+      </div>
+      <details class="card" data-hid="cites">
+        <summary class="row"><span class="h2" style="margin:0">Evidence &amp; Models</span><span class="mu m sm">${D.cites.length} refs ▾</span></summary>
+        <div style="margin-top:9px">${D.cites.map(c=>`<div class="cite"><b>${esc(c.t)}:</b> ${esc(c.r)}${c.d?`, ${esc(c.d)}`:''}</div>`).join('')}</div>
+      </details>
+      <div class="card">
+        <div class="h2">Local Vault, Quine &amp; Living URL</div>
+        <div class="acts fw">
+          <button class="chip on" data-act="copyUrl">Copy Vault #z=</button>
+          <button class="chip on" data-act="expQuine" title="Self-contained offline HTML app + vault">Quine HTML</button>
+          <button class="chip" data-act="expJson">Export JSON</button>
+          <label class="chip" style="cursor:pointer">Import JSON<input type="file" accept=".json" id="impInp" class="hid"/></label>
+          <button class="chip" data-act="expCsv">Export CSV</button>
+          <button class="chip" data-act="seed">4-Wk Demo</button>
+          <button class="chip rs" data-act="fresh">Day 1 Fresh</button>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  return(s,lv)=>s.view==='lift'?lift(s,lv):pulse(s);
+};
+
+// 4. ISOLATED IO ADAPTERS & HARDWARE SENSORS
+const mkStore=(init,red,onFx)=>{
+  let s=init,ls=[];
+  return{get:()=>s,sub:f=>(ls.push(f),f(s,[])),go:a=>{const[ns,fx=[]]=red(s,a);if(ns!==s){s=ns;ls.forEach(f=>f(s,fx))}fx.forEach(onFx)}};
+};
+
+let _ac=null,_muteWhistleUntil=0;
+const getAC=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!_ac)_ac=new C();if(_ac.state==='suspended')_ac.resume();return _ac}catch{return null}};
+const beep=(fs=[660,990])=>{
+  const c=getAC();if(!c)return;const t=c.currentTime;
+  _muteWhistleUntil=Math.max(_muteWhistleUntil,Date.now()+550);
+  fs.forEach((f,i)=>{
+    const o=c.createOscillator(),g=c.createGain();
+    o.frequency.setValueAtTime(f,t+i*.06);
+    g.gain.setValueAtTime(.001,t+i*.06);
+    g.gain.exponentialRampToValueAtTime(.11,t+i*.06+.03);
+    g.gain.exponentialRampToValueAtTime(.001,t+i*.06+.42);
+    o.connect(g);g.connect(c.destination);
+    o.onended=()=>{try{o.disconnect();g.disconnect()}catch{}};
+    o.start(t+i*.06);o.stop(t+i*.06+.45);
+  });
+};
+const reqMotion=async()=>typeof DeviceMotionEvent==='undefined'?0:(typeof DeviceMotionEvent.requestPermission==='function'?(await DeviceMotionEvent.requestPermission())==='granted':1);
+
+const DEFAULT_FAV="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%2334d399'/></svg>";
+const setFav=pct=>{
+  const f=document.getElementById('fav');if(!f)return;
+  if(pct===null){f.href=DEFAULT_FAV;return}
+  const c=75.4,off=(c*(1-pct)).toFixed(1);
+  f.href=`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='none' stroke='%23272b36' stroke-width='5'/><circle cx='16' cy='16' r='12' fill='none' stroke='%2334d399' stroke-width='5' stroke-dasharray='${c}' stroke-dashoffset='${off}' transform='rotate(-90 16 16)'/></svg>`;
+};
+
+// Valid 1-second 8kHz silent PCM WAV URL (avoids 1-sample loop audio-thread thrashing)
+const mkSilUrl=()=>{
+  const sr=8000,n=sr,b=new ArrayBuffer(44+n),v=new DataView(b),u=new Uint8Array(b);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,'RIFF');v.setUint32(4,36+n,1);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,1);
+  v.setUint16(20,1,1);v.setUint16(22,1,1);v.setUint32(24,sr,1);v.setUint32(28,sr,1);
+  v.setUint16(32,1,1);v.setUint16(34,8,1);ws(36,'data');v.setUint32(40,n,1);
+  u.fill(128,44);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+};
+
+// Stereo-Panned Unilateral 3-1-1 Stretched-Tension Psychoacoustic Synth + 4Hz AM + Wake Lock
+const mkTempo=(isUni,onMsg,onState)=>{
+  let tm=null,vibTm=null,wl=null,panner=null,activeId=null,rep=0,pan=0,sideReps=0,switched=0;
+  const reqWL=()=>{navigator.wakeLock?.request?.('screen').then(l=>{wl=l;l.addEventListener?.('release',()=>{if(wl===l)wl=null})}).catch(()=>{})};
+  const stop=()=>{
+    clearInterval(tm);clearTimeout(vibTm);tm=vibTm=null;activeId=null;switched=0;
+    try{panner?.disconnect()}catch{}panner=null;
+    wl?.release?.().catch(()=>{});wl=null;
+    onState?.(null);
+  };
+  document.addEventListener('visibilitychange',()=>{if(tm&&!document.hidden&&!wl)reqWL()});
+  const cycle=()=>{
+    const c=getAC();if(!c)return;const t=c.currentTime;
+    if(sideReps&&rep===sideReps&&!switched){
+      switched=1;pan=1;if(panner)panner.pan.value=1;
+      beep([880,1175]);return onMsg('Switch sides → Right ear (5s pause).');
+    }
+    if(sideReps&&rep>=sideReps*2){stop();beep([660,990]);return onMsg('Unilateral tempo complete.')}
+    rep++;
+    const dest=panner||c.destination;
+    const o=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+    o.type='sine';o.frequency.setValueAtTime(340,t);o.frequency.exponentialRampToValueAtTime(175,t+3);o.frequency.setValueAtTime(175,t+4);
+    g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.08,t+.15);g.gain.setValueAtTime(.07,t+3.95);g.gain.exponentialRampToValueAtTime(.001,t+4.05);
+    lfo.frequency.value=4;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(.035,t+3);lg.gain.setValueAtTime(0,t+4);
+    lfo.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(dest);
+    o.onended=()=>{try{o.disconnect();g.disconnect();lfo.disconnect();lg.disconnect()}catch{}};
+    o.start(t);o.stop(t+4.1);lfo.start(t);lfo.stop(t+4.05);
+    const o2=c.createOscillator(),g2=c.createGain();
+    o2.frequency.setValueAtTime(740,t+4);g2.gain.setValueAtTime(.001,t+4);g2.gain.exponentialRampToValueAtTime(.14,t+4.03);g2.gain.exponentialRampToValueAtTime(.001,t+4.22);
+    o2.connect(g2);g2.connect(dest);
+    o2.onended=()=>{try{o2.disconnect();g2.disconnect()}catch{}};
+    o2.start(t+4);o2.stop(t+4.25);
+    clearTimeout(vibTm);vibTm=setTimeout(()=>navigator.vibrate?.([20,30,20]),4000);
+  };
+  return(name,id,reps=10)=>{
+    if(tm&&activeId===id){stop();return onMsg('Tempo pacer stopped.')}
+    if(tm)stop();
+    const c=getAC();if(!c)return onMsg('Audio unavailable.');
+    const u=isUni(id);rep=0;sideReps=u?reps:0;pan=u?-1:0;switched=0;activeId=id;
+    if(typeof StereoPannerNode==='function'){panner=new StereoPannerNode(c,{pan});panner.connect(c.destination)}
+    onState?.(id);reqWL();
+    cycle();tm=setInterval(cycle,5000);
+    onMsg(u?`Stereo L→R 3-1-1 tempo ON (${name}, ${reps}/side) — tap ♪ to stop.`:`3-1-1 AM stretch tempo ON (${name}) — tap ♪ again to stop.`);
+  };
+};
+
+// Drift-Proof Rest Timer + Lock-Screen Live Scrubber + WAAPI Bar + Bio-HR Gate
+const mkRest=(elL,elP,elC,elN,hrGate,getHR,onDone)=>{
+  let tm=null,endAt=0,startAt=0,tot=0,nxTxt='',lastKey='',anim=null,pkHr=0,hrr60=null;
+  const addedKeys=new Set();
+  const sil=new Audio(mkSilUrl());
+  sil.loop=true;
+  const runBar=(pct,ms)=>{
+    anim?.cancel();
+    if(ms>0)anim=elL.animate([{transform:`scaleX(${pct})`},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards'});
+    else elL.style.transform='scaleX(0)';
+  };
+  const upd=()=>{
+    const now=Date.now(),remMs=Math.max(0,endAt-now),rem=Math.ceil(remMs/1e3),hr=getHR();
+    if(hr&&(now-startAt<=15e3||!pkHr))pkHr=Math.max(pkHr,hr);
+    if(hr&&pkHr&&hrr60===null&&now-startAt>=6e4)hrr60=Math.max(0,pkHr-hr);
+    const hold=rem<=0&&hr>hrGate,key=`${rem}|${hold?hr:0}|${hrr60??''}`;
+    if(key===lastKey)return;lastKey=key;
+    const s=hold?`♥ ${hr}`:`${Math.floor(rem/60)}:${String(rem%60).padStart(2,'0')}`;
+    elC.textContent=s;elC.style.color=hold?'var(--am)':'var(--ac)';
+    elL.classList.toggle('hold',hold);
+    elN.textContent=hold?`Waiting HR ≤${hrGate}`:(hrr60>0?`HRR60 −${hrr60} · ${nxTxt}`:(nxTxt||'90s+ preserves reps'));
+    const pct=tot?rem/tot:0;
+    document.title=`${hold?'♥':'⏱'} ${s} · APEX`;setFav(hold?1:pct);
+    try{
+      if('mediaSession'in navigator){
+        navigator.mediaSession.metadata=new MediaMetadata({title:hold?`HR ${hr} → ${hrGate}`:`Rest ${s}`,artist:nxTxt||'APEX Strength',album:'APEX Kinetic'});
+        if(tot>0&&!hold)navigator.mediaSession.setPositionState?.({duration:tot,playbackRate:1,position:Math.min(tot,Math.max(0,tot-rem))});
+      }
+    }catch{}
+    if(rem<=0&&!hold){stop();beep();navigator.vibrate?.([40,50,40]);onDone(nxTxt)}
+  };
+  const stop=()=>{
+    clearInterval(tm);tm=null;endAt=0;lastKey='';addedKeys.clear();anim?.cancel();anim=null;
+    elL.classList.remove('hold');elL.style.transform='scaleX(0)';elP.classList.add('hid');
+    sil.pause();document.title='APEX // Kinetic Strength';setFav(null);
+    try{
+      if('mediaSession'in navigator){
+        navigator.mediaSession.setActionHandler('seekforward',null);
+        navigator.mediaSession.setActionHandler('nexttrack',null);
+        navigator.mediaSession.metadata=null;
+      }
+    }catch{}
+  };
+  document.addEventListener('visibilitychange',()=>{if(tm&&!document.hidden){lastKey='';upd();const remMs=Math.max(0,endAt-Date.now());if(remMs>0&&tot)runBar(remMs/(tot*1e3),remMs)}});
+  const api={
+    active:()=>!!tm,
+    start:(sec,nx='')=>{
+      tot=sec;startAt=Date.now();endAt=startAt+sec*1e3;nxTxt=nx;lastKey='';pkHr=getHR()||0;hrr60=null;addedKeys.clear();
+      elP.classList.remove('hid');sil.play().catch(()=>{});runBar(1,sec*1e3);upd();
+      clearInterval(tm);tm=setInterval(upd,250);
+      try{if('mediaSession'in navigator){navigator.mediaSession.setActionHandler('seekforward',()=>api.add(30));navigator.mediaSession.setActionHandler('nexttrack',stop)}}catch{}
+    },
+    add:(sec,onceKey)=>{
+      if(!endAt)return;
+      if(onceKey){if(addedKeys.has(onceKey))return;addedKeys.add(onceKey)}
+      endAt+=sec*1e3;const remMs=Math.max(0,endAt-Date.now());
+      tot=Math.max(tot,Math.ceil(remMs/1e3));lastKey='';runBar(remMs/(tot*1e3),remMs);upd();
+    },
+    stop
+  };
+  return api;
+};
+
+// Bench Fist-Bump Double-Knock Set Logger
+const mkKnock=onHit=>{
+  let on=0,kT=0;
+  const h=e=>{
+    const z=Math.abs(e.acceleration?.z||0),t=performance.now();
+    if(z>11&&t-kT>120){if(t-kT<450){kT=0;onHit()}else kT=t}
+  };
+  return{toggle:async()=>{if(on){removeEventListener('devicemotion',h);return on=0}if(!await reqMotion())return-1;addEventListener('devicemotion',h);return on=1}};
+};
+
+// Zero-Hardware Pocket / Weight-Stack VBT (Same-Frame ag-g Projection: Sign-Invariant Across iOS & Android)
+const mkVBT=onRep=>{
+  let on=0,v=0,pk=0,t0=0,up=0,v0=0,reps=0,alerted=0,inited=0,gx=0,gy=9.8,gz=0;
+  const reset=()=>{v=pk=t0=up=v0=reps=alerted=inited=0};
+  const h=e=>{
+    const t=performance.now(),dt=t0?Math.min(.05,(t-t0)/1e3):0;t0=t;
+    const ag=e.accelerationIncludingGravity,al=e.acceleration;
+    let a=0;
+    if(ag&&(ag.x!=null||ag.y!=null||ag.z!=null)){
+      const x=ag.x||0,y=ag.y||0,z=ag.z||0;
+      if(!inited){gx=x;gy=y;gz=z;inited=1;return}
+      const alpha=Math.exp(-dt/.35);
+      gx=alpha*gx+(1-alpha)*x;gy=alpha*gy+(1-alpha)*y;gz=alpha*gz+(1-alpha)*z;
+      const gm=Math.hypot(gx,gy,gz)||9.8;
+      // Same-frame linear delta (ag - g_lp) dotted with g_lp is strictly positive for upward concentric thrust on both iOS & Android
+      a=((x-gx)*gx+(y-gy)*gy+(z-gz)*gz)/gm;
+    }else a=al?.y||0;
+    v=(v+a*dt)*Math.exp(-dt/.4);
+    if(v>.18){up=1;if(v>pk)pk=v}
+    else if(up&&v<.05){
+      up=0;
+      if(pk>.25){
+        reps++;if(!v0)v0=pk;
+        const vl=Math.max(0,Math.round((1-pk/v0)*100)),stop=!alerted&&reps>=2&&vl>=20;
+        if(stop)alerted=1;
+        onRep({reps,v:+pk.toFixed(2),vl,stop});
+      }
+      pk=0;
+    }
+  };
+  return{reset,toggle:async()=>{if(on){removeEventListener('devicemotion',h);reset();return on=0}if(!await reqMotion())return-1;reset();addEventListener('devicemotion',h);return on=1}};
+};
+
+// Web Bluetooth Heart-Rate Monitor (GATT 0x180D / 0x2A37)
+const connHR=async(onBPM,onDisc)=>{
+  const d=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});
+  d.addEventListener('gattserverdisconnected',onDisc);
+  const ch=await(await(await d.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+  await ch.startNotifications();
+  ch.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value,f=v.getUint8(0);onBPM(f&1?v.getUint16(1,1):v.getUint8(1))});
+  return d;
+};
+
+// Fingertip Camera rPPG Morning Readiness Scanner (DC-Detrended Bandpass + Adaptive Peak Threshold)
+const mkRppg=()=>{
+  let st=null,v=null,raf=0,active=0;
+  const stop=()=>{
+    active=0;cancelAnimationFrame(raf);raf=0;
+    st?.getTracks().forEach(t=>t.stop());st=null;
+    if(v){v.pause();v.srcObject=null;v.remove();v=null}
+  };
+  const start=async onDone=>{
+    stop();active=1;
+    try{
+      st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:64,height:64}});
+      if(!active)return stop();
+      st.getVideoTracks()[0].applyConstraints?.({advanced:[{torch:true}]}).catch(()=>{});
+      v=Object.assign(document.createElement('video'),{srcObject:st,muted:true,playsInline:true});
+      v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;right:0';
+      document.body.appendChild(v);
+      await v.play();
+      if(!active)return stop();
+      const cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(4,4):Object.assign(document.createElement('canvas'),{width:4,height:4});
+      const c=cv.getContext('2d',{willReadFrequently:true}),raw=[],t0=performance.now();
+      const lp=()=>{
+        if(!active)return;
+        c.drawImage(v,0,0,4,4);const d=c.getImageData(0,0,4,4).data;
+        let r=0;for(let i=0;i<d.length;i+=4)r+=d[i];raw.push([performance.now(),r/16]);
+        if(performance.now()-t0<12e3){raf=requestAnimationFrame(lp);return}
+        stop();
+        if(raw.length<30)return onDone(null);
+        // 3-pt smooth + rolling ~0.7s DC baseline subtraction (removes fingertip pressure drift)
+        const sm=raw.map((x,i)=>i>0&&i<raw.length-1?[x[0],(raw[i-1][1]+x[1]+raw[i+1][1])/3]:x);
+        const win=Math.max(4,Math.round(sm.length/17));
+        const det=sm.map((x,i)=>{
+          let a=Math.max(0,i-win),b=Math.min(sm.length-1,i+win),sum=0;
+          for(let j=a;j<=b;j++)sum+=sm[j][1];
+          return[x[0],x[1]-sum/(b-a+1)];
+        });
+        const sd=Math.sqrt(det.reduce((a,x)=>a+x[1]*x[1],0)/det.length),thr=sd*.25;
+        const pks=[];
+        for(let i=2;i<det.length-2;i++){
+          const y=det[i][1];
+          if(y>thr&&y>det[i-1][1]&&y>det[i+1][1]&&(!pks.length||det[i][0]-pks.at(-1)>420))pks.push(det[i][0]);
+        }
+        const ibi=pks.slice(1).map((t,i)=>t-pks[i]).filter(x=>x>380&&x<1500);
+        if(ibi.length<4)return onDone(null);
+        const rmssd=Math.hypot(...ibi.slice(1).map((x,i)=>x-ibi[i]))/Math.sqrt(Math.max(1,ibi.length-1));
+        onDone({bpm:Math.round(6e4/(ibi.reduce((a,b)=>a+b,0)/ibi.length)),rmssd:Math.round(rmssd)});
+      };
+      lp();
+    }catch(err){stop();throw err}
+  };
+  return{start,stop,active:()=>active};
+};
+
+// Hands-Free Whistle Acoustic Spotter (Zero-ML Narrowband FFT Ratio + Node Cleanup + Beep Mute)
+const mkWhistle=onHit=>{
+  let st=null,src=null,an=null,raf=0,last=0;
+  const stop=()=>{
+    cancelAnimationFrame(raf);raf=0;
+    try{src?.disconnect();an?.disconnect()}catch{}src=an=null;
+    st?.getTracks().forEach(t=>t.stop());st=null;
+  };
+  return{toggle:async()=>{
+    if(st){stop();return 0}
+    const c=getAC();if(!c)throw new Error('Audio unavailable');
+    try{
+      st=await navigator.mediaDevices.getUserMedia({audio:true});
+      an=c.createAnalyser();an.fftSize=512;
+      src=c.createMediaStreamSource(st);src.connect(an);
+      const bin=c.sampleRate/an.fftSize,lo=Math.max(1,Math.round(1600/bin)),hi=Math.min(255,Math.round(3200/bin));
+      const b=new Uint8Array(an.frequencyBinCount);
+      const tick=()=>{
+        if(!st)return;an.getByteFrequencyData(b);
+        let pk=0,sum=0;for(let i=0;i<b.length;i++){sum+=b[i];if(i>=lo&&i<=hi&&b[i]>pk)pk=b[i]}
+        const now=Date.now();
+        if(now>_muteWhistleUntil&&pk>185&&pk/(sum/b.length+1)>4.2&&now-last>1500){last=now;onHit()}
+        raf=requestAnimationFrame(tick);
+      };
+      tick();return 1;
+    }catch(err){stop();throw err}
+  }};
+};
+
+const mkToast=(elB,elT,elU,ms,onUndo)=>{
+  let tm=null,act=null;
+  const hide=()=>{elB.classList.add('hid');act=null};
+  return{
+    show:(m,u=null,lbl='Undo')=>{
+      elT.textContent=m;
+      act=typeof u==='function'?u:(u?()=>onUndo(u):null);
+      elU.textContent=lbl;
+      elU.classList.toggle('hid',!act);
+      elB.classList.remove('hid');
+      clearTimeout(tm);
+      tm=setTimeout(hide,act&&lbl!=='Undo'?ms*2.5:ms);
+    },
+    undo:()=>{if(act){const fn=act;hide();fn()}}
+  };
+};
+
+// Pointer Scrub with pointercancel restore (no re-render) & inline blur click-preservation
+const bindScrub=(root,px,meta,onVal,isPtrAct)=>root.addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.dial');if(!d||e.target.tagName==='INPUT')return;
+  const kind=d.dataset.scrub,ei=+d.dataset.ei,si=+d.dataset.si,btn=e.target.closest('[data-step]');
+  const{base,inc,bw,unit}=meta(kind,ei,si),x0=e.clientX;
+  const fmt=v=>kind==='w'?(bw&&v===0?'BW':`${v}<small>${unit}</small>`):`${v}<small>rep</small>`;
+  let mv=0,cur=base;
+  const off=()=>{window.removeEventListener('pointermove',onM);window.removeEventListener('pointerup',onU);window.removeEventListener('pointercancel',onC);d.classList.remove('drag')};
+  const onM=m=>{
+    const dx=m.clientX-x0;if(!mv&&Math.abs(dx)<8)return;
+    if(!mv){mv=1;d.classList.add('drag');d.setPointerCapture?.(e.pointerId)}
+    cur=Math.max(kind==='r'?1:0,+(base+Math.round(dx/px)*inc).toFixed(2));
+    d.querySelector('.val').innerHTML=fmt(cur);
+  };
+  const onC=()=>{off();if(mv){const vEl=d.querySelector('.val');if(vEl)vEl.innerHTML=fmt(base)}};
+  const onU=()=>{
+    off();
+    if(mv)onVal(kind,ei,si,cur,false);
+    else if(btn)onVal(kind,ei,si,Math.max(kind==='r'?1:0,+(base+ +btn.dataset.step*inc).toFixed(2)),false);
+    else{
+      const vEl=d.querySelector('.val'),inp=Object.assign(document.createElement('input'),{type:'number',step:kind==='w'?'0.5':'1',value:base||''});
+      let escK=0;vEl.replaceWith(inp);inp.focus();inp.select();
+      inp.addEventListener('blur',()=>{
+        const n=parseFloat(inp.value);
+        if(!escK&&Number.isFinite(n)&&n!==base){
+          vEl.innerHTML=fmt(kind==='r'?Math.min(200,Math.max(1,Math.round(n))):Math.max(0,n));
+          inp.replaceWith(vEl);
+          onVal(kind,ei,si,n,isPtrAct());
+        }else inp.replaceWith(vEl);
+      });
+      inp.addEventListener('keydown',k=>{if(k.key==='Enter')inp.blur();if(k.key==='Escape'){escK=1;inp.blur()}});
+    }
+  };
+  window.addEventListener('pointermove',onM);window.addEventListener('pointerup',onU);window.addEventListener('pointercancel',onC);
+});
+
+// Interactive Draggable Inverse-Radar Vertex Sculptor
+const bindRadar=(root,rMax,getVals,onCommit)=>root.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.rh');if(!h)return;
+  e.preventDefault();
+  const svg=h.closest('#rSvg'),idx=+h.dataset.ri,cx=120,cy=102,rad=62;
+  const ang=-Math.PI/2+idx*Math.PI/3,ca=Math.cos(ang),sa=Math.sin(ang);
+  const vals=[...getVals()];let cur=vals[idx],moved=0;
+  h.setPointerCapture?.(e.pointerId);
+  const pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI/3,r=rad*Math.min(v,rMax)/rMax;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  const upd=ev=>{
+    const rc=svg.getBoundingClientRect();
+    const vx=(ev.clientX-rc.left)/rc.width*240,vy=(ev.clientY-rc.top)/rc.height*204;
+    const proj=(vx-cx)*ca+(vy-cy)*sa;
+    cur=Math.round(Math.max(0,Math.min(rMax,(proj/rad)*rMax)));
+    vals[idx]=cur;moved=1;
+    const[x,y]=pt(idx,cur);
+    h.setAttribute('cx',x.toFixed(1));h.setAttribute('cy',y.toFixed(1));
+    const dot=svg.querySelector(`#rDot-${idx}`),lbl=svg.querySelector(`#rLbl-${idx}`),poly=svg.querySelector('#rTgt')||svg.querySelector('#rPoly');
+    if(dot){dot.setAttribute('cx',x.toFixed(1));dot.setAttribute('cy',y.toFixed(1))}
+    if(lbl)lbl.textContent=cur;
+    if(poly)poly.setAttribute('points',vals.map((v,i)=>pt(i,v).map(n=>n.toFixed(1)).join(',')).join(' '));
+  };
+  const off=()=>{window.removeEventListener('pointermove',upd);window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',done)};
+  const done=()=>{off();if(moved)onCommit(idx,cur)};
+  window.addEventListener('pointermove',upd);window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done);
+});
+
+// Differential Living-URL CompressionStream('deflate-raw') + Native Base64URL Codec
+const zEnc=async obj=>{
+  const cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();
+  const data=new TextEncoder().encode(JSON.stringify(obj));
+  const[,buf]=await Promise.all([w.write(data).then(()=>w.close()).catch(()=>{}),new Response(cs.readable).arrayBuffer()]);
+  const b=new Uint8Array(buf);
+  if(b.toBase64)return b.toBase64({alphabet:'base64url',omitPadding:true});
+  let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+};
+const zDec=async b64=>{
+  const b=Uint8Array.fromBase64?Uint8Array.fromBase64(b64,{alphabet:'base64url'}):Uint8Array.from(atob(b64.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();
+  const[,txt]=await Promise.all([w.write(b).then(()=>w.close()).catch(()=>{}),new Response(ds.readable).text()]);
+  return txt;
+};
+
+const dl=(txt,name,type)=>{const u=URL.createObjectURL(new Blob([txt],{type})),a=Object.assign(document.createElement('a'),{href:u,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(u),400)};
+
+// Self-Mutating Offline "Quine" Single-File Vault Export
+const exportQuine=(state,isoStr)=>{
+  const doc=document.documentElement.cloneNode(true);
+  doc.querySelector('#app').innerHTML='';
+  doc.querySelector('#restPill')?.classList.add('hid');
+  doc.querySelector('#toast')?.classList.add('hid');
+  const rl=doc.querySelector('#restLine');
+  if(rl){rl.classList.remove('hold');rl.removeAttribute('style')}
+  const fv=doc.querySelector('#fav');
+  if(fv)fv.href=DEFAULT_FAV;
+  doc.querySelector('#j-boot')?.remove();
+  const sc=Object.assign(document.createElement('script'),{id:'j-boot',type:'application/json',textContent:JSON.stringify(state).replace(/<\/script/gi,'<\\/script')});
+  doc.querySelector('head').appendChild(sc);
+  dl('<!DOCTYPE html>\n'+doc.outerHTML,`apex-vault-${isoStr}.html`,'text/html');
+};
+
+// 5. COMPOSITION ROOT
+(()=>{
+  const $=q=>document.querySelector(q),txt=id=>$(id).textContent;
+  navigator.storage?.persist?.().catch(()=>{});
+  const C=yml(txt('#y-cfg')),sch=JSON.parse(txt('#j-sch')),exList=tsv(txt('#t-ex'));
+  const D={
+    exList,ex:Object.fromEntries(exList.map(e=>[e.id,e])),
+    goals:Object.fromEntries(tsv(txt('#t-goal')).map(g=>[g.id,g])),
+    splits:tsv(txt('#t-split')).reduce((a,r)=>((a[r.days]??=[]).push(r),a),{}),
+    cites:tsv(txt('#t-cite')),demo:tsv(txt('#t-demo'))
+  };
+  const K=mkKernel(C,D,sch),render=mkView(K);
+
+  // Hydrate: pick strictly newer snapshot between Quine #j-boot and localStorage (fixes silent Quine overwrite)
+  const parseState=raw=>{
+    if(!raw)return null;
+    try{const c=K.normSess({...structuredClone(C.def),...JSON.parse(raw),v:C.ver});if(!valid(c,sch)){K.sortHist(c.hist);return c}}catch{}
+    return null;
+  };
+  const pickNewer=(a,b)=>{
+    if(!a||!b)return a||b;
+    if((b.rev||0)!==(a.rev||0))return(b.rev||0)>(a.rev||0)?b:a;
+    if(b.hist.length!==a.hist.length)return b.hist.length>a.hist.length?b:a;
+    return(b.hist.at(-1)?.d||'')>(a.hist.at(-1)?.d||'')?b:a;
+  };
+  const bootRaw=$('#j-boot')?.textContent?.trim()||null;
+  const lsRaw=localStorage.getItem(C.key);
+  const bootSt=parseState(bootRaw),lsSt=parseState(lsRaw);
+  let corrupt=null;
+  if(!bootSt&&lsRaw&&!lsSt){
+    const qKey=`${C.key}_corrupt_${Date.now()}`;
+    try{localStorage.setItem(qKey,lsRaw)}catch{}
+    corrupt={qKey,raw:lsRaw};
+  }
+  let init=pickNewer(bootSt,lsSt);
+  if(!init)init=lsRaw?Object.assign(structuredClone(C.def),K.build(C.def,0)):K.demoState();
+  else if(!init.sess)Object.assign(init,K.build(init,init.day));
+
+  // NFC / QR Query-Param Context Auto-Launch
+  const qp=new URLSearchParams(location.search);let qHit=0;
+  for(const k of['goal','gear','energy']){const v=qp.get(k);if(C.cyc[k].includes(v)){init[k]=v;qHit=1}}
+  for(const k of['time','days']){const v=+qp.get(k);if(C.cyc[k].includes(v)){init[k]=v;qHit=1}}
+  if(qp.has('wave')){init.wave=qp.get('wave');qHit=1}
+  if(qp.has('day')&&!isNaN(+qp.get('day'))){init.day=Math.max(0,+qp.get('day'));qHit=1}
+  if(['lift','pulse'].includes(qp.get('view')))init.view=qp.get('view');
+  if(qHit)Object.assign(init,K.build(init,init.day));
+
+  // Live ephemeral hardware sensor state
+  const live={knock:0,vbt:0,vbtTxt:'',hr:0,hrOn:0,rppg:0,whistle:0,tempoId:null};
+  let hrDev=null,draw=()=>{};
+  const setLive=(k,t)=>{const el=$(`[data-live="${k}"]`);if(el)el.textContent=t};
+  const logNext=()=>{
+    if(st.get().view!=='lift')return false;
+    const el=document.querySelector('.srow:not(.dn) .chk');
+    if(!el)return false;
+    el.click();return true;
+  };
+
+  const toast=mkToast($('#toast'),$('#toastTxt'),$('#toastUndo'),C.r.toastMs,s=>st.go({t:'restore',s}));
+  const tempo=mkTempo(id=>K.isUni(st.get(),id),m=>toast.show(m),id=>{live.tempoId=id;draw()});
+  const rest=mkRest($('#restLine'),$('#restPill'),$('#restClk'),$('#restNx'),C.r.hrGate,()=>live.hr,nx=>{
+    toast.show(`Rest complete — ${nx}`);
+    if(st.get().voice&&'speechSynthesis'in window)try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(`Ready. ${nx}`))}catch{}
+  });
+  const knock=mkKnock(()=>{if(logNext())beep([520])});
+  const vbt=mkVBT(r=>{
+    live.vbtTxt=`${r.reps}r · ${r.v}m/s${r.vl?` · −${r.vl}%`:''}`;setLive('vbt',live.vbtTxt);
+    if(r.stop){beep([440,330]);toast.show(`⚡ −${r.vl}% VBT velocity stop — stimulus peaked.`)}
+  });
+  const rppg=mkRppg();
+  const whistle=mkWhistle(()=>{
+    if(rest.active()){beep([880]);rest.add(C.r.restAdd)}
+    else if(logNext())beep([880]);
+  });
+
+  const baseUrl=()=>location.origin!=='null'?`${location.origin}${location.pathname}`:location.href.split(/[?#]/)[0];
+  const FX={
+    toast:([,m,u,l])=>toast.show(m,u,l),
+    rest:([,sec,nx])=>rest.start(sec,nx),
+    restAdd:([,sec,k])=>rest.add(sec,k),
+    stopRest:()=>rest.stop(),
+    tempo:([,nm,id,reps])=>tempo(nm,id,reps),
+    vbtReset:()=>{vbt.reset();if(live.vbt){live.vbtTxt='VBT ready';setLive('vbt',live.vbtTxt)}},
+    top:([,sm])=>window.scrollTo(sm?{top:0,behavior:'smooth'}:{top:0}),
+    dl:([,t,n,m])=>dl(t,n,m),
+    quine:([,pv])=>{exportQuine(pv,K.iso());toast.show('Self-contained Quine HTML vault exported.')},
+    syncUrl:([,pv])=>{
+      if(!('CompressionStream'in window))return toast.show('Browser lacks CompressionStream.');
+      zEnc(pv).then(z=>{
+        const u=`${baseUrl()}#z=${z}`;
+        navigator.clipboard?.writeText(u).then(()=>toast.show(`Vault URL copied (${u.length} chars).`),()=>toast.show('Vault URL updated in address bar.'));
+        history.replaceState(null,'',`${location.pathname}#z=${z}`);
+      }).catch(()=>toast.show('Sync URL failed.'));
+    },
+    syncPlan:([,pl])=>{
+      const done=z=>{
+        const u=`${baseUrl()}#p=${z}`;
+        navigator.clipboard?.writeText(u).then(()=>toast.show(`Vault-safe Plan URL copied (${u.length} chars).`),()=>toast.show('Plan URL ready in address bar.'));
+        history.replaceState(null,'',`${location.pathname}#p=${z}`);
+      };
+      if('CompressionStream'in window)zEnc(pl).then(done).catch(()=>done(encodeURIComponent(JSON.stringify(pl))));
+      else done(encodeURIComponent(JSON.stringify(pl)));
+    },
+    sKnock:()=>{
+      knock.toggle().then(r=>{
+        if(r<0)return toast.show('Motion sensor unavailable.');
+        live.knock=r;draw();toast.show(r?'Bench double-knock logger ON.':'Knock logger OFF.');
+      }).catch(()=>toast.show('Motion permission denied.'));
+    },
+    sVbt:()=>{
+      vbt.toggle().then(r=>{
+        if(r<0)return toast.show('Motion sensor unavailable.');
+        live.vbt=r;live.vbtTxt=r?'VBT ready':'';draw();toast.show(r?'Pocket/stack VBT tracker ON (20% VL stop).':'VBT OFF.');
+      }).catch(()=>toast.show('Motion permission denied.'));
+    },
+    sHr:()=>{
+      if(hrDev?.gatt?.connected){hrDev.gatt.disconnect();return}
+      if(!navigator.bluetooth)return toast.show('Web Bluetooth unsupported in this browser.');
+      connHR(bpm=>{live.hr=bpm;setLive('hr',`${bpm} bpm`)},()=>{live.hr=0;live.hrOn=0;hrDev=null;draw();toast.show('HR strap disconnected.')})
+        .then(d=>{hrDev=d;live.hrOn=1;draw();toast.show(`HR strap paired — rest gated ≤${C.r.hrGate} bpm.`)})
+        .catch(()=>toast.show('HR pairing cancelled.'));
+    },
+    sRppg:()=>{
+      if(live.rppg){rppg.stop();live.rppg=0;draw();return toast.show('rPPG scan cancelled.')}
+      if(!navigator.mediaDevices?.getUserMedia)return toast.show('Camera unavailable.');
+      live.rppg=1;draw();toast.show('Hold fingertip lightly over rear camera + flash (12s)…');
+      rppg.start(res=>{
+        live.rppg=0;
+        if(!res){draw();return toast.show('Low rPPG signal — cover lens & torch fully.')}
+        st.go({t:'rppgRes',bpm:res.bpm,rmssd:res.rmssd});
+      }).catch(()=>{live.rppg=0;draw();toast.show('Camera permission denied.')});
+    },
+    sWhistle:()=>{
+      if(!navigator.mediaDevices?.getUserMedia)return toast.show('Mic unavailable.');
+      whistle.toggle().then(r=>{live.whistle=r;draw();toast.show(r?'Whistle spotter ON (log set / +30s rest).':'Whistle spotter OFF.')})
+        .catch(()=>toast.show('Mic permission denied.'));
+    }
+  };
+
+  let ptrAct=0,pendDraw=0;
+  const st=mkStore(init,K.reduce,fx=>FX[fx[0]]?.(fx));
+  st.sub(s=>{try{localStorage.setItem(C.key,JSON.stringify(s))}catch{}});
+  draw=()=>{
+    const s=st.get(),app=$('#app');
+    const open=new Set([...app.querySelectorAll('details[open]')].map(d=>d.dataset.hid).filter(Boolean));
+    app.innerHTML=render(s,live);
+    if(open.size)app.querySelectorAll('details[data-hid]').forEach(d=>{if(open.has(d.dataset.hid))d.open=true});
+  };
+  st.sub((s,fx=[])=>{
+    document.documentElement.dataset.theme=s.theme;
+    document.documentElement.dataset.energy=s.energy;
+    $('#unitBtn').textContent=s.unit;
+    $('#voiceBtn').classList.toggle('on',!!s.voice);
+    $('#demoBtn').classList.toggle('hid',!s.demo);
+    $('#vLift').classList.toggle('on',s.view==='lift');
+    $('#vPulse').classList.toggle('on',s.view==='pulse');
+    if(fx.some(x=>x[0]==='deferDraw')){pendDraw=1;return}
+    pendDraw=0;
+    if(fx.some(x=>x[0]==='vt')&&document.startViewTransition)document.startViewTransition(draw);
+    else draw();
+  });
+
+  if(corrupt)toast.show('Saved data failed validation (quarantined).',()=>dl(corrupt.raw,`${corrupt.qKey}.json`,'application/json'),'Download');
+
+  // Living-URL Full Vault (#z=) & Vault-Safe Plan Overlay (#p=) Auto-Hydration
+  if(location.hash.startsWith('#z=')&&'DecompressionStream'in window){
+    zDec(location.hash.slice(3)).then(raw=>{
+      st.go({t:'impJson',raw,msg:'Living URL vault synced.'});
+      history.replaceState(null,'',location.pathname+location.search);
+    }).catch(()=>toast.show('Invalid Vault Sync URL.'));
+  }else if(location.hash.startsWith('#p=')){
+    const payload=location.hash.slice(3);
+    const apply=raw=>{st.go({t:'impPlan',raw});history.replaceState(null,'',location.pathname+location.search)};
+    if('DecompressionStream'in window)zDec(payload).then(apply).catch(()=>apply(decodeURIComponent(payload)));
+    else apply(decodeURIComponent(payload));
+  }
+
+  // Event Bridges
+  document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-act]'))ptrAct=1},true);
+  const clrPtr=()=>{if(!ptrAct)return;ptrAct=0;if(pendDraw)setTimeout(()=>{if(pendDraw){pendDraw=0;draw()}},0)};
+  window.addEventListener('pointerup',clrPtr,true);
+  window.addEventListener('pointercancel',clrPtr,true);
+
+  document.addEventListener('click',e=>{
+    const el=e.target.closest('[data-act]');if(!el)return;
+    const{act:t,v,k,ei,si}=el.dataset;
+    if(t==='undo')return toast.undo();
+    if(t==='applyPlan')return st.go({t:'setPlan',v:$('#planInp')?.value||''});
+    if(t==='addCEx')return st.go({t:'addCEx',name:$('#cexName')?.value||'',tpl:$('#cexTpl')?.value||''});
+    st.go({t,v,k,ei:+ei,si:+si});
+  });
+  const tip=e=>{
+    const c=e.target.closest('[data-tip]'),t=$('#cTip');if(!c||!t)return;
+    const[d,l,m]=c.dataset.tip.split('|');
+    t.innerHTML=`<b>${K.esc(d)}</b> · ${K.esc(l)}<br/>e1RM <b>${K.esc(m)}</b>`;
+    t.classList.remove('hid');
+  };
+  document.addEventListener('pointerover',tip);
+  document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))$('#cTip')?.classList.add('hid')});
+  document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-tip]'))tip(e);else $('#cTip')?.classList.add('hid')});
+  document.addEventListener('change',e=>{
+    if(e.target.id==='bwInp')st.go({t:'bw',v:e.target.value});
+    if(e.target.id==='impInp'&&e.target.files[0]){
+      const r=new FileReader();r.onload=()=>st.go({t:'impJson',raw:r.result});r.readAsText(e.target.files[0]);
+      e.target.value='';
+    }
+  });
+  bindScrub($('#app'),C.r.scrubPx,(kind,ei,si)=>{
+    const s=st.get(),it=s.sess.ex[ei],ex=K.getEx(s,it.id),x=it.s[si];
+    return{base:kind==='w'?K.disp(s,x.w,ex):x.r,inc:kind==='w'?K.step(s,ex):1,bw:ex.bw,unit:s.unit};
+  },(kind,ei,si,v,defer)=>st.go({t:'dial',kind,ei,si,v,defer}),()=>!!ptrAct);
+  bindRadar($('#app'),C.r.rMax,()=>{
+    const s=st.get();if(s.tgt?.length===6)return s.tgt;
+    const c=K.wkSets(s);return K.musKeys.map(k=>Math.round(c[k]||0));
+  },(idx,val)=>st.go({t:'setTgt',idx,val}));
+})();
+</script>
+</body>
+</html>
