@@ -1,0 +1,33 @@
+id	name	kcal	p	c	f	fib	sug	na	w	upf	isDrink	quick
+eggs_toast	Eggs & whole-grain toast	340	20	30	15	5	2	460	110	0	0	1
+skyr_berries	Skyr / yogurt + berries	210	23	24	1	5	4	75	260	0	0	1
+lentils_veg	Lentils & veggies bowl	320	18	46	5	14	4	280	220	0	0	1
+chicken_rice	Chicken / tofu rice bowl	480	42	50	10	4	2	390	180	0	0	1
+oats	Rolled oats (60 g)	230	8	40	4	6	1	2	5	0	0	0
+banana	Banana (1 medium)	107	1.3	27	0.4	3.1	0	1	90	0	0	0
+apple	Apple (1 medium)	95	0.5	25	0.3	4.4	0	2	155	0	0	0
+salmon	Salmon fillet (150 g)	312	30	0	20	0	0	88	95	0	0	0
+tofu	Firm tofu (150 g)	180	18	3.5	11	2	0	15	115	0	0	0
+chicken	Chicken breast (150 g)	248	46	0	5.4	0	0	110	98	0	0	0
+cottage	Cottage cheese (200 g)	196	24	6	8	0	0	640	160	0	0	0
+sourdough	Whole-grain sourdough (2 sl)	210	8	38	2	5.5	2	320	28	0	0	0
+potato	Boiled potato (200 g)	174	4	40	0.2	3.6	0	10	155	0	0	0
+rice	Cooked brown rice (180 g)	200	4.5	42	1.6	3.2	0	6	125	0	0	0
+pasta_wg	Whole-wheat pasta (200 g ckd)	248	10	52	1.5	6.5	0	6	130	0	0	0
+chickpeas	Chickpeas (150 g)	246	13	41	4	11	0	10	90	0	0	0
+black_beans	Black beans (150 g)	198	13	36	0.8	12	0	2	98	0	0	0
+broccoli	Steamed broccoli (150 g)	51	4.2	10	0.6	4	0	50	134	0	0	0
+spinach	Spinach (100 g)	23	2.9	3.6	0.4	2.2	0	79	91	0	0	0
+cucumber	Cucumber (150 g)	22	1	5	0.2	1	0	3	143	0	0	0
+tomato	Tomatoes (150 g)	27	1.3	5.8	0.3	1.8	0	8	141	0	0	0
+berries	Mixed berries (150 g)	78	1.2	18	0.5	6	0	2	128	0	0	0
+avocado	Avocado (100 g)	160	2	8.5	14.7	6.7	0	7	73	0	0	0
+almonds	Almonds (30 g)	174	6.4	6.5	15	3.8	0	0	1	0	0	0
+walnuts	Walnuts (30 g)	196	4.6	4.1	19.6	2	0	1	1	0	0	0
+olive_oil	Olive oil (1 tbsp)	124	0	0	14	0	0	0	0	0	0	0
+whey	Whey / pea protein shake	120	25	2	1.5	0	0	120	250	1	1	0
+protein_bar	Protein bar (60 g)	230	20	22	8	4	6	260	6	1	0	0
+granola	Sweetened granola (60 g)	270	5	40	10	3	14	120	2	1	0	0
+cola	Regular soda (330 ml)	139	0	35	0	0	35	15	295	1	1	0
+chips	Potato chips (50 g)	268	3	26	17	2	1	320	1	1	0	0
+pretzel	Salted pretzel (85 g)	290	8	58	2	2.5	2	850	14	1	0	0
