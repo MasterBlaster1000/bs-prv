@@ -1,0 +1,217 @@
+storage:
+  key: steady_app_v1
+  maxArchiveDays: 30
+
+safety:
+  kcalFloor: 1200
+  chugMlPerHr: 750
+  cautionAckMin: 30
+  bhiLabCap: 1.25
+  weightMinKg: 30
+  weightMaxKg: 250
+  bfMin: 4
+  bfMax: 55
+  emaAlpha: 0.25
+  dgeDrinksL: 1.5
+  paceStartH: 7
+  paceEndH: 22
+
+science:
+  units:
+    ozPerL: 33.814
+    mlPerOz: 29.5735
+    lbPerKg: 2.20462
+    cmPerIn: 2.54
+  hall2011:
+    kcalPerKgLinear: 7700
+    kcalPerKgSteady: 24
+    tauDays: 365
+  sweat:
+    naMgPerMmol: 23
+  yamada2022:
+    palCap: 2.4
+    altM: 100
+    hdi: 0
+    minMl: 1800
+    maxMl: 7500
+    drinksFoodShare: 0.85
+    eq1:
+      pal: 1076
+      weight: 14.34
+      sex: 374.9
+      hum: 5.823
+      athlete: 1070
+      hdi: 104.6
+      alt: 0.4726
+      age2: -0.3529
+      age: 24.78
+      temp2: 1.865
+      temp: -19.66
+      const: -713.1
+    eq2:
+      pal: 861.9
+      ffm: 37.34
+      hum: 4.288
+      athlete: 699.7
+      hdi: 105.0
+      alt: 0.5140
+      age2: -0.3625
+      age: 29.42
+      temp2: 1.937
+      temp: -23.15
+      const: -984.8
+
+defaults:
+  theme: light
+  units: metric
+  citeCat: All
+  ctx:
+    weather: mild
+    movement: desk
+  profile:
+    sex: male
+    age: 32
+    weightKg: 76
+    heightCm: 178
+    pal: 1.50
+    wake: 07:00
+    sleep: 23:00
+    goal: maintain
+    lens: eu
+    bfPct:
+    bmrEq: auto
+    bhiMode: simple
+  sweat:
+    pre: 76
+    post: 75.1
+    dur: 60
+    fluid: 0.5
+    mmol: 42
+
+weathers:
+  mild:
+    name: Mild
+    tempC: 18
+    hum: 55
+    addL: 0
+  warm:
+    name: Warm
+    tempC: 26
+    hum: 60
+    addL: 0.35
+  hot:
+    name: Hot
+    tempC: 32
+    hum: 65
+    addL: 0.75
+
+movements:
+  desk:
+    label: Desk day
+    kcalAdd: 0
+    waterAdd: 0
+    naAdd: 0
+    palAdd: 0
+  walk:
+    label: Light walk
+    kcalAdd: 180
+    waterAdd: 0.25
+    naAdd: 100
+    palAdd: 0
+  gym:
+    label: Gym 45m
+    kcalAdd: 320
+    waterAdd: 0.45
+    naAdd: 250
+    palAdd: 0.1
+  sweat:
+    label: Hard sweat 60m
+    kcalAdd: 550
+    waterAdd: 0.85
+    naAdd: 600
+    palAdd: 0.2
+
+goals:
+  maintain:
+    label: Maintain
+    title: Maintain & feel good
+    sub: Balanced energy & steady habits
+    kcalDelta: 0
+    protMinKg: 0
+    isAthlete: 0
+  lose:
+    label: Lose gently
+    title: Lose fat gently
+    sub: −350 kcal/d (realistic Hall 2011 curve)
+    kcalDelta: -350
+    protMinKg: 1.6
+    isAthlete: 0
+  build:
+    label: Build muscle
+    title: Build muscle
+    sub: +250 kcal/d, 1.6 g/kg protein
+    kcalDelta: 250
+    protMinKg: 1.6
+    isAthlete: 0
+  endurance:
+    label: Endurance
+    title: Endurance & sweat
+    sub: Extra carbs, fluids & sodium
+    kcalDelta: 150
+    protMinKg: 0
+    isAthlete: 1
+
+lenses:
+  eu:
+    name: EU / Germany (DGE & EFSA)
+    waterBaseM: 2.5
+    waterBaseF: 2.0
+    drinkShare: 0.80
+    protKg: 0.83
+    seniorAge: 65
+    seniorProtKg: 1.0
+    fiber: 30
+    sugarG: 50
+    na: 2000
+  who:
+    name: Global (WHO Jan 2026)
+    waterBaseM: 2.5
+    waterBaseF: 2.0
+    drinkShare: 0.80
+    protKg: 0.83
+    seniorAge: 0
+    seniorProtKg: 0
+    fiber: 25
+    sugarG: 25
+    na: 2000
+  us:
+    name: US (DGA 2025–2030)
+    waterBaseM: 3.7
+    waterBaseF: 2.7
+    drinkShare: 0.80
+    protKg: 1.40
+    seniorAge: 0
+    seniorProtKg: 0
+    fiber: 28
+    sugarG: 30
+    na: 2300
+  active:
+    name: Active / Strength (Morton 2018)
+    waterBaseM: 2.8
+    waterBaseF: 2.3
+    drinkShare: 0.82
+    protKg: 1.62
+    seniorAge: 0
+    seniorProtKg: 0
+    fiber: 30
+    sugarG: 50
+    na: 2300
+
+copy:
+  disclaimer: Educational self-tracking based on published adult guidelines; not medical advice. Consult a clinician for kidney, heart, or chronic conditions.
+  yamadaNote: Yamada et al. (2022) shows ~85% of human water turnover comes from drinks + food moisture (~10% metabolic water, 2–3% respiratory, 2–3% transcutaneous). Renal free-water clearance peaks ~0.8–1.0 L/h in healthy adults.
+  dgaDiscussion: Commentaries from Harvard Chan School (Jan 2026), Stanford Medicine (2026), and PMC13171249 note tension between DGA 2025–2030's higher protein (1.2–1.6 g/kg) and animal-fat messaging versus its own ≤10% saturated fat ceiling.
+  bhiNote: Coffee, tea, lager beer, and sports drinks were statistically similar to still water (1.00) in Maughan et al. (2016).
+  pontzerFlat: Pontzer 2021 — size-adjusted metabolic rate stays flat ages 20–60.
+  pontzerDip: Pontzer 2021 — size-adjusted metabolic rate dips ~0.7%/yr after age 60.
+  sweatCarbs: Intra-workout carbs (Jeukendrup) — ≤60 g/h single source, 2:1 glu:fru up to ~90 g/h, 1:0.8 up to ~110–120 g/h (gut training).
