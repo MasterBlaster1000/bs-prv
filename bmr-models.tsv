@@ -1,0 +1,6 @@
+id	mode	wM	hM	aM	cM	wF	hF	aF	cF	lbmBase	lbmCoef	label
+mifflin_exact	anthro	9.99	6.25	-4.92	5	9.99	6.25	-4.92	-161	0	0	Mifflin-St Jeor 1990 (exact)
+mifflin_round	anthro	10	6.25	-5	5	10	6.25	-5	-161	0	0	Mifflin-St Jeor 1990 (rounded)
+roza1984	anthro	13.7516	5.0033	-6.755	66.473	9.5634	1.8496	-4.6756	655.0955	0	0	Roza & Shizgal 1984
+cunningham1991	lbm	0	0	0	0	0	0	0	0	370	21.6	Cunningham 1991 / Katch-McArdle
+cunningham1980	lbm	0	0	0	0	0	0	0	0	500	22	Cunningham 1980
