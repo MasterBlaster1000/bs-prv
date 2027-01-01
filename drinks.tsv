@@ -1,0 +1,8 @@
+id	label	ml	bhi	kcal	p	na	slot	kbd	popTitle	popNote
+water250	Water	250	1.00	0	0	0	dock	W		
+water300	Water	300	1.00	0	0	0	suggest			
+water500	Bottle water	500	1.00	0	0	0	dock	B		
+coffee250	Coffee / Tea	250	1.00	0	0	0	dock	C		
+skimMilk250	Skim milk	250	1.58	85	8.5	0	popover		Skim Milk	Lab BHI 1.58 (retained well)
+fullMilk250	Full-fat milk	250	1.50	155	8	0	popover		Full-Fat Milk	Lab BHI 1.50 (slow emptying)
+ors250	ORS drink	250	1.54	45	0	300	popover		Oral Rehydration (ORS)	Lab BHI 1.54 (Na + glucose)
